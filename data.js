@@ -204,13 +204,13 @@ const MORTEN = {
       id: "studentersamfunnet",
       category: "voluntary",
       label: { nn: "Studentersamfunnet i Bergen", nb: "Studentersamfunnet i Bergen", en: "Studentersamfunnet i Bergen" },
-      date: { nn: "2018 til 2024", nb: "2018 til 2024", en: "2018 to 2024" },
+      date: { nn: "2018 til i dag", nb: "2018 til i dag", en: "2018 to present" },
       title: { nn: "Ulike verv", nb: "Ulike verv", en: "Various Positions" },
       company: { nn: "Studentersamfunnet i Bergen", nb: "Studentersamfunnet i Bergen", en: "Studentersamfunnet i Bergen" },
       desc: {
-        nn: "Nestleiar i jubileumsveka, m&oslash;teleiar og arrang&oslash;r av Helhus (Pride og Harry Potter). Medlem av debatt-, jubileums- og valkomiteen og R&aring;det.",
-        nb: "Nestleder i jubileumsuken, m&oslash;teleder og arrang&oslash;r av Helhus (Pride og Harry Potter). Medlem av debatt-, jubileums- og valgkomiteen og R&aring;det.",
-        en: "Deputy leader of the anniversary week, chair of debates and organiser of large-scale events (Pride and Harry Potter themed). Member of the debate, anniversary and election committees and the Board."
+        nn: "Nestleiar i jubileumsveka, m&oslash;teleiar og arrang&oslash;r av Helhus (Pride og Harry Potter). Medlem av debatt-, jubileums- og valkomiteen og R&aring;det. I dag ansvarleg for samarbeid og økonomi i quizgruppa, der eg skaffar premiar frå lokale bedrifter til den gratis quizen. Økonomiansvarleg i skjenkegruppa og medlem av kontrollkomiteen.",
+        nb: "Nestleder i jubileumsuken, m&oslash;teleder og arrang&oslash;r av Helhus (Pride og Harry Potter). Medlem av debatt-, jubileums- og valgkomiteen og R&aring;det. I dag ansvarlig for samarbeid og økonomi i quizgruppa, der jeg skaffer premier fra lokale bedrifter til den gratis quizen. Økonomiansvarlig i skjenkegruppa og medlem av kontrollkomiteen.",
+        en: "Deputy leader of the anniversary week, chair of debates and organiser of large-scale events (Pride and Harry Potter themed). Member of the debate, anniversary and election committees and the Board. Currently responsible for sponsorships and finances in the quiz group, securing prizes from local businesses for the free quiz. Finance lead for the bar group and member of the control committee."
       }
     },
     {

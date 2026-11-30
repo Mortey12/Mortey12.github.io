@@ -172,14 +172,37 @@ header img {
     .card-action:hover { opacity: 1; }
     .card-action::after { content: ""; position: absolute; inset: 0; border-radius: 6px; }
     .card-action:focus-visible { outline: none; }
+    /* Video card: thumbnail beside the text, stacked on small screens */
+    .card-video { display: grid; grid-template-columns: 200px 1fr; gap: 1rem; align-items: center; }
+    .card-media { position: relative; display: block; }
     .card-thumb {
       display: block;
       width: 100%;
-      max-width: 320px;
+      height: auto;
       aspect-ratio: 16 / 9;
       object-fit: cover;
       border-radius: 4px;
-      margin-bottom: 0.7rem;
+    }
+    .play-badge {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 44px; height: 44px;
+      margin: -22px 0 0 -22px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.7);
+    }
+    .play-badge::after {
+      content: "";
+      position: absolute;
+      top: 50%; left: 54%;
+      transform: translate(-50%, -50%);
+      border-style: solid;
+      border-width: 9px 0 9px 15px;
+      border-color: transparent transparent transparent #fff;
+    }
+    @media (max-width: 540px) {
+      .card-video { grid-template-columns: 1fr; }
+      .card-media { max-width: 360px; }
     }
     .card-desc { font-size: 0.82rem; color: #555; line-height: 1.5; }
     .card-link { font-size: 0.78rem; color: #666; margin-top: 6px; }
@@ -316,7 +339,8 @@ header img {
 
     /* PRINT */
     @media print {
-      .lang-bar, .skip-link, dialog, .card-thumb { display: none !important; }
+      .lang-bar, .skip-link, dialog, .card-media { display: none !important; }
+      .card-video { display: block; }
       [data-lang] { display: none !important; }
       [data-lang].active { display: block !important; }
       body { background: #fff; font-size: 13px; }
@@ -382,11 +406,13 @@ header img {
           <div class="card-desc">Webredaktør for ei nasjonal ressursside. Omstrukturerte sida frå enkle tekstboksar utan kode til eit fullverdig CMS med eigne komponentar, knappesystem og universell utforming.</div>
           <div class="card-link" aria-hidden="true">Sjå før og etter &#8594;</div>
         </div>
-        <div class="card">
-          <img class="card-thumb" src="images/heder-bank-thumb.jpg" alt="" width="640" height="360" loading="lazy" />
-          <h3 class="card-title"><button type="button" class="card-action" data-open="modal-heder"><span aria-hidden="true">&#127909; </span>Heder Bank: video for Bergen Næringsråd</button></h3>
-          <div class="card-desc">Skreiv manus, filma og klipte eit kort intervju med leiinga i Heder Bank for Bergen Næringsråd, då banken flytta hovudkontoret til Bergen.</div>
-          <div class="card-link" aria-hidden="true">Sjå videoen &#8594;</div>
+        <div class="card card-video">
+          <span class="card-media" aria-hidden="true"><img class="card-thumb" src="images/heder-bank-thumb.jpg" alt="" width="640" height="360" loading="lazy" /><span class="play-badge"></span></span>
+          <div>
+            <h3 class="card-title"><button type="button" class="card-action" data-open="modal-heder"><span aria-hidden="true">&#127909; </span>Heder Bank: video for Bergen Næringsråd</button></h3>
+            <div class="card-desc">Skreiv manus, filma og klipte eit kort intervju med leiinga i Heder Bank for Bergen Næringsråd, då banken flytta hovudkontoret til Bergen.</div>
+            <div class="card-link" aria-hidden="true">Sjå videoen &#8594;</div>
+          </div>
         </div>
         <div class="card">
           <h3 class="card-title"><a class="card-action" href="https://www.thetimes.com/world/russia-ukraine-war/article/threat-from-norwegian-port-that-welcomes-russian-ships-8g79b7c8m" target="_blank" rel="noopener"><span aria-hidden="true">&#128478;&#65039; </span>The Times, London<span class="sr-only"> (opnar i ny fane)</span></a></h3>
@@ -420,7 +446,7 @@ header img {
 
     <section>
       <h2 class="section-header">Frivillig og organisasjonserfaring</h2>
-      <div class="entry"><div class="entry-date">2018 til i dag</div><div><h3 class="entry-title">Ulike verv</h3><div class="entry-company">Studentersamfunnet i Bergen / Det akademiske Kvarter</div><div class="entry-desc">Nestleiar i jubileumsveka, møteleiar og arrangør av større arrangement ved Det akademiske Kvarter. Medlem av debatt-, jubileums- og valkomiteen, og av Rådet 2021 til 2023. Sit no i kontrollkomiteen.</div></div></div>
+      <div class="entry"><div class="entry-date">2018 til i dag</div><div><h3 class="entry-title">Ulike verv</h3><div class="entry-company">Studentersamfunnet i Bergen / Det akademiske Kvarter</div><div class="entry-desc">Nestleiar i jubileumsveka, møteleiar og arrangør av større arrangement ved Det akademiske Kvarter. Medlem av debatt-, jubileums- og valkomiteen, og av Rådet 2021 til 2023. I dag ansvarleg for samarbeid og økonomi i quizgruppa, der eg skaffar premiar frå lokale bedrifter til den gratis quizen. Økonomiansvarleg i skjenkegruppa og medlem av kontrollkomiteen.</div></div></div>
       <div class="entry"><div class="entry-date">2022 til 2023</div><div><h3 class="entry-title">Medverkande</h3><div class="entry-company">Spillmagasinet, Studentradioen i Bergen</div><div class="entry-desc">Deltok i produksjonar og samtalar om spelkultur som ein del av redaksjonen.</div></div></div>
       <div class="entry"><div class="entry-date">2021 til 2023</div><div><h3 class="entry-title">Medlem i styringsgruppa</h3><div class="entry-company">Christiekonferansen, UiB</div><div class="entry-desc">Bidrog i strategisk planlegging av UiB sin tverrfaglege konferanse som samlar akademia, organisasjonar, politikk og næringsliv.</div></div></div>
       <div class="entry"><div class="entry-date">2020 til 2023</div><div><h3 class="entry-title">Nestleiar og fungerande leiar</h3><div class="entry-company">Læringsmiljøpolitisk komité, Norsk Studentorganisasjon</div><div class="entry-desc">Universell utforming og digitalisering på nasjonalt nivå.</div></div></div>
@@ -484,11 +510,13 @@ header img {
           <div class="card-desc">Webredaktør for en nasjonal ressursside. Omstrukturerte siden fra enkle tekstbokser uten kode til et fullverdig CMS med egne komponenter, knappesystem og universell utforming.</div>
           <div class="card-link" aria-hidden="true">Se før og etter &#8594;</div>
         </div>
-        <div class="card">
-          <img class="card-thumb" src="images/heder-bank-thumb.jpg" alt="" width="640" height="360" loading="lazy" />
-          <h3 class="card-title"><button type="button" class="card-action" data-open="modal-heder"><span aria-hidden="true">&#127909; </span>Heder Bank: video for Bergen Næringsråd</button></h3>
-          <div class="card-desc">Skrev manus, filmet og klippet et kort intervju med ledelsen i Heder Bank for Bergen Næringsråd, da banken flyttet hovedkontoret til Bergen.</div>
-          <div class="card-link" aria-hidden="true">Se videoen &#8594;</div>
+        <div class="card card-video">
+          <span class="card-media" aria-hidden="true"><img class="card-thumb" src="images/heder-bank-thumb.jpg" alt="" width="640" height="360" loading="lazy" /><span class="play-badge"></span></span>
+          <div>
+            <h3 class="card-title"><button type="button" class="card-action" data-open="modal-heder"><span aria-hidden="true">&#127909; </span>Heder Bank: video for Bergen Næringsråd</button></h3>
+            <div class="card-desc">Skrev manus, filmet og klippet et kort intervju med ledelsen i Heder Bank for Bergen Næringsråd, da banken flyttet hovedkontoret til Bergen.</div>
+            <div class="card-link" aria-hidden="true">Se videoen &#8594;</div>
+          </div>
         </div>
         <div class="card">
           <h3 class="card-title"><a class="card-action" href="https://www.thetimes.com/world/russia-ukraine-war/article/threat-from-norwegian-port-that-welcomes-russian-ships-8g79b7c8m" target="_blank" rel="noopener"><span aria-hidden="true">&#128478;&#65039; </span>The Times, London<span class="sr-only"> (åpnes i ny fane)</span></a></h3>
@@ -522,7 +550,7 @@ header img {
 
     <section>
       <h2 class="section-header">Frivillig og organisasjonserfaring</h2>
-      <div class="entry"><div class="entry-date">2018 til i dag</div><div><h3 class="entry-title">Ulike verv</h3><div class="entry-company">Studentersamfunnet i Bergen / Det akademiske Kvarter</div><div class="entry-desc">Nestleder i jubileumsuken, møteleder og arrangør av større arrangementer ved Det akademiske Kvarter. Medlem av debatt-, jubileums- og valgkomiteen, og av Rådet 2021 til 2023. Sitter nå i kontrollkomiteen.</div></div></div>
+      <div class="entry"><div class="entry-date">2018 til i dag</div><div><h3 class="entry-title">Ulike verv</h3><div class="entry-company">Studentersamfunnet i Bergen / Det akademiske Kvarter</div><div class="entry-desc">Nestleder i jubileumsuken, møteleder og arrangør av større arrangementer ved Det akademiske Kvarter. Medlem av debatt-, jubileums- og valgkomiteen, og av Rådet 2021 til 2023. I dag ansvarlig for samarbeid og økonomi i quizgruppa, der jeg skaffer premier fra lokale bedrifter til den gratis quizen. Økonomiansvarlig i skjenkegruppa og medlem av kontrollkomiteen.</div></div></div>
       <div class="entry"><div class="entry-date">2022 til 2023</div><div><h3 class="entry-title">Medvirkende</h3><div class="entry-company">Spillmagasinet, Studentradioen i Bergen</div><div class="entry-desc">Deltok i produksjoner og samtaler om spillkultur som en del av redaksjonen.</div></div></div>
       <div class="entry"><div class="entry-date">2021 til 2023</div><div><h3 class="entry-title">Medlem i styringsgruppa</h3><div class="entry-company">Christiekonferansen, UiB</div><div class="entry-desc">Bidro i strategisk planlegging av UiB sin tverrfaglige konferanse som samler akademia, organisasjoner, politikk og næringsliv.</div></div></div>
       <div class="entry"><div class="entry-date">2020 til 2023</div><div><h3 class="entry-title">Nestleder og fungerende leder</h3><div class="entry-company">Læringsmiljøpolitisk komité, Norsk Studentorganisasjon</div><div class="entry-desc">Universell utforming og digitalisering på nasjonalt nivå.</div></div></div>
@@ -586,11 +614,13 @@ header img {
           <div class="card-desc">Web editor for a national resource site. Restructured the site from simple text boxes without code into a full CMS with custom components, button system and universal design.</div>
           <div class="card-link" aria-hidden="true">See before and after &#8594;</div>
         </div>
-        <div class="card">
-          <img class="card-thumb" src="images/heder-bank-thumb.jpg" alt="" width="640" height="360" loading="lazy" />
-          <h3 class="card-title"><button type="button" class="card-action" data-open="modal-heder"><span aria-hidden="true">&#127909; </span>Heder Bank: video for Bergen Chamber of Commerce</button></h3>
-          <div class="card-desc">Scripted, filmed and edited a short interview with Heder Bank's leadership for Bergen Chamber of Commerce, when the bank moved its headquarters to Bergen.</div>
-          <div class="card-link" aria-hidden="true">Watch the video &#8594;</div>
+        <div class="card card-video">
+          <span class="card-media" aria-hidden="true"><img class="card-thumb" src="images/heder-bank-thumb.jpg" alt="" width="640" height="360" loading="lazy" /><span class="play-badge"></span></span>
+          <div>
+            <h3 class="card-title"><button type="button" class="card-action" data-open="modal-heder"><span aria-hidden="true">&#127909; </span>Heder Bank: video for Bergen Chamber of Commerce</button></h3>
+            <div class="card-desc">Scripted, filmed and edited a short interview with Heder Bank's leadership for Bergen Chamber of Commerce, when the bank moved its headquarters to Bergen.</div>
+            <div class="card-link" aria-hidden="true">Watch the video &#8594;</div>
+          </div>
         </div>
         <div class="card">
           <h3 class="card-title"><a class="card-action" href="https://www.thetimes.com/world/russia-ukraine-war/article/threat-from-norwegian-port-that-welcomes-russian-ships-8g79b7c8m" target="_blank" rel="noopener"><span aria-hidden="true">&#128478;&#65039; </span>The Times, London<span class="sr-only"> (opens in a new tab)</span></a></h3>
@@ -624,7 +654,7 @@ header img {
 
     <section>
       <h2 class="section-header">Voluntary and organisational experience</h2>
-      <div class="entry"><div class="entry-date">2018 to present</div><div><h3 class="entry-title">Various roles</h3><div class="entry-company">Studentersamfunnet i Bergen / Det akademiske Kvarter</div><div class="entry-desc">Deputy leader of the anniversary week, chair of meetings and organiser of larger events at Det akademiske Kvarter. Member of the debate, anniversary and election committees, and of the Council (Rådet) 2021 to 2023. Currently serving on the control committee.</div></div></div>
+      <div class="entry"><div class="entry-date">2018 to present</div><div><h3 class="entry-title">Various roles</h3><div class="entry-company">Studentersamfunnet i Bergen / Det akademiske Kvarter</div><div class="entry-desc">Deputy leader of the anniversary week, chair of meetings and organiser of larger events at Det akademiske Kvarter. Member of the debate, anniversary and election committees, and of the Council (Rådet) 2021 to 2023. Currently responsible for sponsorships and finances in the quiz group, securing prizes from local businesses for the free quiz. Finance lead for the bar group and member of the control committee.</div></div></div>
       <div class="entry"><div class="entry-date">2022 to 2023</div><div><h3 class="entry-title">Contributor</h3><div class="entry-company">Spillmagasinet, Studentradioen i Bergen</div><div class="entry-desc">Participated in productions and conversations about gaming culture as part of the editorial team.</div></div></div>
       <div class="entry"><div class="entry-date">2021 to 2023</div><div><h3 class="entry-title">Member of the steering group</h3><div class="entry-company">The Christie Conference, UiB</div><div class="entry-desc">Contributed to the strategic planning of UiB's interdisciplinary conference bringing together academia, organisations, politics and industry.</div></div></div>
       <div class="entry"><div class="entry-date">2020 to 2023</div><div><h3 class="entry-title">Deputy Leader and Acting Leader</h3><div class="entry-company">Learning Environment Policy Committee, Norwegian Student Organisation</div><div class="entry-desc">Universal design and digitalisation at national level.</div></div></div>
