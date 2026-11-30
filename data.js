@@ -318,6 +318,19 @@ const MORTEN = {
       }
     },
     {
+      id: "public",
+      category: "voluntary",
+      label: { nn: "Styremedlem, Public ungdomsklubb", nb: "Styremedlem, Public ungdomsklubb", en: "Board Member, Public youth club" },
+      date: { nn: "2009 til 2011", nb: "2009 til 2011", en: "2009 to 2011" },
+      title: { nn: "Styremedlem", nb: "Styremedlem", en: "Board Member" },
+      company: { nn: "Public ungdomsklubb, &Oslash;len", nb: "Public ungdomsklubb, &Oslash;len", en: "Public youth club, &Oslash;len" },
+      desc: {
+        nn: "&Oslash;konomiansvarleg i styret og ansvarleg for kafeen. S&oslash;kte Frifond-midlar til arrangement.",
+        nb: "&Oslash;konomiansvarlig i styret og ansvarlig for kafeen. S&oslash;kte Frifond-midler til arrangementer.",
+        en: "Treasurer on the board and responsible for the caf&eacute;. Applied for Frifond grants (national funding for youth organisations) for events."
+      }
+    },
+    {
       id: "unit_uib",
       category: "voluntary",
       label: { nn: "Styringsgrupper, UiB / UNIT / HK-dir", nb: "Styringsgrupper, UiB / UNIT / HK-dir", en: "Steering Groups, UiB / UNIT / HK-dir" },
