@@ -1,0 +1,136 @@
+// Builds the analysis export: one row per (member, game) with board, our log and
+// lobby contest, plus saved meta snapshots. Pure function: no Firebase, no DOM,
+// so it runs in the browser and in node tests.
+//
+// Players are aliased (P1, P2, ...) so findings compare situations, never people.
+
+import { lobbyAverage, rankLabel } from './ranks.js';
+
+export const EXPORT_VERSION = 1;
+
+/** Up to 4 "core" units: item holders first, then most expensive. */
+export function coreUnits(board) {
+  return [...(board?.units ?? [])]
+    .sort((a, b) => (b.items?.length ?? 0) - (a.items?.length ?? 0) || (b.rarity ?? 0) - (a.rarity ?? 0))
+    .slice(0, 4)
+    .map((u) => u.id);
+}
+
+/** How many other boards in the lobby run at least 2 of this board's core units. */
+export function lobbyContest(match, board) {
+  const core = new Set(coreUnits(board));
+  let othersSharingCore = 0;
+  for (const p of match.participants ?? []) {
+    if (p === board) continue;
+    const ids = new Set((p.units ?? []).map((u) => u.id));
+    const shared = [...core].filter((id) => ids.has(id)).length;
+    if (shared >= 2) othersSharingCore++;
+  }
+  return { othersSharingCore, coreUnits: [...core] };
+}
+
+const iso = (ms) => (ms ? new Date(ms).toISOString() : null);
+const tsToMs = (t) => (typeof t?.toMillis === 'function' ? t.toMillis() : typeof t === 'number' ? t : null);
+
+/**
+ * @param {object} input
+ * @param {Array} input.players   player docs ({ uid, riot: { puuid }, createdAt? })
+ * @param {Array} input.matches   match docs (as stored)
+ * @param {Array} input.logs      log docs ({ uid, matchId, ... })
+ * @param {Array} [input.metaSnapshots]
+ * @param {number|null} [input.sinceMs]
+ * @param {(id: string) => string} [input.name]  id -> display name
+ * @param {(board: object) => string} [input.guessComp]
+ */
+export function buildExport({ players, matches, logs, metaSnapshots = [], sinceMs = null, name = (x) => x, guessComp = () => null }) {
+  // Stable aliases: order by first-seen, then uid.
+  const ordered = [...players].sort(
+    (a, b) => (tsToMs(a.createdAt) ?? 0) - (tsToMs(b.createdAt) ?? 0) || String(a.uid).localeCompare(String(b.uid)),
+  );
+  const aliasByUid = new Map(ordered.map((p, i) => [p.uid, `P${i + 1}`]));
+  const uidByPuuid = new Map(ordered.filter((p) => p.riot?.puuid).map((p) => [p.riot.puuid, p.uid]));
+  const logByKey = new Map(logs.map((l) => [`${l.matchId}_${l.uid}`, l]));
+
+  const games = [];
+  for (const match of matches) {
+    if (sinceMs && (match.gameDatetime ?? 0) < sinceMs) continue;
+    const membersHere = (match.participants ?? []).filter((p) => p.puuid && uidByPuuid.has(p.puuid));
+    for (const board of membersHere) {
+      const uid = uidByPuuid.get(board.puuid);
+      const log = logByKey.get(`${match.matchId}_${uid}`) ?? null;
+      const contest = lobbyContest(match, board);
+      games.push({
+        player: aliasByUid.get(uid),
+        matchId: match.matchId,
+        date: iso(match.gameDatetime),
+        setNumber: match.setNumber ?? null,
+        clientPatch: match.clientPatch ?? null,
+        queueId: match.queueId ?? null,
+        ranked: match.queueId === 1100,
+        placement: board.placement,
+        top4: board.placement <= 4,
+        level: board.level ?? null,
+        goldLeft: board.goldLeft ?? null,
+        lastRound: board.lastRound ?? null,
+        compGuess: guessComp(board),
+        comp: log?.comp || guessComp(board),
+        units: (board.units ?? []).map((u) => ({
+          name: name(u.id), id: u.id, star: u.star ?? null, rarity: u.rarity ?? null, items: (u.items ?? []).map(name),
+        })),
+        traits: (board.traits ?? []).map((t) => ({ name: name(t.id), id: t.id, units: t.units, style: t.style, tier: t.tier })),
+        rank: board.rank ? rankLabel(board.rank) : null,
+        lobby: {
+          averageRank: lobbyAverage(match.participants)?.label ?? null,
+          ranksByPlacement: [...match.participants]
+            .sort((x, y) => x.placement - y.placement)
+            .map((p) => (p === board ? 'self' : rankLabel(p.rank))),
+          othersSharingCore: contest.othersSharingCore,
+          coreUnits: contest.coreUnits.map(name),
+          otherMembersInLobby: membersHere.filter((p) => p !== board).map((p) => aliasByUid.get(uidByPuuid.get(p.puuid))),
+        },
+        log: log && {
+          feel: log.feel ?? null,
+          augments: log.augments ?? [],
+          contested: log.contested ?? null,
+          econ: log.econ ?? null,
+          itemsGot: log.itemsGot ?? null,
+          slammedEarly: log.slammedEarly ?? null,
+          deciders: log.deciders ?? [],
+          unlocks: log.unlocks ?? [],
+          opener: log.opener || null,
+          note: log.note || null,
+        },
+      });
+    }
+  }
+  games.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+  const playerSummary = ordered.map((p) => {
+    const alias = aliasByUid.get(p.uid);
+    const mine = games.filter((g) => g.player === alias);
+    return { alias, games: mine.length, logged: mine.filter((g) => g.log).length };
+  });
+
+  return {
+    version: EXPORT_VERSION,
+    exportedAt: new Date().toISOString(),
+    since: iso(sinceMs),
+    about: {
+      purpose: 'Group findings: compare what we think (log feel/notes), what happened (placements) and what the meta says (metaSnapshots). Do not rank players.',
+      players: 'Aliased P1..Pn, stable within this export. Never name players in findings.',
+      placement: '1-8, lower is better. top4 = placement <= 4.',
+      'lobby.othersSharingCore': 'Other boards in the lobby running at least 2 of this board\'s core units (item holders first, then most expensive). Objective contest measure.',
+      'lobby.ranksByPlacement': 'Rank + LP of each anonymous board, 1st to 8th, looked up when the game was imported (games older than 6 h at import have "?"). "self" = this player.',
+      'log.contested': 'Player-reported contest: none | one | twoPlus.',
+      'log.feel': '1 = miserable, 5 = in control.',
+      'log.econ': 'reroll5 | reroll6 | reroll7 | fast8 | fast9 | winStreak | loseStreak.',
+      'log.itemsGot': 'Got the items they wanted: yes | partly | no.',
+      'log.augments': 'Written by the player. No augment data comes from the Riot API.',
+      clientPatch: 'Game client version (e.g. 16.24); TFT patch names (19.1) are mapped separately.',
+      legendAugments: 'Riot policy: never report win rates for Legends or Legend augments.',
+    },
+    players: playerSummary,
+    games,
+    metaSnapshots,
+  };
+}

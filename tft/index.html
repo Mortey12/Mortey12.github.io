@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>TFT Meta Builder</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">TFT Meta Builder <span class="set">Set 19</span></div>
+    <div id="who" class="who" hidden>
+      <img id="who-avatar" alt="" hidden>
+      <span id="who-name"></span>
+      <button id="logout" class="link">Log out</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="demo-note" class="demo-note" hidden>
+      <strong>Demo with fake data.</strong> This shows what our members see after signing in with Discord.
+      Nothing is sent to Riot or saved. Try it: sign in, link a Riot ID, log a game, edit it.
+    </div>
+    <div id="banner" class="banner" hidden></div>
+
+    <section id="signed-out" class="card center" hidden>
+      <h1>Members only</h1>
+      <p class="muted">Sign in with the Discord account you use on our server.</p>
+      <button id="login" class="btn primary">Sign in with Discord</button>
+      <div id="dev-login" class="dev" hidden>
+        <p class="muted small">Local test mode</p>
+        <input id="dev-name" placeholder="Test name" value="Tester">
+        <button id="dev-login-btn" class="btn">Dev login</button>
+      </div>
+    </section>
+
+    <section id="link-riot" class="card" hidden>
+      <h2>Link your Riot ID</h2>
+      <p class="muted">New games are imported every 15 minutes, and again when you open this page. Only your own games are tracked; other players in your lobbies are stored without names.</p>
+      <form id="riot-form" class="row">
+        <input id="riot-id" placeholder="Name#EUW" autocomplete="off" required>
+        <button class="btn primary" type="submit">Link</button>
+      </form>
+      <button id="dev-seed" class="btn" hidden>Seed fake games (test mode)</button>
+    </section>
+
+    <section id="games" hidden>
+      <div class="games-head">
+        <div>
+          <h2>Your games</h2>
+          <p id="riot-label" class="muted small"></p>
+        </div>
+        <button id="refresh" class="btn">Refresh</button>
+      </div>
+      <p id="log-progress" class="muted small"></p>
+      <div id="export-box" class="export" hidden>
+        <span class="muted small">Admin: export everyone's games and logs for Group findings</span>
+        <select id="export-range" aria-label="Export range">
+          <option value="14">Last 14 days</option>
+          <option value="30" selected>Last 30 days</option>
+          <option value="0">Whole set</option>
+        </select>
+        <button id="export" class="btn">Export data</button>
+      </div>
+      <ul id="game-list" class="games"></ul>
+      <p id="no-games" class="muted" hidden>No games yet. Play one, then hit Refresh.</p>
+    </section>
+  </main>
+
+  <dialog id="log-dialog">
+    <form id="log-form" method="dialog">
+      <header class="dlg-head">
+        <h2 id="log-title">Log game</h2>
+        <button type="button" class="link" id="log-close" aria-label="Close">✕</button>
+      </header>
+      <p id="log-sub" class="muted small"></p>
+
+      <label>Comp played
+        <input name="comp" maxlength="60" required>
+      </label>
+
+      <fieldset>
+        <legend>How did it feel? <span class="muted small">1 = miserable, 5 = in control</span></legend>
+        <div class="chips" data-name="feel" data-single></div>
+      </fieldset>
+
+      <label>Augments
+        <div class="row three">
+          <input name="aug1" list="augment-list" maxlength="60" placeholder="2-1">
+          <input name="aug2" list="augment-list" maxlength="60" placeholder="3-2">
+          <input name="aug3" list="augment-list" maxlength="60" placeholder="4-2">
+        </div>
+      </label>
+      <datalist id="augment-list"></datalist>
+
+      <fieldset>
+        <legend>Contested?</legend>
+        <div class="chips" data-name="contested" data-single></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Econ path</legend>
+        <div class="chips" data-name="econ" data-single></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Got the items you wanted?</legend>
+        <div class="chips" data-name="itemsGot" data-single></div>
+        <label class="check"><input type="checkbox" name="slammedEarly"> Slammed items early</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>What decided the game?</legend>
+        <div class="chips" data-name="deciders"></div>
+      </fieldset>
+
+      <label>Unlocks hit <span class="muted small">comma separated, e.g. Alune 3-5</span>
+        <input name="unlocks" maxlength="200">
+      </label>
+
+      <label>Opener <span class="muted small">first items, early units</span>
+        <input name="opener" maxlength="200">
+      </label>
+
+      <label>Note
+        <textarea name="note" maxlength="500" rows="2"></textarea>
+      </label>
+
+      <p id="log-error" class="error" hidden></p>
+      <div class="row end">
+        <button type="button" class="btn" id="log-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="log-save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="legal">
+    TFT Meta Builder isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games
+    or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all
+    associated properties are trademarks or registered trademarks of Riot Games, Inc.
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

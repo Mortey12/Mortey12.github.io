@@ -1,0 +1,348 @@
+import { CONTESTED, ECON, ITEMS_GOT, DECIDERS, LIMITS } from './schema.js';
+// Names come from Riot's Data Dragon when it loads, else from the cleaned-up id.
+import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js';
+import { buildExport } from './export.js';
+import { lobbyAverage, lobbyByPlacement } from './ranks.js';
+
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+// Until Firebase is configured (config.js still has placeholders), the live site shows the demo.
+const { firebaseConfig, useEmulators } = await import('./config.js');
+const backendReady = useEmulators || !String(firebaseConfig.apiKey).startsWith('REPLACE');
+const demo = params.has('demo') || !backendReady;
+
+const backend = demo
+  ? (await import('./backend-demo.js')).createDemoBackend()
+  : (await import('./backend-firebase.js')).createFirebaseBackend();
+
+let me = null; // signed-in player
+let games = [];
+let logs = new Map(); // matchId -> log
+let editing = null; // { match, mine }
+
+// ---------- helpers ----------
+function timeAgo(ms) {
+  const m = Math.round((Date.now() - ms) / 60000);
+  if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60);
+  if (h < 36) return `${h} h ago`;
+  return `${Math.round(h / 24)} days ago`;
+}
+
+/** Best guess at a comp name: strongest trait + main carry (unit holding the most items). */
+export function guessComp(p) {
+  const trait = [...(p.traits ?? [])].sort((a, b) => b.style - a.style || b.units - a.units)[0];
+  const carry = [...(p.units ?? [])].sort((a, b) => b.items.length - a.items.length || b.star - a.star)[0];
+  return [trait && prettyName(trait.id), carry && prettyName(carry.id)].filter(Boolean).join(' ') || 'Unknown comp';
+}
+
+function myBoard(match) {
+  return match.participants.find((p) => p.puuid && p.puuid === me?.riot?.puuid);
+}
+
+function banner(text, ok = false) {
+  const b = $('banner');
+  b.textContent = text;
+  b.classList.toggle('ok', ok);
+  b.hidden = !text;
+  if (ok) setTimeout(() => (b.hidden = true), 4000);
+}
+
+function el(tag, attrs = {}, ...children) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') n.className = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v);
+  }
+  for (const c of children.flat()) if (c != null) n.append(c);
+  return n;
+}
+
+async function busy(button, fn) {
+  button.disabled = true;
+  try {
+    return await fn();
+  } catch (e) {
+    banner(e.message || String(e));
+  } finally {
+    button.disabled = false;
+  }
+}
+
+// ---------- rendering ----------
+function renderUser() {
+  const signedIn = !!me;
+  $('signed-out').hidden = signedIn;
+  $('who').hidden = !signedIn;
+  $('dev-login').hidden = !backend.isDev || backend.isDemo;
+  if (!signedIn) {
+    $('link-riot').hidden = true;
+    $('games').hidden = true;
+    return;
+  }
+  $('who-name').textContent = me.displayName ?? 'Player';
+  $('who-avatar').hidden = !me.avatar;
+  if (me.avatar) $('who-avatar').src = me.avatar;
+
+  const linked = !!me.riot?.puuid;
+  $('link-riot').hidden = linked;
+  $('dev-seed').hidden = !(backend.isDev && !backend.isDemo);
+  $('games').hidden = !linked;
+  $('export-box').hidden = !me.isAdmin;
+  if (linked) $('riot-label').textContent = `${me.riot.gameName}#${me.riot.tagLine}`;
+}
+
+function renderGames() {
+  const list = $('game-list');
+  list.replaceChildren();
+  const mine = games.map((m) => ({ match: m, board: myBoard(m) })).filter((g) => g.board);
+  $('no-games').hidden = mine.length > 0;
+
+  const loggedCount = mine.filter((g) => logs.has(g.match.matchId)).length;
+  $('log-progress').textContent = mine.length ? `${loggedCount} of ${mine.length} games logged` : '';
+
+  for (const { match, board } of mine) {
+    const log = logs.get(match.matchId);
+    const place = board.placement;
+    const placeClass = place === 1 ? 'p1' : place <= 4 ? 'top4' : 'bot4';
+    const queue = match.queueId === 1100 ? 'Ranked' : `Queue ${match.queueId}`;
+    const units = [...board.units]
+      .sort((a, b) => b.rarity - a.rarity || b.star - a.star)
+      .map((u) =>
+        el('span', { class: `unit r${u.rarity}`, title: u.items.map(prettyName).join(', ') || 'No items' },
+          prettyName(u.id), ' ', el('span', { class: 'star' }, '★'.repeat(u.star ?? 1))));
+
+    list.append(
+      el('li', { class: 'game' },
+        el('div', { class: `place ${placeClass}` }, String(place)),
+        el('div', { class: 'game-main' },
+          el('div', { class: 'game-title' }, log?.comp || guessComp(board)),
+          el('div', { class: 'game-meta' },
+            `${queue} · Set ${match.setNumber ?? '?'} · level ${board.level} · ${timeAgo(match.gameDatetime)}`,
+            log ? el('span', { class: 'logged' }, ' · ✓ logged') : null),
+          el('div', { class: 'units' }, units),
+          lobbyLine(match, board)),
+        el('button', { class: log ? 'btn' : 'btn primary', onclick: () => openLog(match, board) },
+          log ? 'Edit log' : 'Log game')));
+  }
+}
+
+/** "Lobby avg Master · 1st GM 812 LP · 2nd M 340 LP · ..." (anonymous boards, ranks at import). */
+function lobbyLine(match, board) {
+  const avg = lobbyAverage(match.participants);
+  if (!avg) return null;
+  const ord = (n) => `${n}${['st', 'nd', 'rd'][n - 1] ?? 'th'}`;
+  const boards = lobbyByPlacement(match.participants, board).map((b) =>
+    el('span', b.me ? { class: 'lobby-me' } : {}, `${ord(b.placement)} ${b.me ? 'you' : b.label}`));
+  return el('div', { class: 'lobby', title: 'Ranks when the game was imported' },
+    el('strong', {}, `Lobby avg ${avg.label}`), ...boards.flatMap((s) => [' · ', s]));
+}
+
+async function loadGames() {
+  if (!me?.riot?.puuid) return;
+  [games, logs] = await Promise.all([backend.listGames(me.uid), backend.listLogs(me.uid)]);
+  renderGames();
+}
+
+// ---------- log form ----------
+function buildChips(container, options, single) {
+  container.replaceChildren(
+    ...options.map((o) =>
+      el('button', {
+        type: 'button', class: 'chip', 'data-value': o.id, 'aria-pressed': 'false',
+        onclick: (e) => {
+          const btn = e.currentTarget;
+          const on = btn.getAttribute('aria-pressed') !== 'true';
+          if (single) container.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', 'false'));
+          btn.setAttribute('aria-pressed', String(on));
+        },
+      }, o.label)));
+}
+
+const chipBox = (name) => document.querySelector(`.chips[data-name="${name}"]`);
+const chipValues = (name) => [...chipBox(name).querySelectorAll('.chip[aria-pressed="true"]')].map((c) => c.dataset.value);
+function setChips(name, values) {
+  const set = new Set([].concat(values ?? []).map(String));
+  chipBox(name).querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(set.has(c.dataset.value))));
+}
+
+buildChips(chipBox('feel'), [1, 2, 3, 4, 5].map((n) => ({ id: String(n), label: String(n) })), true);
+buildChips(chipBox('contested'), CONTESTED, true);
+buildChips(chipBox('econ'), ECON, true);
+buildChips(chipBox('itemsGot'), ITEMS_GOT, true);
+buildChips(chipBox('deciders'), DECIDERS, false);
+
+function openLog(match, board) {
+  const log = logs.get(match.matchId);
+  editing = { match, board, log };
+  const f = $('log-form');
+  f.reset();
+  $('log-error').hidden = true;
+  $('log-title').textContent = `Log game · ${board.placement}${['st', 'nd', 'rd'][board.placement - 1] ?? 'th'} place`;
+  $('log-sub').textContent = `${new Date(match.gameDatetime).toLocaleString()} · ${match.matchId}`;
+
+  f.comp.value = log?.comp ?? guessComp(board);
+  const augs = log?.augments ?? []; // only what the player wrote; never from the API
+  f.aug1.value = augs[0] ?? '';
+  f.aug2.value = augs[1] ?? '';
+  f.aug3.value = augs[2] ?? '';
+  f.unlocks.value = (log?.unlocks ?? []).join(', ');
+  f.opener.value = log?.opener ?? '';
+  f.note.value = log?.note ?? '';
+  f.slammedEarly.checked = !!log?.slammedEarly;
+  setChips('feel', log?.feel);
+  setChips('contested', log?.contested);
+  setChips('econ', log?.econ);
+  setChips('itemsGot', log?.itemsGot);
+  setChips('deciders', log?.deciders);
+
+  loadAugmentNames();
+  $('log-dialog').showModal();
+}
+
+function readForm() {
+  const f = $('log-form');
+  const feel = Number(chipValues('feel')[0]);
+  if (!feel) throw new Error('Pick how the game felt (1–5).');
+  const clean = (s, n) => s.trim().slice(0, n);
+  const log = {
+    matchId: editing.match.matchId,
+    placement: editing.board.placement,
+    comp: clean(f.comp.value, LIMITS.comp),
+    feel,
+    augments: [f.aug1.value, f.aug2.value, f.aug3.value].map((a) => clean(a, LIMITS.augment)).filter(Boolean),
+    unlocks: f.unlocks.value.split(',').map((u) => clean(u, 60)).filter(Boolean).slice(0, LIMITS.unlocks),
+    slammedEarly: f.slammedEarly.checked,
+    deciders: chipValues('deciders'),
+    opener: clean(f.opener.value, LIMITS.opener),
+    note: clean(f.note.value, LIMITS.note),
+  };
+  for (const key of ['contested', 'econ', 'itemsGot']) {
+    const v = chipValues(key)[0];
+    if (v) log[key] = v;
+  }
+  return log;
+}
+
+$('log-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  let log;
+  try {
+    log = readForm();
+  } catch (err) {
+    $('log-error').textContent = err.message;
+    $('log-error').hidden = false;
+    return;
+  }
+  await busy($('log-save'), async () => {
+    const saved = await backend.saveLog(me.uid, log, editing.log);
+    logs.set(log.matchId, saved);
+    $('log-dialog').close();
+    renderGames();
+    banner('Game logged.', true);
+  });
+});
+const closeLog = () => $('log-dialog').close();
+$('log-close').addEventListener('click', closeLog);
+$('log-cancel').addEventListener('click', closeLog);
+
+// Augment names for autocomplete, from Riot's Data Dragon. Free text still works without it.
+async function loadAugmentNames() {
+  if ($('augment-list').children.length) return;
+  await loadGameData();
+  $('augment-list').replaceChildren(...getAugmentNames().map((n) => el('option', { value: n })));
+}
+
+// Load official names in the background, then redraw with them.
+loadGameData().then((ok) => ok && games.length && renderGames());
+
+// ---------- wiring ----------
+$('login').addEventListener('click', () => backend.login());
+$('dev-login-btn').addEventListener('click', (e) => busy(e.currentTarget, () => backend.devLogin($('dev-name').value)));
+$('logout').addEventListener('click', () => backend.logout());
+
+$('riot-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const btn = e.currentTarget.querySelector('button');
+  busy(btn, async () => {
+    const r = await backend.linkRiot($('riot-id').value.trim());
+    banner(`Linked ${r.gameName}#${r.tagLine} · ${r.imported} games imported.`, true);
+    await loadGames();
+  });
+});
+
+$('dev-seed').addEventListener('click', (e) => busy(e.currentTarget, async () => {
+  await backend.devSeed();
+  await loadGames();
+  banner('Fake games added.', true);
+}));
+
+// Admin export for Group findings: built in the browser, saved as a JSON file.
+$('export').addEventListener('click', (e) => busy(e.currentTarget, async () => {
+  const days = Number($('export-range').value);
+  const sinceMs = days ? Date.now() - days * 24 * 60 * 60 * 1000 : null;
+  await loadGameData(); // official names when available
+  const source = await backend.exportSource(sinceMs);
+  const data = buildExport({ ...source, sinceMs, name: prettyName, guessComp });
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = el('a', { href: URL.createObjectURL(blob), download: `tft-export-${new Date().toISOString().slice(0, 10)}.json` });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+  const logged = data.games.filter((g) => g.log).length;
+  const n = data.players.length;
+  banner(`Exported ${data.games.length} games (${logged} logged) from ${n} ${n === 1 ? 'player' : 'players'}.`, true);
+}));
+
+$('refresh').addEventListener('click', (e) => busy(e.currentTarget, async () => {
+  const r = await backend.refresh();
+  await loadGames();
+  banner(r.imported ? `${r.imported} new games.` : 'No new games.', true);
+}));
+
+// When the site opens, fetch new games if the last import is over 5 minutes old,
+// so a game you just finished is ready to log. The 15-minute job covers the rest.
+const AUTO_REFRESH_AFTER_MS = 5 * 60 * 1000;
+async function autoRefresh() {
+  const last = me?.riot?.lastImportAt;
+  const lastMs = typeof last?.toMillis === 'function' ? last.toMillis() : Number(last ?? 0);
+  if (Date.now() - lastMs < AUTO_REFRESH_AFTER_MS) return;
+  const btn = $('refresh');
+  btn.disabled = true;
+  btn.textContent = 'Checking…';
+  try {
+    const r = await backend.refresh();
+    if (r.imported) {
+      await loadGames();
+      banner(r.imported === 1 ? '1 new game.' : `${r.imported} new games.`, true);
+    }
+  } catch {
+    // Quiet on purpose: the list we already show is still valid.
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Refresh';
+  }
+}
+
+if (backend.isDemo) {
+  $('demo-note').hidden = false;
+  $('login').textContent = 'Sign in (demo)';
+  $('riot-id').value = 'Demo#EUW';
+}
+
+let lastRiotPuuid = null;
+await backend.init(
+  async (player) => {
+    me = player;
+    renderUser();
+    if (me?.riot?.puuid && me.riot.puuid !== lastRiotPuuid) {
+      lastRiotPuuid = me.riot.puuid;
+      await loadGames().catch((e) => banner(e.message));
+      autoRefresh();
+    }
+    if (!me) lastRiotPuuid = null;
+  },
+  (msg) => banner(msg),
+);
