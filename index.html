@@ -217,6 +217,7 @@ header img {
       background: #fff;
     }
     .print-only { display: none; }
+    .cv-short [data-short-hide] { display: none !important; }
     .skills-text { font-size: 0.85rem; color: #333; line-height: 2; }
 
     .recs { display: flex; flex-direction: column; gap: 1rem; }
@@ -399,7 +400,7 @@ header img {
         <span data-lang="nb">Kommunikasjon og markedsføring</span>
         <span data-lang="en">Communications and Marketing</span>
       </div>
-      <p class="print-only"><span data-lang="nn" class="active">Nettversjon med video og arbeidseksempel: <a href="https://mstene.no">mstene.no</a></span><span data-lang="nb">Nettversjon med video og arbeidseksempler: <a href="https://mstene.no">mstene.no</a></span><span data-lang="en">Online version with video and work samples: <a href="https://mstene.no">mstene.no</a></span></p>
+      <p class="print-only"><span data-lang="nn" class="active">Fullversjon med video, arbeidseksempel og tilrådingar: <a href="https://mstene.no">mstene.no</a></span><span data-lang="nb">Fullversjon med video, arbeidseksempler og anbefalinger: <a href="https://mstene.no">mstene.no</a></span><span data-lang="en">Full version with video, work samples and recommendations: <a href="https://mstene.no">mstene.no</a></span></p>
       <div class="header-links">
         <a href="mailto:mstene95@gmail.com">mstene95@gmail.com</a>
         <span aria-hidden="true">&#183;</span>
@@ -420,11 +421,11 @@ header img {
 
     <section>
       <h2 class="section-header">Om meg</h2>
-      <p class="about">Kommunikasjonsrådgivar som gjer komplekst fagstoff forståeleg. Eg skriv for nett, nyheitsbrev og sosiale medium, lagar video, og har bygd CRM-prosessar i HubSpot som knyter marknadsføring og sal tettare saman. Erfaring frå B2B i Bergen Næringsråd, næringsjournalistikk i iLaks og webredaksjon i helsesektoren.</p>
-      <ul class="core-skills" aria-label="Kjernekompetanse"><li>HubSpot (CRM)</li><li>Innhald for LinkedIn og nett</li><li>Nyheitsbrev</li><li>Video</li><li>Klarspråk på norsk og engelsk</li><li>Universell utforming</li></ul>
+      <p class="about">Kommunikasjonsrådgivar som gjer komplekst fagstoff forståeleg. Eg skriv for nett, nyheitsbrev og sosiale medium, lagar video, og har bygd CRM-prosessar i HubSpot som knyter marknadsføring og sal tettare saman. Erfaring frå B2B i Bergen Næringsråd, næringsjournalistikk i iLaks og webredaksjon i helsesektoren. Eg brukar KI-verktøy til å læra nye ting raskt og gjera arbeidsprosessar raskare, utan at det går ut over kvaliteten.</p>
+      <ul class="core-skills" aria-label="Kjernekompetanse"><li>HubSpot (CRM)</li><li>KI-verktøy (Claude, ChatGPT)</li><li>Innhald for LinkedIn og nett</li><li>Nyheitsbrev</li><li>Video</li><li>Klarspråk på norsk og engelsk</li><li>Universell utforming</li></ul>
     </section>
 
-    <section>
+    <section data-short-hide>
       <h2 class="section-header">Utvalde arbeid</h2>
       <div class="cards">
         <div class="card card-featured">
@@ -473,22 +474,22 @@ header img {
     <section>
       <h2 class="section-header">Frivillig og organisasjonserfaring</h2>
       <div class="entry"><div class="entry-date">2018 til i dag</div><div><h3 class="entry-title">Ulike verv</h3><div class="entry-company">Studentersamfunnet i Bergen / Det akademiske Kvarter</div><div class="entry-desc">Nestleiar i jubileumsveka, møteleiar og arrangør av større arrangement ved Det akademiske Kvarter. Medlem av debatt-, jubileums- og valkomiteen, og av Rådet 2021 til 2023. I dag ansvarleg for samarbeid og økonomi i quizgruppa, der eg skaffar premiar frå lokale bedrifter til den gratis quizen. Økonomiansvarleg i skjenkegruppa og medlem av kontrollkomiteen.</div></div></div>
-      <div class="entry"><div class="entry-date">2022 til 2023</div><div><h3 class="entry-title">Medverkande</h3><div class="entry-company">Spillmagasinet, Studentradioen i Bergen</div><div class="entry-desc">Deltok i produksjonar og samtalar om spelkultur som ein del av redaksjonen.</div></div></div>
-      <div class="entry"><div class="entry-date">2021 til 2023</div><div><h3 class="entry-title">Medlem i styringsgruppa</h3><div class="entry-company">Christiekonferansen, UiB</div><div class="entry-desc">Bidrog i strategisk planlegging av UiB sin tverrfaglege konferanse som samlar akademia, organisasjonar, politikk og næringsliv.</div></div></div>
-      <div class="entry"><div class="entry-date">2020 til 2023</div><div><h3 class="entry-title">Nestleiar og fungerande leiar</h3><div class="entry-company">Læringsmiljøpolitisk komité, Norsk Studentorganisasjon</div><div class="entry-desc">Universell utforming og digitalisering på nasjonalt nivå.</div></div></div>
-      <div class="entry"><div class="entry-date">2018 til 2022</div><div><h3 class="entry-title">Styringsgrupper og fagutval</h3><div class="entry-company">UiB, UNIT og HK-dir</div><div class="entry-desc">UiB Læringslab, chatbot-utvikling, onboarding av nye studentar, UU-handlingsplan og fagråd for høgare utdanning.</div></div></div>
-      <div class="entry"><div class="entry-date">2009 til 2011</div><div><h3 class="entry-title">Styremedlem</h3><div class="entry-company">Public ungdomsklubb, Ølen</div><div class="entry-desc">Økonomiansvarleg i styret og ansvarleg for kafeen. Søkte Frifond-midlar til arrangement.</div></div></div>
+      <div class="entry" data-short-hide><div class="entry-date">2022 til 2023</div><div><h3 class="entry-title">Medverkande</h3><div class="entry-company">Spillmagasinet, Studentradioen i Bergen</div><div class="entry-desc">Deltok i produksjonar og samtalar om spelkultur som ein del av redaksjonen.</div></div></div>
+      <div class="entry" data-short-hide><div class="entry-date">2021 til 2023</div><div><h3 class="entry-title">Medlem i styringsgruppa</h3><div class="entry-company">Christiekonferansen, UiB</div><div class="entry-desc">Bidrog i strategisk planlegging av UiB sin tverrfaglege konferanse som samlar akademia, organisasjonar, politikk og næringsliv.</div></div></div>
+      <div class="entry" data-short-hide><div class="entry-date">2020 til 2023</div><div><h3 class="entry-title">Nestleiar og fungerande leiar</h3><div class="entry-company">Læringsmiljøpolitisk komité, Norsk Studentorganisasjon</div><div class="entry-desc">Universell utforming og digitalisering på nasjonalt nivå.</div></div></div>
+      <div class="entry" data-short-hide><div class="entry-date">2018 til 2022</div><div><h3 class="entry-title">Styringsgrupper og fagutval</h3><div class="entry-company">UiB, UNIT og HK-dir</div><div class="entry-desc">UiB Læringslab, chatbot-utvikling, onboarding av nye studentar, UU-handlingsplan og fagråd for høgare utdanning.</div></div></div>
+      <div class="entry" data-short-hide><div class="entry-date">2009 til 2011</div><div><h3 class="entry-title">Styremedlem</h3><div class="entry-company">Public ungdomsklubb, Ølen</div><div class="entry-desc">Økonomiansvarleg i styret og ansvarleg for kafeen. Søkte Frifond-midlar til arrangement.</div></div></div>
     </section>
 
     <section>
       <h2 class="section-header">Utdanning</h2>
       <div class="entry"><div class="entry-date">2022 til 2025</div><div><h3 class="entry-title">Master i medier og kommunikasjon</h3><div class="entry-company">Universitetet i Bergen</div><div class="entry-desc">Masteroppgåve: «Når mediene påverker helsevesenet». Intervju med helsepersonell ved Kvinneklinikken om mediepåverknad og kommunikasjon. Praksis ved Helse Bergen.<br><em>Relevante fag: Strategisk kommunikasjon, metode, medieanalyse, prosjektutvikling.</em></div></div></div>
-      <div class="entry"><div class="entry-date">2020 til 2022</div><div><h3 class="entry-title">Bachelor i medier og kommunikasjon</h3><div class="entry-company">Universitetet i Bergen</div><div class="entry-desc">Bacheloroppgåve: Er kommunikasjonen mellom spelbransjen og kvinner prega av utdaterte kjønnsstereotypiar?<br><em>Relevante fag: Strategisk kommunikasjon, mediebruk og samfunn, medieanalyse.</em></div></div></div>
-      <div class="entry"><div class="entry-date">2017 til 2022</div><div><h3 class="entry-title">Bachelor i samanliknande politikk</h3><div class="entry-company">Universitetet i Bergen</div><div class="entry-desc">Bacheloroppgåve: Kva gjorde at Arbeidarpartiet vart råka meir av #MeToo enn andre parti?<br><em>Relevante fag: Politisk mobilisering, demokrati og demokratisering, metode.</em></div></div></div>
-      <div class="entry"><div class="entry-date">2014 til 2016</div><div><h3 class="entry-title">Fag innan økonomi, administrasjon og kommunikasjon</h3><div class="entry-company">BI Bergen</div><div class="entry-desc">Marknadsføring, leiing, prosjektleiing og forretningsjus.</div></div></div>
+      <div class="entry"><div class="entry-date">2020 til 2022</div><div><h3 class="entry-title">Bachelor i medier og kommunikasjon</h3><div class="entry-company">Universitetet i Bergen</div><div class="entry-desc" data-short-hide>Bacheloroppgåve: Er kommunikasjonen mellom spelbransjen og kvinner prega av utdaterte kjønnsstereotypiar?<br><em>Relevante fag: Strategisk kommunikasjon, mediebruk og samfunn, medieanalyse.</em></div></div></div>
+      <div class="entry"><div class="entry-date">2017 til 2022</div><div><h3 class="entry-title">Bachelor i samanliknande politikk</h3><div class="entry-company">Universitetet i Bergen</div><div class="entry-desc" data-short-hide>Bacheloroppgåve: Kva gjorde at Arbeidarpartiet vart råka meir av #MeToo enn andre parti?<br><em>Relevante fag: Politisk mobilisering, demokrati og demokratisering, metode.</em></div></div></div>
+      <div class="entry"><div class="entry-date">2014 til 2016</div><div><h3 class="entry-title">Fag innan økonomi, administrasjon og kommunikasjon</h3><div class="entry-company">BI Bergen</div><div class="entry-desc" data-short-hide>Marknadsføring, leiing, prosjektleiing og forretningsjus.</div></div></div>
     </section>
 
-    <section>
+    <section data-short-hide>
       <h2 class="section-header">Tilrådingar</h2>
       <div class="recs">
         <figure class="rec">
@@ -505,7 +506,7 @@ header img {
 
     <section>
       <h2 class="section-header">Ferdigheiter</h2>
-      <p class="skills-text">HubSpot (CRM) &#183; Optimizely &#183; Squarespace &#183; SharePoint &#183; WordPress &#183; Microsoft 365 &#183; Canva &#183; GitHub &#183; Nyheitsbrev &#183; Sosiale medium &#183; Universell utforming (WCAG) &#183; Klarspråk &#183; Innhaldsproduksjon &#183; Arrangementsplanlegging &#183; Prosjektleiing &#183; Nynorsk og bokmål &#183; Engelsk</p>
+      <p class="skills-text">HubSpot (CRM) &#183; Optimizely &#183; Squarespace &#183; SharePoint &#183; WordPress &#183; Microsoft 365 &#183; Canva &#183; GitHub &#183; KI-verktøy &#183; Nyheitsbrev &#183; Sosiale medium &#183; Universell utforming (WCAG) &#183; Klarspråk &#183; Innhaldsproduksjon &#183; Arrangementsplanlegging &#183; Prosjektleiing &#183; Nynorsk og bokmål &#183; Engelsk</p>
     </section>
 
     <footer>
@@ -524,11 +525,11 @@ header img {
 
     <section>
       <h2 class="section-header">Om meg</h2>
-      <p class="about">Kommunikasjonsrådgiver som gjør komplekst fagstoff forståelig. Jeg skriver for nett, nyhetsbrev og sosiale medier, lager video, og har bygd CRM-prosesser i HubSpot som knytter markedsføring og salg tettere sammen. Erfaring fra B2B i Bergen Næringsråd, næringsjournalistikk i iLaks og webredaksjon i helsesektoren.</p>
-      <ul class="core-skills" aria-label="Kjernekompetanse"><li>HubSpot (CRM)</li><li>Innhold for LinkedIn og nett</li><li>Nyhetsbrev</li><li>Video</li><li>Klarspråk på norsk og engelsk</li><li>Universell utforming</li></ul>
+      <p class="about">Kommunikasjonsrådgiver som gjør komplekst fagstoff forståelig. Jeg skriver for nett, nyhetsbrev og sosiale medier, lager video, og har bygd CRM-prosesser i HubSpot som knytter markedsføring og salg tettere sammen. Erfaring fra B2B i Bergen Næringsråd, næringsjournalistikk i iLaks og webredaksjon i helsesektoren. Jeg bruker KI-verktøy til å lære nye ting raskt og gjøre arbeidsprosesser raskere, uten at det går ut over kvaliteten.</p>
+      <ul class="core-skills" aria-label="Kjernekompetanse"><li>HubSpot (CRM)</li><li>KI-verktøy (Claude, ChatGPT)</li><li>Innhold for LinkedIn og nett</li><li>Nyhetsbrev</li><li>Video</li><li>Klarspråk på norsk og engelsk</li><li>Universell utforming</li></ul>
     </section>
 
-    <section>
+    <section data-short-hide>
       <h2 class="section-header">Utvalgte arbeider</h2>
       <div class="cards">
         <div class="card card-featured">
@@ -577,22 +578,22 @@ header img {
     <section>
       <h2 class="section-header">Frivillig og organisasjonserfaring</h2>
       <div class="entry"><div class="entry-date">2018 til i dag</div><div><h3 class="entry-title">Ulike verv</h3><div class="entry-company">Studentersamfunnet i Bergen / Det akademiske Kvarter</div><div class="entry-desc">Nestleder i jubileumsuken, møteleder og arrangør av større arrangementer ved Det akademiske Kvarter. Medlem av debatt-, jubileums- og valgkomiteen, og av Rådet 2021 til 2023. I dag ansvarlig for samarbeid og økonomi i quizgruppa, der jeg skaffer premier fra lokale bedrifter til den gratis quizen. Økonomiansvarlig i skjenkegruppa og medlem av kontrollkomiteen.</div></div></div>
-      <div class="entry"><div class="entry-date">2022 til 2023</div><div><h3 class="entry-title">Medvirkende</h3><div class="entry-company">Spillmagasinet, Studentradioen i Bergen</div><div class="entry-desc">Deltok i produksjoner og samtaler om spillkultur som en del av redaksjonen.</div></div></div>
-      <div class="entry"><div class="entry-date">2021 til 2023</div><div><h3 class="entry-title">Medlem i styringsgruppa</h3><div class="entry-company">Christiekonferansen, UiB</div><div class="entry-desc">Bidro i strategisk planlegging av UiB sin tverrfaglige konferanse som samler akademia, organisasjoner, politikk og næringsliv.</div></div></div>
-      <div class="entry"><div class="entry-date">2020 til 2023</div><div><h3 class="entry-title">Nestleder og fungerende leder</h3><div class="entry-company">Læringsmiljøpolitisk komité, Norsk Studentorganisasjon</div><div class="entry-desc">Universell utforming og digitalisering på nasjonalt nivå.</div></div></div>
-      <div class="entry"><div class="entry-date">2018 til 2022</div><div><h3 class="entry-title">Styringsgrupper og fagutvalg</h3><div class="entry-company">UiB, UNIT og HK-dir</div><div class="entry-desc">UiB Læringslab, chatbot-utvikling, onboarding av nye studenter, UU-handlingsplan og fagråd for høyere utdanning.</div></div></div>
-      <div class="entry"><div class="entry-date">2009 til 2011</div><div><h3 class="entry-title">Styremedlem</h3><div class="entry-company">Public ungdomsklubb, Ølen</div><div class="entry-desc">Økonomiansvarlig i styret og ansvarlig for kafeen. Søkte Frifond-midler til arrangementer.</div></div></div>
+      <div class="entry" data-short-hide><div class="entry-date">2022 til 2023</div><div><h3 class="entry-title">Medvirkende</h3><div class="entry-company">Spillmagasinet, Studentradioen i Bergen</div><div class="entry-desc">Deltok i produksjoner og samtaler om spillkultur som en del av redaksjonen.</div></div></div>
+      <div class="entry" data-short-hide><div class="entry-date">2021 til 2023</div><div><h3 class="entry-title">Medlem i styringsgruppa</h3><div class="entry-company">Christiekonferansen, UiB</div><div class="entry-desc">Bidro i strategisk planlegging av UiB sin tverrfaglige konferanse som samler akademia, organisasjoner, politikk og næringsliv.</div></div></div>
+      <div class="entry" data-short-hide><div class="entry-date">2020 til 2023</div><div><h3 class="entry-title">Nestleder og fungerende leder</h3><div class="entry-company">Læringsmiljøpolitisk komité, Norsk Studentorganisasjon</div><div class="entry-desc">Universell utforming og digitalisering på nasjonalt nivå.</div></div></div>
+      <div class="entry" data-short-hide><div class="entry-date">2018 til 2022</div><div><h3 class="entry-title">Styringsgrupper og fagutvalg</h3><div class="entry-company">UiB, UNIT og HK-dir</div><div class="entry-desc">UiB Læringslab, chatbot-utvikling, onboarding av nye studenter, UU-handlingsplan og fagråd for høyere utdanning.</div></div></div>
+      <div class="entry" data-short-hide><div class="entry-date">2009 til 2011</div><div><h3 class="entry-title">Styremedlem</h3><div class="entry-company">Public ungdomsklubb, Ølen</div><div class="entry-desc">Økonomiansvarlig i styret og ansvarlig for kafeen. Søkte Frifond-midler til arrangementer.</div></div></div>
     </section>
 
     <section>
       <h2 class="section-header">Utdanning</h2>
       <div class="entry"><div class="entry-date">2022 til 2025</div><div><h3 class="entry-title">Master i medier og kommunikasjon</h3><div class="entry-company">Universitetet i Bergen</div><div class="entry-desc">Masteroppgave: «Når mediene påverker helsevesenet». Intervju med helsepersonell ved Kvinneklinikken om mediepåvirkning og kommunikasjon. Praksis ved Helse Bergen.<br><em>Relevante fag: Strategisk kommunikasjon, metode, medieanalyse, prosjektutvikling.</em></div></div></div>
-      <div class="entry"><div class="entry-date">2020 til 2022</div><div><h3 class="entry-title">Bachelor i medier og kommunikasjon</h3><div class="entry-company">Universitetet i Bergen</div><div class="entry-desc">Bacheloroppgave: Er kommunikasjonen mellom spillbransjen og kvinner preget av utdaterte kjønnsstereotypier?<br><em>Relevante fag: Strategisk kommunikasjon, mediebruk og samfunn, medieanalyse.</em></div></div></div>
-      <div class="entry"><div class="entry-date">2017 til 2022</div><div><h3 class="entry-title">Bachelor i sammenliknende politikk</h3><div class="entry-company">Universitetet i Bergen</div><div class="entry-desc">Bacheloroppgave: Hva gjorde at Arbeiderpartiet ble rammet mer av #MeToo enn andre partier?<br><em>Relevante fag: Politisk mobilisering, demokrati og demokratisering, metode.</em></div></div></div>
-      <div class="entry"><div class="entry-date">2014 til 2016</div><div><h3 class="entry-title">Fag innen økonomi, administrasjon og kommunikasjon</h3><div class="entry-company">BI Bergen</div><div class="entry-desc">Markedsføring, ledelse, prosjektledelse og forretningsjus.</div></div></div>
+      <div class="entry"><div class="entry-date">2020 til 2022</div><div><h3 class="entry-title">Bachelor i medier og kommunikasjon</h3><div class="entry-company">Universitetet i Bergen</div><div class="entry-desc" data-short-hide>Bacheloroppgave: Er kommunikasjonen mellom spillbransjen og kvinner preget av utdaterte kjønnsstereotypier?<br><em>Relevante fag: Strategisk kommunikasjon, mediebruk og samfunn, medieanalyse.</em></div></div></div>
+      <div class="entry"><div class="entry-date">2017 til 2022</div><div><h3 class="entry-title">Bachelor i sammenliknende politikk</h3><div class="entry-company">Universitetet i Bergen</div><div class="entry-desc" data-short-hide>Bacheloroppgave: Hva gjorde at Arbeiderpartiet ble rammet mer av #MeToo enn andre partier?<br><em>Relevante fag: Politisk mobilisering, demokrati og demokratisering, metode.</em></div></div></div>
+      <div class="entry"><div class="entry-date">2014 til 2016</div><div><h3 class="entry-title">Fag innen økonomi, administrasjon og kommunikasjon</h3><div class="entry-company">BI Bergen</div><div class="entry-desc" data-short-hide>Markedsføring, ledelse, prosjektledelse og forretningsjus.</div></div></div>
     </section>
 
-    <section>
+    <section data-short-hide>
       <h2 class="section-header">Anbefalinger</h2>
       <div class="recs">
         <figure class="rec">
@@ -609,7 +610,7 @@ header img {
 
     <section>
       <h2 class="section-header">Ferdigheter</h2>
-      <p class="skills-text">HubSpot (CRM) &#183; Optimizely &#183; Squarespace &#183; SharePoint &#183; WordPress &#183; Microsoft 365 &#183; Canva &#183; GitHub &#183; Nyhetsbrev &#183; Sosiale medier &#183; Universell utforming (WCAG) &#183; Klarspråk &#183; Innholdsproduksjon &#183; Arrangementsplanlegging &#183; Prosjektledelse &#183; Nynorsk og bokmål &#183; Engelsk</p>
+      <p class="skills-text">HubSpot (CRM) &#183; Optimizely &#183; Squarespace &#183; SharePoint &#183; WordPress &#183; Microsoft 365 &#183; Canva &#183; GitHub &#183; KI-verktøy &#183; Nyhetsbrev &#183; Sosiale medier &#183; Universell utforming (WCAG) &#183; Klarspråk &#183; Innholdsproduksjon &#183; Arrangementsplanlegging &#183; Prosjektledelse &#183; Nynorsk og bokmål &#183; Engelsk</p>
     </section>
 
     <footer>
@@ -628,11 +629,11 @@ header img {
 
     <section>
       <h2 class="section-header">About</h2>
-      <p class="about">Communications professional who makes complex material easy to understand. I write for the web, newsletters and social media, produce video, and have built CRM processes in HubSpot that bring marketing and sales closer together. Experience from B2B at Bergen Chamber of Commerce, business journalism at iLaks and web editing in the healthcare sector.</p>
-      <ul class="core-skills" aria-label="Core skills"><li>HubSpot (CRM)</li><li>LinkedIn and web content</li><li>Newsletters</li><li>Video</li><li>Plain language in Norwegian and English</li><li>Accessibility (WCAG)</li></ul>
+      <p class="about">Communications professional who makes complex material easy to understand. I write for the web, newsletters and social media, produce video, and have built CRM processes in HubSpot that bring marketing and sales closer together. Experience from B2B at Bergen Chamber of Commerce, business journalism at iLaks and web editing in the healthcare sector. I use AI tools to learn quickly and speed up work processes, without compromising on quality.</p>
+      <ul class="core-skills" aria-label="Core skills"><li>HubSpot (CRM)</li><li>AI tools (Claude, ChatGPT)</li><li>LinkedIn and web content</li><li>Newsletters</li><li>Video</li><li>Plain language in Norwegian and English</li><li>Accessibility (WCAG)</li></ul>
     </section>
 
-    <section>
+    <section data-short-hide>
       <h2 class="section-header">Selected work</h2>
       <div class="cards">
         <div class="card card-featured">
@@ -681,22 +682,22 @@ header img {
     <section>
       <h2 class="section-header">Voluntary and organisational experience</h2>
       <div class="entry"><div class="entry-date">2018 to present</div><div><h3 class="entry-title">Various roles</h3><div class="entry-company">Studentersamfunnet i Bergen / Det akademiske Kvarter</div><div class="entry-desc">Deputy leader of the anniversary week, chair of meetings and organiser of larger events at Det akademiske Kvarter. Member of the debate, anniversary and election committees, and of the Council (Rådet) 2021 to 2023. Currently responsible for sponsorships and finances in the quiz group, securing prizes from local businesses for the free quiz. Finance lead for the bar group and member of the control committee.</div></div></div>
-      <div class="entry"><div class="entry-date">2022 to 2023</div><div><h3 class="entry-title">Contributor</h3><div class="entry-company">Spillmagasinet, Studentradioen i Bergen</div><div class="entry-desc">Participated in productions and conversations about gaming culture as part of the editorial team.</div></div></div>
-      <div class="entry"><div class="entry-date">2021 to 2023</div><div><h3 class="entry-title">Member of the steering group</h3><div class="entry-company">The Christie Conference, UiB</div><div class="entry-desc">Contributed to the strategic planning of UiB's interdisciplinary conference bringing together academia, organisations, politics and industry.</div></div></div>
-      <div class="entry"><div class="entry-date">2020 to 2023</div><div><h3 class="entry-title">Deputy Leader and Acting Leader</h3><div class="entry-company">Learning Environment Policy Committee, Norwegian Student Organisation</div><div class="entry-desc">Universal design and digitalisation at national level.</div></div></div>
-      <div class="entry"><div class="entry-date">2018 to 2022</div><div><h3 class="entry-title">Steering groups and subject committees</h3><div class="entry-company">UiB, UNIT and HK-dir</div><div class="entry-desc">UiB Learning Lab, chatbot development, student onboarding, accessibility action plan and advisory board for higher education.</div></div></div>
-      <div class="entry"><div class="entry-date">2009 to 2011</div><div><h3 class="entry-title">Board Member</h3><div class="entry-company">Public ungdomsklubb, Ølen</div><div class="entry-desc">Treasurer on the board and responsible for the café. Applied for Frifond grants (national funding for youth organisations) for events.</div></div></div>
+      <div class="entry" data-short-hide><div class="entry-date">2022 to 2023</div><div><h3 class="entry-title">Contributor</h3><div class="entry-company">Spillmagasinet, Studentradioen i Bergen</div><div class="entry-desc">Participated in productions and conversations about gaming culture as part of the editorial team.</div></div></div>
+      <div class="entry" data-short-hide><div class="entry-date">2021 to 2023</div><div><h3 class="entry-title">Member of the steering group</h3><div class="entry-company">The Christie Conference, UiB</div><div class="entry-desc">Contributed to the strategic planning of UiB's interdisciplinary conference bringing together academia, organisations, politics and industry.</div></div></div>
+      <div class="entry" data-short-hide><div class="entry-date">2020 to 2023</div><div><h3 class="entry-title">Deputy Leader and Acting Leader</h3><div class="entry-company">Learning Environment Policy Committee, Norwegian Student Organisation</div><div class="entry-desc">Universal design and digitalisation at national level.</div></div></div>
+      <div class="entry" data-short-hide><div class="entry-date">2018 to 2022</div><div><h3 class="entry-title">Steering groups and subject committees</h3><div class="entry-company">UiB, UNIT and HK-dir</div><div class="entry-desc">UiB Learning Lab, chatbot development, student onboarding, accessibility action plan and advisory board for higher education.</div></div></div>
+      <div class="entry" data-short-hide><div class="entry-date">2009 to 2011</div><div><h3 class="entry-title">Board Member</h3><div class="entry-company">Public ungdomsklubb, Ølen</div><div class="entry-desc">Treasurer on the board and responsible for the café. Applied for Frifond grants (national funding for youth organisations) for events.</div></div></div>
     </section>
 
     <section>
       <h2 class="section-header">Education</h2>
       <div class="entry"><div class="entry-date">2022 to 2025</div><div><h3 class="entry-title">Master's in Media and Communication</h3><div class="entry-company">University of Bergen</div><div class="entry-desc">Thesis: <span lang="no">«Når mediene påverker helsevesenet»</span> (When the media influences healthcare). Interviews with healthcare personnel at Kvinneklinikken on media influence and communication. Internship at Helse Bergen.<br><em>Relevant courses: Strategic communication, methodology, media analysis, project development.</em></div></div></div>
-      <div class="entry"><div class="entry-date">2020 to 2022</div><div><h3 class="entry-title">Bachelor's in Media and Communication</h3><div class="entry-company">University of Bergen</div><div class="entry-desc">Thesis: Is the communication between the gaming industry and women shaped by outdated gender stereotypes?<br><em>Relevant courses: Strategic communication, media use and society, media analysis.</em></div></div></div>
-      <div class="entry"><div class="entry-date">2017 to 2022</div><div><h3 class="entry-title">Bachelor's in Comparative Politics</h3><div class="entry-company">University of Bergen</div><div class="entry-desc">Thesis: Why was the Labour Party more affected by #MeToo than other parties?<br><em>Relevant courses: Political mobilisation, democracy and democratisation, methodology.</em></div></div></div>
-      <div class="entry"><div class="entry-date">2014 to 2016</div><div><h3 class="entry-title">Courses in economics, administration and communication</h3><div class="entry-company">BI Bergen</div><div class="entry-desc">Marketing, management, project management and business law.</div></div></div>
+      <div class="entry"><div class="entry-date">2020 to 2022</div><div><h3 class="entry-title">Bachelor's in Media and Communication</h3><div class="entry-company">University of Bergen</div><div class="entry-desc" data-short-hide>Thesis: Is the communication between the gaming industry and women shaped by outdated gender stereotypes?<br><em>Relevant courses: Strategic communication, media use and society, media analysis.</em></div></div></div>
+      <div class="entry"><div class="entry-date">2017 to 2022</div><div><h3 class="entry-title">Bachelor's in Comparative Politics</h3><div class="entry-company">University of Bergen</div><div class="entry-desc" data-short-hide>Thesis: Why was the Labour Party more affected by #MeToo than other parties?<br><em>Relevant courses: Political mobilisation, democracy and democratisation, methodology.</em></div></div></div>
+      <div class="entry"><div class="entry-date">2014 to 2016</div><div><h3 class="entry-title">Courses in economics, administration and communication</h3><div class="entry-company">BI Bergen</div><div class="entry-desc" data-short-hide>Marketing, management, project management and business law.</div></div></div>
     </section>
 
-    <section>
+    <section data-short-hide>
       <h2 class="section-header">Recommendations</h2>
       <div class="recs">
         <figure class="rec">
@@ -713,7 +714,7 @@ header img {
 
     <section>
       <h2 class="section-header">Skills</h2>
-      <p class="skills-text">HubSpot (CRM) &#183; Optimizely &#183; Squarespace &#183; SharePoint &#183; WordPress &#183; Microsoft 365 &#183; Canva &#183; GitHub &#183; Newsletters &#183; Social media &#183; Universal design (WCAG) &#183; Plain language &#183; Content production &#183; Event planning &#183; Project management &#183; Norwegian (Nynorsk &amp; Bokmål) &#183; English</p>
+      <p class="skills-text">HubSpot (CRM) &#183; Optimizely &#183; Squarespace &#183; SharePoint &#183; WordPress &#183; Microsoft 365 &#183; Canva &#183; GitHub &#183; AI tools &#183; Newsletters &#183; Social media &#183; Universal design (WCAG) &#183; Plain language &#183; Content production &#183; Event planning &#183; Project management &#183; Norwegian (Nynorsk &amp; Bokmål) &#183; English</p>
     </section>
 
     <footer>
@@ -902,6 +903,7 @@ header img {
     dlg.addEventListener('close', () => cleanUp(dlg));
   });
 
+  try { if (new URLSearchParams(location.search).has('kort')) document.documentElement.classList.add('cv-short'); } catch (e) {}
   document.querySelectorAll('.year').forEach(el => { el.textContent = new Date().getFullYear(); });
 
   let saved = null;
