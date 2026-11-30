@@ -1,18 +1,31 @@
-// Fill in from Firebase console -> Project settings -> Your apps -> Web app.
+// Firebase web config for project "bot8-logbook" (Firebase console -> Project settings -> Your apps).
 // These values are public by design; access is protected by firestore.rules.
-export const firebaseConfig = {
-  apiKey: 'REPLACE_ME',
-  authDomain: 'REPLACE_ME.firebaseapp.com',
-  projectId: 'demo-tft', // 'demo-tft' = local emulator only
-  appId: 'REPLACE_ME',
+
+// Local emulator is used automatically on localhost, under the fake project id "demo-tft",
+// so local testing never touches the real project.
+export const useEmulators = ['localhost', '127.0.0.1'].includes(location.hostname);
+
+const realConfig = {
+  apiKey: 'AIzaSyAiHP37ob38JKJM9pyzo9Ik8rO6-26yPNQ',
+  authDomain: 'bot8-logbook.firebaseapp.com',
+  projectId: 'bot8-logbook',
+  storageBucket: 'bot8-logbook.firebasestorage.app',
+  messagingSenderId: '958569987974',
+  appId: '1:958569987974:web:df9a6a58ed1d5f32457607',
 };
+
+export const firebaseConfig = useEmulators
+  ? { apiKey: 'demo-key', authDomain: 'demo-tft.firebaseapp.com', projectId: 'demo-tft', appId: 'demo-app' }
+  : realConfig;
 
 export const functionsRegion = 'europe-west1';
 
 // Where the "Sign in with Discord" button goes. Same value as DISCORD_REDIRECT_URI
-// in functions/.env.<project> when you use Firebase Hosting; otherwise the
+// in functions/.env.bot8-logbook when you use Firebase Hosting; otherwise the
 // discordAuth function's own URL.
-export const discordAuthUrl = '/tft/auth/discord';
+export const discordAuthUrl = 'https://bot8-logbook.web.app/tft/auth/discord';
 
-// Local emulator is used automatically on localhost.
-export const useEmulators = ['localhost', '127.0.0.1'].includes(location.hostname);
+// Real backend runs on the Firebase address (bot8-logbook.web.app) for testing. mstene.no/tft keeps
+// showing the demo (for Riot's reviewers) until this is flipped to true for every address.
+const firebaseHosts = ['bot8-logbook.web.app', 'bot8-logbook.firebaseapp.com'];
+export const backendLive = firebaseHosts.includes(location.hostname);

@@ -40,6 +40,11 @@ export function createDemoBackend() {
       emit();
       return { gameName, tagLine, imported: matches.length };
     },
+    async unlinkRiot() {
+      player = { ...player, riot: null };
+      emit();
+      return { ok: true };
+    },
     async refresh() {
       await wait(400);
       player = { ...player, riot: { ...player.riot, lastImportAt: Date.now() } };

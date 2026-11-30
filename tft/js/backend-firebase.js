@@ -37,7 +37,8 @@ export function createFirebaseBackend() {
           try {
             await signInWithCustomToken(auth, hash.get('token'));
           } catch (e) {
-            onError('Login failed, please try again.');
+            console.error('signInWithCustomToken failed', e);
+            onError(`Login failed, please try again (${e.code ?? 'unknown error'}).`);
           }
         }
       }
@@ -65,6 +66,7 @@ export function createFirebaseBackend() {
     logout: () => signOut(auth),
 
     linkRiot: (riotId) => call('linkRiotId', { riotId }),
+    unlinkRiot: () => call('unlinkRiotId', {}),
     refresh: () => call('refreshMyGames', {}),
 
     async listGames(uid) {

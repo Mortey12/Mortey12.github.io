@@ -6,9 +6,9 @@ import { lobbyAverage, lobbyByPlacement } from './ranks.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-// Until Firebase is configured (config.js still has placeholders), the live site shows the demo.
-const { firebaseConfig, useEmulators } = await import('./config.js');
-const backendReady = useEmulators || !String(firebaseConfig.apiKey).startsWith('REPLACE');
+// Until the backend is deployed (config.js backendLive = false), the live site shows the demo.
+const { useEmulators, backendLive } = await import('./config.js');
+const backendReady = useEmulators || backendLive;
 const demo = params.has('demo') || !backendReady;
 
 const backend = demo
@@ -272,6 +272,18 @@ $('riot-form').addEventListener('submit', (e) => {
   });
 });
 
+$('change-riot').addEventListener('click', (e) => {
+  const current = `${me?.riot?.gameName}#${me?.riot?.tagLine}`;
+  if (!confirm(`Unlink ${current}? You can then link another Riot ID. Games already imported for it stay, but stop counting as yours.`)) return;
+  busy(e.currentTarget, async () => {
+    await backend.unlinkRiot();
+    games = [];
+    logs = new Map();
+    $('riot-id').value = '';
+    banner(`Unlinked ${current}. Link your live account below.`, true);
+  });
+});
+
 $('dev-seed').addEventListener('click', (e) => busy(e.currentTarget, async () => {
   await backend.devSeed();
   await loadGames();
@@ -342,7 +354,7 @@ await backend.init(
       await loadGames().catch((e) => banner(e.message));
       autoRefresh();
     }
-    if (!me) lastRiotPuuid = null;
+    if (!me?.riot?.puuid) lastRiotPuuid = null;
   },
   (msg) => banner(msg),
 );
