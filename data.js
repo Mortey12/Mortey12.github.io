@@ -8,9 +8,9 @@ const MORTEN = {
   contact: {
     email: "mstene95@gmail.com",
     phone: "+47 924 95 858",
-    linkedin: "https://www.linkedin.com/in/morten-stene/",
+    linkedin: "https://www.linkedin.com/in/mstene/",
     github: "https://github.com/Mortey12",
-    location: "Herman Foss&apos; gate 9, 5007 Bergen"
+    location: "Bergen"
   },
   photo: "https://media.licdn.com/dms/image/v2/D4D03AQGabDLXI_Mctg/profile-displayphoto-shrink_100_100/profile-displayphoto-shrink_100_100/0/1727349725331?e=1778716800&v=beta&t=mSFBEwCvkXjyJxisSnuos1flFkKvybCHHU2TtOwGNCs",
 
@@ -20,50 +20,6 @@ const MORTEN = {
     en: "I am a communications professional with experience in editorial work, CRM implementation and digital content production. I enjoy developing systems and processes, not just working within them, but improving them. I have led digital transformation projects, implemented CRM solutions and produced content for broad audiences across both the media industry and the healthcare sector."
   },
 
-  references: [
-    {
-      name: "Unni Sagstad",
-      role: { nn: "Seksjonsleiar, RFM Helse Vest", nb: "Seksjonsleder, RFM Helse Vest", en: "Section Manager, RFM Helse Vest" },
-      phone: "+47 958 90 568",
-      email: "unni.sagstad@helse-bergen.no"
-    },
-    {
-      name: "Anne-Helen Bache Meland",
-      role: { nn: "Kollega, Bergen N&aelig;ringsR&aring;d", nb: "Kollega, Bergen N&aelig;ringsR&aring;d", en: "Colleague, Bergen Chamber of Commerce" },
-      phone: "+47 991 02 930",
-      email: "anne-helen@bergen-chamber.no"
-    },
-    {
-      name: "Even H&aelig;hre Hammersvik",
-      role: { nn: "Tidlegare ansvarleg redakt&oslash;r, Studvest", nb: "Tidligere ansvarlig redakt&oslash;r, Studvest", en: "Former Editor-in-Chief, Studvest" },
-      phone: "+47 474 45 155",
-      email: "evenhhammersvik@gmail.com"
-    },
-    {
-      name: "Arne Fr&oslash;kedal",
-      role: { nn: "Ansvarleg redakt&oslash;r, Grannar", nb: "Ansvarlig redakt&oslash;r, Grannar", en: "Editor-in-Chief, Grannar" },
-      phone: "+47 932 55 990",
-      email: "arne.frokedal@grannar.no"
-    },
-    {
-      name: "Andreas Trohjell",
-      role: { nn: "Tidlegare leiar, arbeidsutvalet Studentparlamentet UiB", nb: "Tidligere leder, arbeidsutvalet Studentparlamentet UiB", en: "Former Chair, Student Parliament UiB" },
-      phone: "+47 941 60 183",
-      email: "andtro@hoyre.no"
-    },
-    {
-      name: "Runar Jenssen",
-      role: { nn: "Organisasjonskonsulent, Studentparlamentet UiB", nb: "Organisasjonskonsulent, Studentparlamentet UiB", en: "Organisational Consultant, Studentparlamentet UiB" },
-      phone: "+47 986 36 360",
-      email: "orgkons@spuib.no"
-    },
-    {
-      name: "Alexander Maxia",
-      role: { nn: "Nyhetsredakt&oslash;r, Nordljud / The Nordic Studentradio Network", nb: "Nyhetsredakt&oslash;r, Nordljud / The Nordic Studentradio Network", en: "News Editor, Nordljud / The Nordic Studentradio Network" },
-      phone: "+46 72 564 63 89",
-      email: "alexander.maxia@studentradion.se"
-    }
-  ],
 
   blocks: [
 
@@ -72,7 +28,7 @@ const MORTEN = {
       id: "haukeland",
       category: "work",
       label: { nn: "Kommunikasjonsmedarbeidar, Haukeland", nb: "Kommunikasjonsmedarbeider, Haukeland", en: "Communications Officer, Haukeland" },
-      date: { nn: "2024 &ndash; i dag", nb: "2024 &ndash; i dag", en: "2024 &ndash; present" },
+      date: { nn: "2024 til i dag", nb: "2024 til i dag", en: "2024 to present" },
       title: { nn: "Kommunikasjonsmedarbeidar", nb: "Kommunikasjonsmedarbeider", en: "Communications Officer" },
       company: { nn: "Regionalt fagmilj&oslash; for ADHD, autisme og Tourettes syndrom, Haukeland", nb: "Regionalt fagmilj&oslash; for ADHD, autisme og Tourettes syndrom, Haukeland", en: "Regional Centre for ADHD, Autism and Tourette&apos;s, Haukeland University Hospital" },
       desc: {
@@ -84,35 +40,34 @@ const MORTEN = {
     {
       id: "bergen_naringsrad",
       category: "work",
-      diplomaUrl: "https://base44.app/api/apps/69eefb70fcfb014812b233d8/files/mp/public/69eefb70fcfb014812b233d8/36c4a5ee9_diplom_trainee_vest.pdf",
       label: { nn: "Kommunikasjonstrainee, Bergen N&aelig;ringsR&aring;d", nb: "Kommunikasjonstrainee, Bergen N&aelig;ringsR&aring;d", en: "Communications Trainee, Bergen Chamber" },
-      date: { nn: "2023 &ndash; 2024", nb: "2023 &ndash; 2024", en: "2023 &ndash; 2024" },
+      date: { nn: "2024 til 2025", nb: "2024 til 2025", en: "2024 to 2025" },
       title: { nn: "Kommunikasjonstrainee", nb: "Kommunikasjonstrainee", en: "Communications Trainee" },
       company: { nn: "Bergen N&aelig;ringsR&aring;d", nb: "Bergen N&aelig;ringsR&aring;d", en: "Bergen Chamber of Commerce and Industry" },
       desc: {
-        nn: "Superbrukar og p&aring;drivar for innf&oslash;ring av HubSpot. L&aelig;rte opp kollegaer, automatiserte velkomst- og lead-prosessar, og hadde hovudansvar for nyhendebrev og sosiale medium. Deltok i Trainee Vest og Vestlandsakademiet.",
-        nb: "Superbruker og p&aring;driver for innf&oslash;ring av HubSpot. L&aelig;rte opp kolleger, automatiserte velkomst- og lead-prosesser, og hadde hovedansvar for nyhetsbrev og sosiale medier. Deltok i Trainee Vest og Vestlandsakademiet.",
-        en: "Superuser and key driver in the implementation of HubSpot. Trained colleagues, automated welcome and lead workflows, and held primary responsibility for newsletters and social media. Participated in Trainee Vest and Vestlandsakademiet leadership programmes."
+        nn: "Superbrukar og p&aring;drivar for innf&oslash;ring av HubSpot. L&aelig;rte opp kollegaer, automatiserte velkomst- og lead-prosessar, og hadde hovudansvar for nyhendebrev og sosiale medium. Hadde ansvar for Instagram, LinkedIn og nyheitsbrev for Talent Vest (tidlegare Trainee Vest). Deltok i Talent Vest og Vestlandsakademiet.",
+        nb: "Superbruker og p&aring;driver for innf&oslash;ring av HubSpot. L&aelig;rte opp kolleger, automatiserte velkomst- og lead-prosesser, og hadde hovedansvar for nyhetsbrev og sosiale medier. Hadde ansvar for Instagram, LinkedIn og nyhetsbrev for Talent Vest (tidligere Trainee Vest). Deltok i Talent Vest og Vestlandsakademiet.",
+        en: "Superuser and key driver in the implementation of HubSpot. Trained colleagues, automated welcome and lead workflows, and held primary responsibility for newsletters and social media. Ran Instagram, LinkedIn and newsletters for Talent Vest (formerly Trainee Vest). Participated in Talent Vest and Vestlandsakademiet."
       }
     },
     {
       id: "studvest",
       category: "work",
       label: { nn: "Dagleg leiar og styreleiar, Studvest", nb: "Daglig leder og styreleder, Studvest", en: "CEO and Chair, Studvest" },
-      date: { nn: "2021 &ndash; 2024", nb: "2021 &ndash; 2024", en: "2021 &ndash; 2024" },
+      date: { nn: "2021 til 2024", nb: "2021 til 2024", en: "2021 to 2024" },
       title: { nn: "Dagleg leiar og styreleiar", nb: "Daglig leder og styreleder", en: "CEO and Chair of the Board" },
       company: { nn: "Studvest", nb: "Studvest", en: "Studvest" },
       desc: {
-        nn: "Leidde studentavisa med ansvar for drift, &oslash;konomi og tilsetting. Som styreleiar la eg den strategiske planen for systembytet; som dagleg leiar gjennomf&oslash;rte eg overgangen fr&aring; WordPress til Labrador og flytta lagring og annonsering over i Google sine system. Resultatet var betre utforming, tidssparing og meir data til annons&oslash;rar.",
-        nb: "Ledet studentavisen med ansvar for drift, &oslash;konomi og ansettelser. Som styreleder la jeg den strategiske planen for systembytet; som daglig leder gjennomf&oslash;rte jeg overgangen fra WordPress til Labrador og flyttet lagring og annonsering over i Googles systemer.",
-        en: "Led the student newspaper with responsibility for operations, finances and staffing. As Chair, developed the strategic plan for a full platform migration; as CEO, executed the transition from WordPress to Labrador and moved storage and advertising to Google&apos;s systems."
+        nn: "Styreleiar 2021 til 2022 og dagleg leiar fr&aring; hausten 2023. Leidde studentavisa med ansvar for drift, &oslash;konomi og tilsetting. Som styreleiar la eg den strategiske planen for systembytet; som dagleg leiar gjennomf&oslash;rte eg overgangen fr&aring; WordPress til Labrador og flytta lagring og annonsering over i Google sine system. Resultatet var betre utforming, tidssparing og meir data til annons&oslash;rar.",
+        nb: "Styreleder 2021 til 2022 og daglig leder fra h&oslash;sten 2023. Ledet studentavisen med ansvar for drift, &oslash;konomi og ansettelser. Som styreleder la jeg den strategiske planen for systembytet; som daglig leder gjennomf&oslash;rte jeg overgangen fra WordPress til Labrador og flyttet lagring og annonsering over i Googles systemer.",
+        en: "Chair 2021 to 2022 and CEO from autumn 2023. Led the student newspaper with responsibility for operations, finances and staffing. As Chair, developed the strategic plan for a full platform migration; as CEO, executed the transition from WordPress to Labrador and moved storage and advertising to Google&apos;s systems."
       }
     },
     {
       id: "times",
       category: "work",
       label: { nn: "Feltassistent, The Times London", nb: "Feltassistent, The Times London", en: "Field Assistant, The Times London" },
-      date: { nn: "2022", nb: "2022", en: "2022" },
+      date: { nn: "2023", nb: "2023", en: "2023" },
       title: { nn: "Feltassistent", nb: "Feltassistent", en: "Field Assistant" },
       company: { nn: "The Times, London", nb: "The Times, London", en: "The Times, London" },
       companyUrl: "https://www.thetimes.com/world/russia-ukraine-war/article/threat-from-norwegian-port-that-welcomes-russian-ships-8g79b7c8m",
@@ -139,7 +94,7 @@ const MORTEN = {
       id: "grannar",
       category: "work",
       label: { nn: "Journalist, Grannar", nb: "Journalist, Grannar", en: "Journalist, Grannar" },
-      date: { nn: "2021 &ndash; 2022", nb: "2021 &ndash; 2022", en: "2021 &ndash; 2022" },
+      date: { nn: "2021 til 2022", nb: "2021 til 2022", en: "2021 to 2022" },
       title: { nn: "Journalist", nb: "Journalist", en: "Journalist" },
       company: { nn: "Grannar", nb: "Grannar", en: "Grannar" },
       companyUrl: "https://www.grannar.no/nyhende/mange-til-stades-pa-den-store-kinodagen/121881",
@@ -152,37 +107,35 @@ const MORTEN = {
     {
       id: "nordljud",
       category: "work",
-      diplomaUrl: "https://base44.app/api/apps/69eefb70fcfb014812b233d8/files/mp/public/69eefb70fcfb014812b233d8/4fae8782f_bekreftelse_nordljud.pdf",
       label: { nn: "Nyhetsopplesar, Nordljud", nb: "Nyhetsoppleser, Nordljud", en: "News Presenter, Nordljud" },
-      date: { nn: "2021 &ndash; 2022", nb: "2021 &ndash; 2022", en: "2021 &ndash; 2022" },
+      date: { nn: "2023", nb: "2023", en: "2023" },
       title: { nn: "Nyhetsopplesar og journalist", nb: "Nyhetsoppleser og journalist", en: "News Presenter and Journalist" },
       company: { nn: "Nordljud, Studentradioen i Norden", nb: "Nordljud, Studentradioen i Norden", en: "Nordljud, Nordic Student Radio" },
       companyUrl: "https://open.spotify.com/episode/4U0d21flQ3VTmPqQppnm2g",
       desc: {
-        nn: "Ansvar for nasjonale nyheiter, reportasjar og podkastinnhald for det nordiske studentradiosamarbeidet Nordljud News (finansiert av Nordisk kulturfond). Arrangerte intervju med statsminister St&oslash;re og intervjua sjølv samane fr&aring; Fosen-protestane. Spelte ei n&oslash;kkelrolle i utviklinga av konseptet og formidla radio p&aring; engelsk. Tilr&aring;dd av nyhetsredakt&oslash;r Alexander Maxia.",
+        nn: "Ansvar for nasjonale nyheiter, reportasjar og podkastinnhald for det nordiske studentradiosamarbeidet Nordljud News (finansiert av Nordisk kulturfond). Arrangerte intervju med statsminister St&oslash;re og intervjua sjølv samane fr&aring; Fosen-protestane. Spelte ei n&oslash;kkelrolle i utviklinga av konseptet og formidla radio p&aring; engelsk.",
         nb: "Ansvar for nasjonale nyheter, reportasjer og podkastinnhold for det nordiske studentradiosamarbeidet Nordljud News (finansiert av Nordisk kulturfond). Arrangerte intervju med statsminister St&oslash;re og intervjuet samer fra Fosen-protestene. Spilte en n&oslash;kkelrolle i utviklingen av konseptet og formidlet radio p&aring; engelsk.",
-        en: "Responsible for national news, features and podcast content for the Nordic student radio collaboration Nordljud News (funded by the Nordic Cultural Fund). Arranged an interview with the Prime Minister and personally interviewed Sami protesters. Played a key role in concept development and broadcast in English. Recommended by News Editor Alexander Maxia."
+        en: "Responsible for national news, features and podcast content for the Nordic student radio collaboration Nordljud News (funded by the Nordic Cultural Fund). Arranged an interview with the Prime Minister and personally interviewed Sami protesters. Played a key role in concept development and broadcast in English."
       }
     },
     {
       id: "studentparlamentet",
       category: "work",
-      diplomaUrl: "https://base44.app/api/apps/69eefb70fcfb014812b233d8/files/mp/public/69eefb70fcfb014812b233d8/43c96c8ae_bekreftelse_studentparlamentet.pdf",
       label: { nn: "Tillitsvald, Studentparlamentet UiB", nb: "Tillitsvalgt, Studentparlamentet UiB", en: "Student Representative, UiB" },
-      date: { nn: "2019 &ndash; 2020", nb: "2019 &ndash; 2020", en: "2019 &ndash; 2020" },
+      date: { nn: "2018 til 2020", nb: "2018 til 2020", en: "2018 to 2020" },
       title: { nn: "Tillitsvald (fulltid)", nb: "Tillitsvalgt (fulltid)", en: "Elected Student Representative (full-time)" },
       company: { nn: "Studentparlamentet ved UiB", nb: "Studentparlamentet ved UiB", en: "Student Parliament, University of Bergen" },
       desc: {
-        nn: "Fulltidshonorert studentpolitisk verv. Nestleiar i Universitetets l&aelig;ringsmilj&oslash;utval, og leia den internasjonale komiteen i SP (2018-2019). Arbeidde med velferd, l&aelig;ringsmilj&oslash;, digitalisering og universell utforming. Deltok i fleire styrer, r&aring;d og utval ved UiB. Tilr&aring;dd av Runar Jenssen, organisasjonskonsulent Studentparlamentet UiB.",
+        nn: "Fulltidshonorert studentpolitisk verv. Nestleiar i Universitetets l&aelig;ringsmilj&oslash;utval, og leia den internasjonale komiteen i SP (2018-2019). Arbeidde med velferd, l&aelig;ringsmilj&oslash;, digitalisering og universell utforming. Deltok i fleire styrer, r&aring;d og utval ved UiB.",
         nb: "Fulltidshonorert studentpolitisk verv. Nestleder i Universitetets l&aelig;ringsmilj&oslash;utvalg, og ledet den internasjonale komiteen i SP (2018-2019). Arbeidet med velferd, l&aelig;ringsmilj&oslash;, digitalisering og universell utforming. Deltok i flere styrer, r&aring;d og utvalg ved UiB.",
-        en: "Full-time elected student representative. Deputy chair of the University Learning Environment Committee and chair of the international committee (2018-2019). Worked on welfare, learning environment, digitalisation and universal design across multiple boards and committees at UiB. Recommended by Runar Jenssen, Studentparlamentet UiB."
+        en: "Full-time elected student representative. Deputy chair of the University Learning Environment Committee and chair of the international committee (2018-2019). Worked on welfare, learning environment, digitalisation and universal design across multiple boards and committees at UiB."
       }
     },
     {
       id: "europris",
       category: "work",
       label: { nn: "Sal, Europris", nb: "Salg, Europris", en: "Sales, Europris" },
-      date: { nn: "2012 &ndash; 2014", nb: "2012 &ndash; 2014", en: "2012 &ndash; 2014" },
+      date: { nn: "2012 til 2014", nb: "2012 til 2014", en: "2012 to 2014" },
       title: { nn: "Salgsmedarbeidar", nb: "Salgsmedarbeider", en: "Sales Assistant" },
       company: { nn: "Europris, &Oslash;lensv&aring;g", nb: "Europris, &Oslash;lensv&aring;g", en: "Europris, &Oslash;lensv&aring;g" },
       desc: {
@@ -196,21 +149,21 @@ const MORTEN = {
     {
       id: "trainee_vest",
       category: "courses",
-      label: { nn: "Trainee Vest, Bergen N&aelig;ringsR&aring;d", nb: "Trainee Vest, Bergen N&aelig;ringsR&aring;d", en: "Trainee Vest, Bergen Chamber" },
-      date: { nn: "2024 &ndash; 2025", nb: "2024 &ndash; 2025", en: "2024 &ndash; 2025" },
-      title: { nn: "Trainee Vest", nb: "Trainee Vest", en: "Trainee Vest" },
+      label: { nn: "Talent Vest, Bergen N&aelig;ringsR&aring;d", nb: "Talent Vest, Bergen N&aelig;ringsR&aring;d", en: "Talent Vest, Bergen Chamber" },
+      date: { nn: "2024 til 2025", nb: "2024 til 2025", en: "2024 to 2025" },
+      title: { nn: "Talent Vest (tidlegare Trainee Vest)", nb: "Talent Vest (tidligere Trainee Vest)", en: "Talent Vest (formerly Trainee Vest)" },
       company: { nn: "Bergen N&aelig;ringsR&aring;d", nb: "Bergen N&aelig;ringsR&aring;d", en: "Bergen Chamber of Commerce" },
       desc: {
-        nn: "Leiarutviklingsprogram i regi av Bergen N&aelig;ringsR&aring;d (aug 2024 &ndash; jun 2025). Gjennomf&oslash;rte kursrekke ved NHH Executive med tema forhandlingsteknikk, mangfaldsleiing og teamleiing. Andre emne: psykologisk tryggleik og ytringklima, prosessleiing, retorikk og presentasjonsteknikk, LinkedIn og AI, samt delegasjonsreise til Brussel. Sertifisert av Monica M&aelig;land, administrerande direkt&oslash;r, Bergen N&aelig;ringsR&aring;d.",
+        nn: "Leiarutviklingsprogram i regi av Bergen N&aelig;ringsR&aring;d (aug 2024 &ndash; jun 2025). Gjennomf&oslash;rte kursrekke ved NHH Executive med tema forhandlingsteknikk, mangfaldsleiing og teamleiing. Andre emne: psykologisk tryggleik og ytringklima, prosessleiing, retorikk og presentasjonsteknikk, LinkedIn og AI, samt delegasjonsreise til Brussel.",
         nb: "Lederutviklingsprogram i regi av Bergen N&aelig;ringsR&aring;d (aug 2024 &ndash; jun 2025). Gjennomf&oslash;rte kursrekke ved NHH Executive med tema forhandlingsteknikk, mangfoldsledelse og teamledelse. Andre emner: psykologisk trygghet og ytringsklima, prosessledelse, retorikk og presentasjonsteknikk, LinkedIn og AI, samt delegasjonsreise til Brussel.",
-        en: "Leadership development programme by Bergen Chamber of Commerce (Aug 2024 &ndash; Jun 2025). Completed NHH Executive course series on negotiation, diversity leadership and team management. Additional topics: psychological safety, process leadership, rhetoric and presentation, LinkedIn and AI, and a delegation trip to Brussels. Certificate signed by Monica M&aelig;land, CEO, Bergen Chamber."
+        en: "Leadership development programme by Bergen Chamber of Commerce (Aug 2024 &ndash; Jun 2025). Completed NHH Executive course series on negotiation, diversity leadership and team management. Additional topics: psychological safety, process leadership, rhetoric and presentation, LinkedIn and AI, and a delegation trip to Brussels."
       }
     },
     {
       id: "vestlandsakademiet",
       category: "courses",
       label: { nn: "Vestlandsakademiet, Initiativ Vest", nb: "Vestlandsakademiet, Initiativ Vest", en: "Vestlandsakademiet, Initiativ Vest" },
-      date: { nn: "2023 &ndash; 2024", nb: "2023 &ndash; 2024", en: "2023 &ndash; 2024" },
+      date: { nn: "2023 til 2024", nb: "2023 til 2024", en: "2023 to 2024" },
       title: { nn: "Vestlandsakademiet", nb: "Vestlandsakademiet", en: "Vestlandsakademiet" },
       company: { nn: "Initiativ Vest", nb: "Initiativ Vest", en: "Initiativ Vest" },
       desc: {
@@ -225,7 +178,7 @@ const MORTEN = {
       id: "meddommar",
       category: "voluntary",
       label: { nn: "Meddommar, Hordaland Tingrett", nb: "Meddommar, Hordaland Tingrett", en: "Lay Judge, Hordaland District Court" },
-      date: { nn: "2025 &ndash; 2029", nb: "2025 &ndash; 2029", en: "2025 &ndash; 2029" },
+      date: { nn: "2025 til 2029", nb: "2025 til 2029", en: "2025 to 2029" },
       title: { nn: "Meddommar", nb: "Meddommar", en: "Lay Judge" },
       company: { nn: "Hordaland Tingrett", nb: "Hordaland Tingrett", en: "Hordaland District Court" },
       desc: {
@@ -238,7 +191,7 @@ const MORTEN = {
       id: "une",
       category: "voluntary",
       label: { nn: "Nemndmedlem, UNE", nb: "Nemndmedlem, UNE", en: "Board Member, UNE" },
-      date: { nn: "2025 &ndash; 2028", nb: "2025 &ndash; 2028", en: "2025 &ndash; 2028" },
+      date: { nn: "2025 til 2028", nb: "2025 til 2028", en: "2025 to 2028" },
       title: { nn: "Nemndmedlem", nb: "Nemndmedlem", en: "Board Member" },
       company: { nn: "Utlendingsnemda (UNE)", nb: "Utlendingsnemda (UNE)", en: "Immigration Appeals Board (UNE)" },
       desc: {
@@ -251,7 +204,7 @@ const MORTEN = {
       id: "studentersamfunnet",
       category: "voluntary",
       label: { nn: "Studentersamfunnet i Bergen", nb: "Studentersamfunnet i Bergen", en: "Studentersamfunnet i Bergen" },
-      date: { nn: "2018 &ndash; 2024", nb: "2018 &ndash; 2024", en: "2018 &ndash; 2024" },
+      date: { nn: "2018 til 2024", nb: "2018 til 2024", en: "2018 to 2024" },
       title: { nn: "Ulike verv", nb: "Ulike verv", en: "Various Positions" },
       company: { nn: "Studentersamfunnet i Bergen", nb: "Studentersamfunnet i Bergen", en: "Studentersamfunnet i Bergen" },
       desc: {
@@ -264,7 +217,7 @@ const MORTEN = {
       id: "velferdtinget",
       category: "voluntary",
       label: { nn: "Busjettkomit&eacute;en, Velferdtinget Vest", nb: "Busjettkomit&eacute;en, Velferdtinget Vest", en: "Budget Committee, Velferdtinget Vest" },
-      date: { nn: "2024 &ndash; 2025", nb: "2024 &ndash; 2025", en: "2024 &ndash; 2025" },
+      date: { nn: "2024 til 2025", nb: "2024 til 2025", en: "2024 to 2025" },
       title: { nn: "Medlem, busjettkomit&eacute;en", nb: "Medlem, busjettkomit&eacute;en", en: "Member, Budget Committee" },
       company: { nn: "Velferdtinget Vest", nb: "Velferdtinget Vest", en: "Velferdtinget Vest" },
       desc: {
@@ -277,7 +230,7 @@ const MORTEN = {
       id: "kulturstyret",
       category: "voluntary",
       label: { nn: "Kulturstyret, UiB", nb: "Kulturstyret, UiB", en: "Culture Board, UiB" },
-      date: { nn: "2019 &ndash; 2023", nb: "2019 &ndash; 2023", en: "2019 &ndash; 2023" },
+      date: { nn: "2019 til 2023", nb: "2019 til 2023", en: "2019 to 2023" },
       title: { nn: "Medlem", nb: "Medlem", en: "Member" },
       company: { nn: "Kulturstyret, UiB", nb: "Kulturstyret, UiB", en: "Culture Board, University of Bergen" },
       desc: {
@@ -290,7 +243,7 @@ const MORTEN = {
       id: "christiekonferansen",
       category: "voluntary",
       label: { nn: "Christiekonferansen, UiB", nb: "Christiekonferansen, UiB", en: "Christie Conference, UiB" },
-      date: { nn: "2021 &ndash; 2023", nb: "2021 &ndash; 2023", en: "2021 &ndash; 2023" },
+      date: { nn: "2021 til 2023", nb: "2021 til 2023", en: "2021 to 2023" },
       title: { nn: "Medlem i styringsgruppa", nb: "Medlem i styringsgruppa", en: "Steering Committee Member" },
       company: { nn: "Christiekonferansen, UiB", nb: "Christiekonferansen, UiB", en: "The Christie Conference, University of Bergen" },
       desc: {
@@ -303,7 +256,7 @@ const MORTEN = {
       id: "spillmagasinet",
       category: "voluntary",
       label: { nn: "Spillmagasinet, Studentradioen i Bergen", nb: "Spillmagasinet, Studentradioen i Bergen", en: "Spillmagasinet, Student Radio Bergen" },
-      date: { nn: "2021 &ndash; 2022", nb: "2021 &ndash; 2022", en: "2021 &ndash; 2022" },
+      date: { nn: "2022 til 2023", nb: "2022 til 2023", en: "2022 to 2023" },
       title: { nn: "Medverkande", nb: "Medvirkende", en: "Contributor" },
       company: { nn: "Spillmagasinet, Studentradioen i Bergen", nb: "Spillmagasinet, Studentradioen i Bergen", en: "Spillmagasinet, Student Radio Bergen" },
       desc: {
@@ -316,7 +269,7 @@ const MORTEN = {
       id: "nso",
       category: "voluntary",
       label: { nn: "L&aelig;ringsmilj&oslash;komit&eacute;en, NSO", nb: "L&aelig;ringsmilj&oslash;komit&eacute;en, NSO", en: "Learning Environment Committee, NSO" },
-      date: { nn: "2020 &ndash; 2023", nb: "2020 &ndash; 2023", en: "2020 &ndash; 2023" },
+      date: { nn: "2020 til 2022", nb: "2020 til 2022", en: "2020 to 2022" },
       title: { nn: "Nestleiar og fungerande leiar", nb: "Nestleder og fungerende leder", en: "Deputy Leader and Acting Leader" },
       company: { nn: "L&aelig;ringsmilj&oslash;politisk komit&eacute;, Norsk Studentorganisasjon", nb: "L&aelig;ringsmilj&oslash;politisk komit&eacute;, Norsk Studentorganisasjon", en: "Learning Environment Policy Committee, Norwegian Student Organisation" },
       desc: {
@@ -329,7 +282,7 @@ const MORTEN = {
       id: "nso_int",
       category: "voluntary",
       label: { nn: "Internasjonal komit&eacute;, NSO", nb: "Internasjonal komit&eacute;, NSO", en: "International Committee, NSO" },
-      date: { nn: "2019 &ndash; 2020", nb: "2019 &ndash; 2020", en: "2019 &ndash; 2020" },
+      date: { nn: "2019 til 2020", nb: "2019 til 2020", en: "2019 to 2020" },
       title: { nn: "Medlem", nb: "Medlem", en: "Member" },
       company: { nn: "Norsk Studentorganisasjon", nb: "Norsk Studentorganisasjon", en: "Norwegian Student Organisation" },
       desc: {
@@ -342,7 +295,7 @@ const MORTEN = {
       id: "kontrollkomiteen_kvarter",
       category: "voluntary",
       label: { nn: "Kontrollkomiteen, Det Akademiske Kvarter", nb: "Kontrollkomiteen, Det Akademiske Kvarter", en: "Audit Committee, Det Akademiske Kvarter" },
-      date: { nn: "2018 &ndash; 2020", nb: "2018 &ndash; 2020", en: "2018 &ndash; 2020" },
+      date: { nn: "2019 til 2020, 2026 til i dag", nb: "2019 til 2020, 2026 til i dag", en: "2019 to 2020, 2026 to present" },
       title: { nn: "Medlem", nb: "Medlem", en: "Member" },
       company: { nn: "Det Akademiske Kvarter", nb: "Det Akademiske Kvarter", en: "Det Akademiske Kvarter" },
       desc: {
@@ -355,7 +308,7 @@ const MORTEN = {
       id: "studentmallaget",
       category: "voluntary",
       label: { nn: "Bergen Studentm&aring;llag", nb: "Bergen Studentm&aring;llag", en: "Bergen Student Language Society" },
-      date: { nn: "2015 &ndash; 2018", nb: "2015 &ndash; 2018", en: "2015 &ndash; 2018" },
+      date: { nn: "2015 til 2018", nb: "2015 til 2018", en: "2015 to 2018" },
       title: { nn: "Styremedlem", nb: "Styremedlem", en: "Board Member" },
       company: { nn: "Bergen Studentm&aring;llag", nb: "Bergen Studentm&aring;llag", en: "Bergen Student Language Society" },
       desc: {
@@ -368,7 +321,7 @@ const MORTEN = {
       id: "unit_uib",
       category: "voluntary",
       label: { nn: "Styringsgrupper, UiB / UNIT / HK-dir", nb: "Styringsgrupper, UiB / UNIT / HK-dir", en: "Steering Groups, UiB / UNIT / HK-dir" },
-      date: { nn: "2018 &ndash; 2022", nb: "2018 &ndash; 2022", en: "2018 &ndash; 2022" },
+      date: { nn: "2018 til 2022", nb: "2018 til 2022", en: "2018 to 2022" },
       title: { nn: "Styringsgrupper og fagutval", nb: "Styringsgrupper og fagutvalg", en: "Steering Groups and Expert Committees" },
       company: { nn: "UiB, UNIT og HK-dir", nb: "UiB, UNIT og HK-dir", en: "UiB, UNIT and HK-dir" },
       desc: {
@@ -381,7 +334,7 @@ const MORTEN = {
       id: "uhr_samfunnsfag",
       category: "voluntary",
       label: { nn: "Fagr&aring;d for samfunnsfag, UHR", nb: "Fagr&aring;d for samfunnsfag, UHR", en: "Subject Council for Social Sciences, UHR" },
-      date: { nn: "2018 &ndash; 2019", nb: "2018 &ndash; 2019", en: "2018 &ndash; 2019" },
+      date: { nn: "2018 til 2019", nb: "2018 til 2019", en: "2018 to 2019" },
       title: { nn: "Fagutvalsmedlem", nb: "Fagutvalsmedlem", en: "Committee Member" },
       company: { nn: "Universitets- og h&oslash;gskoleR&aring;det (UHR)", nb: "Universitets- og h&oslash;gskoleR&aring;det (UHR)", en: "Norwegian Association of Higher Education Institutions (UHR)" },
       desc: {
@@ -396,21 +349,21 @@ const MORTEN = {
       id: "master",
       category: "education",
       label: { nn: "Master, medier og kommunikasjon", nb: "Master, medier og kommunikasjon", en: "Master&apos;s, Media and Communication" },
-      date: { nn: "2023 &ndash; 2025", nb: "2023 &ndash; 2025", en: "2023 &ndash; 2025" },
+      date: { nn: "2022 til 2025", nb: "2022 til 2025", en: "2022 to 2025" },
       title: { nn: "Master i medier og kommunikasjon", nb: "Master i medier og kommunikasjon", en: "Master&apos;s in Media and Communication" },
       company: { nn: "Universitetet i Bergen", nb: "Universitetet i Bergen", en: "University of Bergen" },
       desc: {
-        nn: "Masteroppg&aring;ve: N&aring;r media p&aring;verkar helsevesenet. Intervju med helsepersonell ved Kvinneklinikken, Haukeland. Relevante fag: Strategisk kommunikasjon, medieanalyse, retorikk, medieestetikk, praksis (Helse Bergen).",
-        nb: "Masteroppgave: N&aring;r mediene p&aring;virker helsevesenet. Intervju med helsepersonell ved Kvinneklinikken, Haukeland. Relevante fag: Strategisk kommunikasjon, medieanalyse, retorikk, medieestetikk, praksis (Helse Bergen).",
-        en: "Thesis: When the Media Influences Healthcare. Interviews with clinical staff at Haukeland Women&apos;s Clinic. Relevant courses: Strategic communication, media analysis, rhetoric, media aesthetics, internship (Helse Bergen)."
+        nn: "Masteroppg&aring;ve: &laquo;N&aring;r mediene p&aring;verker helsevesenet&raquo;. Intervju med helsepersonell ved Kvinneklinikken, Haukeland. Relevante fag: Strategisk kommunikasjon, medieanalyse, retorikk, medieestetikk, praksis (Helse Bergen).",
+        nb: "Masteroppgave: &laquo;N&aring;r mediene p&aring;verker helsevesenet&raquo;. Intervju med helsepersonell ved Kvinneklinikken, Haukeland. Relevante fag: Strategisk kommunikasjon, medieanalyse, retorikk, medieestetikk, praksis (Helse Bergen).",
+        en: "Thesis: &laquo;N&aring;r mediene p&aring;verker helsevesenet&raquo; (When the Media Influences Healthcare). Interviews with clinical staff at Haukeland Women&apos;s Clinic. Relevant courses: Strategic communication, media analysis, rhetoric, media aesthetics, internship (Helse Bergen)."
       }
     },
     {
       id: "bachelor_media",
       category: "education",
-      label: { nn: "Bachelor, media og kommunikasjon", nb: "Bachelor, media og kommunikasjon", en: "Bachelor&apos;s, Media and Communication" },
-      date: { nn: "2020 &ndash; 2023", nb: "2020 &ndash; 2023", en: "2020 &ndash; 2023" },
-      title: { nn: "Bachelor i media og kommunikasjon", nb: "Bachelor i media og kommunikasjon", en: "Bachelor&apos;s in Media and Communication" },
+      label: { nn: "Bachelor, medier og kommunikasjon", nb: "Bachelor, medier og kommunikasjon", en: "Bachelor&apos;s, Media and Communication" },
+      date: { nn: "2020 til 2022", nb: "2020 til 2022", en: "2020 to 2022" },
+      title: { nn: "Bachelor i medier og kommunikasjon", nb: "Bachelor i medier og kommunikasjon", en: "Bachelor&apos;s in Media and Communication" },
       company: { nn: "Universitetet i Bergen", nb: "Universitetet i Bergen", en: "University of Bergen" },
       desc: {
         nn: "Bacheloroppg&aring;ve: Er kommunikasjonen mellom spelbransjen og kvinner prega av utdaterte kj&oslash;nnsstereotypiar? Relevante fag: Strategisk kommunikasjon, mediebruk og samfunn, medieanalyse.",
@@ -422,7 +375,7 @@ const MORTEN = {
       id: "bachelor_polsci",
       category: "education",
       label: { nn: "Bachelor, samanliknande politikk", nb: "Bachelor, sammenlignende politikk", en: "Bachelor&apos;s, Comparative Politics" },
-      date: { nn: "2017 &ndash; 2022", nb: "2017 &ndash; 2022", en: "2017 &ndash; 2022" },
+      date: { nn: "2017 til 2022", nb: "2017 til 2022", en: "2017 to 2022" },
       title: { nn: "Bachelor i samanliknande politikk", nb: "Bachelor i sammenlignende politikk", en: "Bachelor&apos;s in Comparative Politics" },
       company: { nn: "Universitetet i Bergen", nb: "Universitetet i Bergen", en: "University of Bergen" },
       desc: {
@@ -435,7 +388,7 @@ const MORTEN = {
       id: "bi",
       category: "education",
       label: { nn: "&Oslash;konomi og administrasjon, BI Bergen", nb: "&Oslash;konomi og administrasjon, BI Bergen", en: "Economics and Administration, BI Bergen" },
-      date: { nn: "2014 &ndash; 2017", nb: "2014 &ndash; 2017", en: "2014 &ndash; 2017" },
+      date: { nn: "2014 til 2016", nb: "2014 til 2016", en: "2014 to 2016" },
       title: { nn: "&Oslash;konomi, administrasjon og kommunikasjon", nb: "&Oslash;konomi, administrasjon og kommunikasjon", en: "Economics, Administration and Communication" },
       company: { nn: "BI Bergen", nb: "BI Bergen", en: "BI Bergen" },
       desc: {
@@ -476,7 +429,7 @@ const MORTEN = {
     {
       id: "times_article",
       title: "The Times, London &mdash; Kirkenes",
-      desc: { nn: "Feltassistent for korrespondent i Kirkenes, 2022.", nb: "Feltassistent for korrespondent i Kirkenes, 2022.", en: "Field assistant for a correspondent in Kirkenes, 2022." },
+      desc: { nn: "Feltassistent for korrespondent i Kirkenes, 2023.", nb: "Feltassistent for korrespondent i Kirkenes, 2023.", en: "Field assistant for a correspondent in Kirkenes, 2023." },
       url: "https://www.thetimes.com/world/russia-ukraine-war/article/threat-from-norwegian-port-that-welcomes-russian-ships-8g79b7c8m",
       emoji: "&#128240;"
     },

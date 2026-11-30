@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="no">
+<html lang="nn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Morten Stene &ndash; Kommunikasjon og digitale medium</title>
+  <title>Morten Stene | Kommunikasjon og digitale medium</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -29,7 +29,17 @@
       transition: top 0.15s;
     }
     .skip-link:focus { top: 1rem; }
-    a:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+    a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+
+    .sr-only {
+      position: absolute !important;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
 
     .lang-bar {
       background: #fff;
@@ -45,7 +55,7 @@
     .lang-bar button {
       background: none;
       border: 1.5px solid transparent;
-      color: #777;
+      color: #666;
       font-size: 0.75rem;
       font-weight: 600;
       letter-spacing: 0.06em;
@@ -98,11 +108,10 @@ header img {
   border: 2px solid #eee;
   object-position: center 25%;
 }
-    }
     header h1 { font-size: 2rem; font-weight: 800; margin-bottom: 0.2rem; }
     header .subtitle { font-size: 1rem; color: #555; margin-bottom: 0.6rem; }
     .header-links { display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: center; font-size: 0.85rem; }
-    .header-links span { color: #bbb; }
+    .header-links span[aria-hidden="true"] { color: #bbb; }
 
     main {
       max-width: 740px;
@@ -129,28 +138,67 @@ header img {
       gap: 0 1.2rem;
       margin-bottom: 1rem;
     }
-    .entry-date { font-size: 0.78rem; color: #777; padding-top: 2px; }
+    .entry-date { font-size: 0.78rem; color: #666; padding-top: 2px; }
     .entry-title { font-weight: 700; font-size: 0.88rem; }
     .entry-company { font-size: 0.82rem; font-style: italic; color: #444; margin-top: 2px; }
     .entry-desc { font-size: 0.82rem; color: #333; margin-top: 4px; line-height: 1.55; }
 
     .cards { display: flex; flex-direction: column; gap: 1rem; }
     .card {
+      position: relative;
       display: block;
       padding: 1rem 1.2rem;
       background: #fff;
       border: 1px solid #e0e0e0;
       border-radius: 6px;
-      text-decoration: none;
       color: #111;
       transition: border-color 0.2s;
     }
-    .card:hover { border-color: #999; opacity: 1; }
+    .card:hover { border-color: #999; }
+    .card:focus-within { outline: 2px solid #111; outline-offset: 2px; }
     .card-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; }
+    /* The link or button in the title covers the whole card, so the full card is clickable
+       but there is only one tab stop and one clear accessible name per card. */
+    .card-action {
+      color: inherit;
+      text-decoration: none;
+      background: none;
+      border: 0;
+      padding: 0;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .card-action:hover { opacity: 1; }
+    .card-action::after { content: ""; position: absolute; inset: 0; border-radius: 6px; }
+    .card-action:focus-visible { outline: none; }
+    .card-thumb {
+      display: block;
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 4px;
+      margin-bottom: 0.7rem;
+    }
     .card-desc { font-size: 0.82rem; color: #555; line-height: 1.5; }
-    .card-link { font-size: 0.78rem; color: #888; margin-top: 6px; }
+    .card-link { font-size: 0.78rem; color: #666; margin-top: 6px; }
 
     .skills-text { font-size: 0.85rem; color: #333; line-height: 2; }
+
+    .recs { display: flex; flex-direction: column; gap: 1rem; }
+    .rec {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-left: 3px solid #111;
+      border-radius: 6px;
+      padding: 1rem 1.2rem;
+    }
+    .rec blockquote { font-size: 0.85rem; line-height: 1.6; color: #333; }
+    .rec blockquote p + p { margin-top: 0.5rem; }
+    .rec figcaption { font-size: 0.78rem; color: #555; margin-top: 0.6rem; }
+    .rec figcaption strong { color: #111; }
+    .rec-note { font-size: 0.82rem; color: #333; margin-top: 1rem; }
 
     footer {
       border-top: 1px solid #e0e0e0;
@@ -161,7 +209,7 @@ header img {
       flex-wrap: wrap;
       gap: 1rem;
       font-size: 0.8rem;
-      color: #888;
+      color: #666;
     }
     footer .footer-links { display: flex; gap: 1rem; }
 
@@ -173,28 +221,29 @@ header img {
       .entry-date { margin-bottom: 2px; }
     }
 
-    /* MODAL */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.75);
-      z-index: 999;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
-    }
-    .modal-overlay.open { display: flex; }
-    .modal {
+    /* MODAL (native <dialog>: focus stays inside, Esc closes) */
+    dialog.modal {
       background: #fff;
+      color: #111;
+      border: 0;
       border-radius: 8px;
       max-width: 760px;
-      width: 100%;
+      width: calc(100% - 2rem);
       max-height: 95vh;
       overflow-y: auto;
       padding: 2rem;
-      position: relative;
+      margin: auto;
     }
+    dialog.modal::backdrop { background: rgba(0,0,0,0.75); }
+    .video-wrap {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 0.8rem;
+    }
+    .video-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
     .modal-close {
       position: absolute;
       top: 1rem;
@@ -207,8 +256,9 @@ header img {
       line-height: 1;
     }
     .modal-close:hover { color: #000; }
+    .modal h2 { padding-right: 2rem; }
     .modal h2 { font-size: 1.1rem; font-weight: 800; margin-bottom: 0.4rem; }
-    .modal-meta { font-size: 0.78rem; color: #777; margin-bottom: 0.6rem; }
+    .modal-meta { font-size: 0.78rem; color: #666; margin-bottom: 0.6rem; }
     .modal-imgs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -260,9 +310,13 @@ header img {
     }
     .card-featured:hover { border-color: #4a7fa5; }
 
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+    }
+
     /* PRINT */
     @media print {
-      .lang-bar, .modal-overlay { display: none !important; }
+      .lang-bar, .skip-link, dialog, .card-thumb { display: none !important; }
       [data-lang] { display: none !important; }
       [data-lang].active { display: block !important; }
       body { background: #fff; font-size: 13px; }
@@ -279,15 +333,15 @@ header img {
 <a href="#main-content" class="skip-link">Hopp til innhald</a>
 
 <nav class="lang-bar" aria-label="Vel spr&aring;k / Choose language">
-  <button class="active" onclick="setLang('nn')" aria-pressed="true" lang="nn">Nynorsk</button>
-  <button onclick="setLang('nb')" aria-pressed="false" lang="nb">Bokm&aring;l</button>
-  <button onclick="setLang('en')" aria-pressed="false" lang="en">English</button>
-  <button class="pdf-btn" onclick="window.print()" aria-label="Last ned som PDF">&#8595; PDF</button>
+  <button type="button" class="active" onclick="setLang('nn')" aria-pressed="true" lang="nn">Nynorsk</button>
+  <button type="button" onclick="setLang('nb')" aria-pressed="false" lang="nb">Bokm&aring;l</button>
+  <button type="button" onclick="setLang('en')" aria-pressed="false" lang="en">English</button>
+  <button type="button" class="pdf-btn" id="pdf-btn" onclick="window.print()" aria-label="Last ned som PDF"><span aria-hidden="true">&#8595; </span>PDF</button>
 </nav>
 
 <header>
   <div class="header-inner">
-    <img src="https://raw.githubusercontent.com/Mortey12/Mortey12.github.io/refs/heads/main/images/Morten%20Stene%202%20(1).jpg" alt="Portrettbilete av Morten Stene" />
+    <img id="portrait" src="https://raw.githubusercontent.com/Mortey12/Mortey12.github.io/refs/heads/main/images/Morten%20Stene%202%20(1).jpg" alt="Portrettbilete av Morten Stene" />
     <div>
       <h1>Morten Stene</h1>
       <div class="subtitle">
@@ -297,93 +351,114 @@ header img {
       </div>
       <div class="header-links">
         <a href="mailto:mstene95@gmail.com">mstene95@gmail.com</a>
-        <span>&#183;</span>
+        <span aria-hidden="true">&#183;</span>
         <span>+47 924 95 858</span>
-        <span>&#183;</span>
-        <a href="https://www.linkedin.com/in/morten-stene/" target="_blank" rel="noopener">LinkedIn</a>
-        <span>&#183;</span>
+        <span aria-hidden="true">&#183;</span>
+        <a href="https://www.linkedin.com/in/mstene/" target="_blank" rel="noopener">LinkedIn</a>
+        <span aria-hidden="true">&#183;</span>
         <a href="https://github.com/Mortey12" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
   </div>
 </header>
 
-<main id="main-content">
+<main id="main-content" tabindex="-1">
 
   <!-- ======================== NYNORSK ======================== -->
   <div data-lang="nn" class="active">
 
     <section>
-      <div class="section-header">Om meg</div>
+      <h2 class="section-header">Om meg</h2>
       <p style="font-size:0.88rem; line-height:1.7; color:#333;">
         Kommunikasjonsrådgivar med erfaring frå redaksjonelt arbeid, CRM og digitale verktøy. Trivst med å utvikle system og prosessar, ikkje berre bruke dei, men gjere dei betre. Har leidd digitale omstillingsprosjekt i frivillige organisasjonar, bidrege til innføring av CRM-system og produsert innhald for breie målgrupper i både mediebransjen og helsesektoren.
       </p>
     </section>
 
     <section>
-      <div class="section-header">Utvalde arbeid</div>
+      <h2 class="section-header">Utvalde arbeid</h2>
       <div class="cards">
-        <div class="card card-featured" onclick="document.getElementById('modal-adhd').classList.add('open')" style="cursor:pointer;">
-          <div class="card-title">&#128421;&#65039; ADHD, autisme og Tourettes &#8211; nasjonal ressursside</div>
+        <div class="card card-featured">
+          <h3 class="card-title"><button type="button" class="card-action" data-open="modal-adhd"><span aria-hidden="true">&#128421;&#65039; </span>ADHD, autisme og Tourettes: nasjonal ressursside</button></h3>
           <div class="card-desc">Webredaktør for ei nasjonal ressursside. Omstrukturerte sida frå enkle tekstboksar utan kode til eit fullverdig CMS med eigne komponentar, knappesystem og universell utforming.</div>
-          <div class="card-link">Sjå før og etter &#8594;</div>
+          <div class="card-link" aria-hidden="true">Sjå før og etter &#8594;</div>
         </div>
-        <a class="card" href="https://www.thetimes.com/world/russia-ukraine-war/article/threat-from-norwegian-port-that-welcomes-russian-ships-8g79b7c8m" target="_blank" rel="noopener">
-          <div class="card-title">&#128478;&#65039; The Times, London</div>
+        <div class="card">
+          <img class="card-thumb" src="images/heder-bank-thumb.jpg" alt="" width="640" height="360" loading="lazy" />
+          <h3 class="card-title"><button type="button" class="card-action" data-open="modal-heder"><span aria-hidden="true">&#127909; </span>Heder Bank: video for Bergen Næringsråd</button></h3>
+          <div class="card-desc">Skreiv manus, filma og klipte eit kort intervju med leiinga i Heder Bank for Bergen Næringsråd, då banken flytta hovudkontoret til Bergen.</div>
+          <div class="card-link" aria-hidden="true">Sjå videoen &#8594;</div>
+        </div>
+        <div class="card">
+          <h3 class="card-title"><a class="card-action" href="https://www.thetimes.com/world/russia-ukraine-war/article/threat-from-norwegian-port-that-welcomes-russian-ships-8g79b7c8m" target="_blank" rel="noopener"><span aria-hidden="true">&#128478;&#65039; </span>The Times, London<span class="sr-only"> (opnar i ny fane)</span></a></h3>
           <div class="card-desc">Feltassistent for korrespondent i Kirkenes, 2023. Tok kontakt med kjelder, omsette og bidrog til reportasjen.</div>
-          <div class="card-link">thetimes.com &#8594;</div>
-        </a>
-        <a class="card" href="https://open.spotify.com/episode/4U0d21flQ3VTmPqQppnm2g?si=e1f41fa27d16443b" target="_blank" rel="noopener">
-          <div class="card-title">&#127897;&#65039; Nordljud &#8211; Nyheiter på studentradio i Norden</div>
+          <div class="card-link" aria-hidden="true">thetimes.com &#8594;</div>
+        </div>
+        <div class="card">
+          <h3 class="card-title"><a class="card-action" href="https://open.spotify.com/episode/4U0d21flQ3VTmPqQppnm2g?si=e1f41fa27d16443b" target="_blank" rel="noopener"><span aria-hidden="true">&#127897;&#65039; </span>Nordljud: nyheiter på studentradio i Norden<span class="sr-only"> (opnar i ny fane)</span></a></h3>
           <div class="card-desc">Nyheitsopplesar og journalist for den nordiske studentradiokanalen Nordljud. Arrangerte intervju med statsminister Støre og intervjua sjølv samar frå Fosen-protestane.</div>
-          <div class="card-link">Lytt på Spotify &#8594;</div>
-        </a>
-        <a class="card" href="https://www.m24.no/even-haehre-hammersvik-studentaviser-studentmedier/studvest-har-fatt-ny-nettside/671993" target="_blank" rel="noopener">
-          <div class="card-title">&#128240; Studvest &#8211; ny digital plattform</div>
+          <div class="card-link" aria-hidden="true">Lytt på Spotify &#8594;</div>
+        </div>
+        <div class="card">
+          <h3 class="card-title"><a class="card-action" href="https://www.m24.no/even-haehre-hammersvik-studentaviser-studentmedier/studvest-har-fatt-ny-nettside/671993" target="_blank" rel="noopener"><span aria-hidden="true">&#128240; </span>Studvest: ny digital plattform<span class="sr-only"> (opnar i ny fane)</span></a></h3>
           <div class="card-desc">Leidde frå strategisk planlegging til gjennomføring av overgang frå WordPress til Labrador, med ny løysing for lagring og annonsering. Sikra òg digitalisering og arkivering av alle fysiske utgåver til Nasjonalbiblioteket.</div>
-          <div class="card-link">Les om prosjektet på M24 &#8594;</div>
-        </a>
+          <div class="card-link" aria-hidden="true">Les om prosjektet på M24 &#8594;</div>
+        </div>
       </div>
     </section>
 
     <section>
-      <div class="section-header">Arbeidserfaring</div>
-      <div class="entry"><div class="entry-date">2024 &#8211; i dag</div><div><div class="entry-title">Kommunikasjonsmedarbeidar</div><div class="entry-company">Regionalt fagmiljø for ADHD, autisme og Tourettes syndrom, Haukeland</div><div class="entry-desc">Webredaktør for adhdautismetourettes.no og RFM-sidene på helse-bergen.no. Organiserte innhaldsstrukturen i Optimizely for avdelinga, og har bygd eit eige komponentbibliotek i Squarespace. Gjer komplekst fagstoff frå legar og psykologar forståeleg for breie målgrupper.</div></div></div>
-      <div class="entry"><div class="entry-date">2023 &#8211; 2024</div><div><div class="entry-title">Kommunikasjonstrainee</div><div class="entry-company">Bergen Næringsråd</div><div class="entry-desc">Superbrukar for HubSpot. Lærte opp kollegaer og brukte den tekniske forståinga av systemet til å automatisere velkomst- og lead-prosessar. Hadde ansvar for nyheitsbrev og sosiale medium for trainee-programmet.</div></div></div>
-      <div class="entry"><div class="entry-date">2022 &#8211; 2024</div><div><div class="entry-title">Styreleiar og dagleg leiar</div><div class="entry-company">Studvest</div><div class="entry-desc">Som styreleiar la eg den strategiske planen for systembytet. Som dagleg leiar gjennomførte eg overgangen frå WordPress til Labrador og flytta lagring og annonsering over i Google-systema. Resultatet var betre utforming, tidssparing og meir data til annonsørar.</div></div></div>
-      <div class="entry"><div class="entry-date">2023</div><div><div class="entry-title">Feltassistent</div><div class="entry-company">The Times, London</div><div class="entry-desc">Bidrog til reportasje frå Kirkenes ved å ta kontakt med intervjuobjekt, omsette og støtte korrespondenten i felt.</div></div></div>
-      <div class="entry"><div class="entry-date">2022</div><div><div class="entry-title">Journalist</div><div class="entry-company">iLaks</div><div class="entry-desc">Dekning av næringssaker og konferansar innan oppdrettsbransjen.</div></div></div>
-      <div class="entry"><div class="entry-date">2021 &#8211; 2022</div><div><div class="entry-title">Journalist</div><div class="entry-company">Grannar</div><div class="entry-desc">Helgestilling med ansvar for artiklar og foto.</div></div></div>
-      <div class="entry"><div class="entry-date">Jan. 2023 &#8211; 2024</div><div><div class="entry-title">Nyheitsopplesar og journalist</div><div class="entry-company">Nordljud, Studentradioen i Norden</div><div class="entry-desc">Ansvar for nasjonale nyheiter, reportasjar og podkastinnhald. Arrangerte intervju med statsminister Støre og intervjua sjølv samar frå Fosen-protestane.</div></div></div>
-      <div class="entry"><div class="entry-date">2019 &#8211; 2020</div><div><div class="entry-title">Tillitsvald (fulltid)</div><div class="entry-company">Studentparlamentet ved UiB</div><div class="entry-desc">Arbeidde med læringsmiljø, digital utvikling og universell utforming. Deltok i arbeidsgruppe for UU-handlingsplan ved UiB.</div></div></div>
+      <h2 class="section-header">Arbeidserfaring</h2>
+      <div class="entry"><div class="entry-date">2024 til i dag</div><div><h3 class="entry-title">Kommunikasjonsmedarbeidar</h3><div class="entry-company">Regionalt fagmiljø for autisme, ADHD og Tourettes syndrom, Haukeland</div><div class="entry-desc">Webredaktør for adhdautismetourettes.no og RFM-sidene på helse-bergen.no. Organiserte innhaldsstrukturen i Optimizely for avdelinga, og har bygd eit eige komponentbibliotek i Squarespace. Gjer komplekst fagstoff frå legar og psykologar forståeleg for breie målgrupper.</div></div></div>
+      <div class="entry"><div class="entry-date">2024 til 2025</div><div><h3 class="entry-title">Kommunikasjonstrainee</h3><div class="entry-company">Bergen Næringsråd</div><div class="entry-desc">Superbrukar for HubSpot. Lærte opp kollegaer og brukte den tekniske forståinga av systemet til å automatisere velkomst- og lead-prosessar. Hadde ansvar for Instagram, LinkedIn og nyheitsbrev for Talent Vest (tidlegare Trainee Vest).</div></div></div>
+      <div class="entry"><div class="entry-date">2021 til 2024</div><div><h3 class="entry-title">Styreleiar og dagleg leiar</h3><div class="entry-company">Studvest</div><div class="entry-desc">Styreleiar 2021 til 2022 og dagleg leiar frå hausten 2023. Som styreleiar la eg den strategiske planen for systembytet. Som dagleg leiar gjennomførte eg overgangen frå WordPress til Labrador og flytta lagring og annonsering over i Google-systema. Resultatet var betre utforming, tidssparing og meir data til annonsørar.</div></div></div>
+      <div class="entry"><div class="entry-date">2023</div><div><h3 class="entry-title">Feltassistent</h3><div class="entry-company">The Times, London</div><div class="entry-desc">Bidrog til reportasje frå Kirkenes ved å ta kontakt med intervjuobjekt, omsette og støtte korrespondenten i felt.</div></div></div>
+      <div class="entry"><div class="entry-date">2022</div><div><h3 class="entry-title">Journalist</h3><div class="entry-company">iLaks</div><div class="entry-desc">Dekning av næringssaker og konferansar innan oppdrettsbransjen.</div></div></div>
+      <div class="entry"><div class="entry-date">2021 til 2022</div><div><h3 class="entry-title">Journalist</h3><div class="entry-company">Grannar</div><div class="entry-desc">Helgestilling med ansvar for artiklar og foto.</div></div></div>
+      <div class="entry"><div class="entry-date">2023</div><div><h3 class="entry-title">Nyheitsopplesar og journalist</h3><div class="entry-company">Nordljud, Studentradioen i Norden</div><div class="entry-desc">Ansvar for nasjonale nyheiter, reportasjar og podkastinnhald. Arrangerte intervju med statsminister Støre og intervjua sjølv samar frå Fosen-protestane.</div></div></div>
+      <div class="entry"><div class="entry-date">2018 til 2020</div><div><h3 class="entry-title">Tillitsvald (fulltid)</h3><div class="entry-company">Studentparlamentet ved UiB</div><div class="entry-desc">Leiar av Internasjonal komité 2018 til 2019 og medlem av arbeidsutvalet 2019 til 2020. Arbeidde med læringsmiljø, digital utvikling og universell utforming. Deltok i arbeidsgruppe for UU-handlingsplan ved UiB.</div></div></div>
     </section>
 
     <section>
-      <div class="section-header">Frivillig og organisasjonserfaring</div>
-      <div class="entry"><div class="entry-date">2018 &#8211; i dag</div><div><div class="entry-title">Ulike verv</div><div class="entry-company">Studentersamfunnet i Bergen / Det akademiske Kvarter</div><div class="entry-desc">Nestleiar i jubileumsveka, møteleiar og arrangør av større arrangement ved Det akademiske Kvarter. Medlem av debatt-, jubileums- og valkomiteen. Sit no i kontrollkomiteen.</div></div></div>
-      <div class="entry"><div class="entry-date">2022 &#8211; 2023</div><div><div class="entry-title">Medverkande</div><div class="entry-company">Spillmagasinet, Studentradioen i Bergen</div><div class="entry-desc">Deltok i produksjonar og samtalar om spelkultur som ein del av redaksjonen.</div></div></div>
-      <div class="entry"><div class="entry-date">2021 &#8211; 2023</div><div><div class="entry-title">Medlem i styringsgruppa</div><div class="entry-company">Christiekonferansen, UiB</div><div class="entry-desc">Bidrog i strategisk planlegging av UiB sin tverrfaglege konferanse som samlar akademia, organisasjonar, politikk og næringsliv.</div></div></div>
-      <div class="entry"><div class="entry-date">2020 &#8211; 2023</div><div><div class="entry-title">Nestleiar og fungerande leiar</div><div class="entry-company">Læringsmiljøpolitisk komité, Norsk Studentorganisasjon</div><div class="entry-desc">Universell utforming og digitalisering på nasjonalt nivå.</div></div></div>
-      <div class="entry"><div class="entry-date">2018 &#8211; 2022</div><div><div class="entry-title">Styringsgrupper og fagutval</div><div class="entry-company">UiB, UNIT og HK-dir</div><div class="entry-desc">UiB Læringslab, chatbot-utvikling, onboarding av nye studentar, UU-handlingsplan og fagråd for høgare utdanning.</div></div></div>
+      <h2 class="section-header">Frivillig og organisasjonserfaring</h2>
+      <div class="entry"><div class="entry-date">2018 til i dag</div><div><h3 class="entry-title">Ulike verv</h3><div class="entry-company">Studentersamfunnet i Bergen / Det akademiske Kvarter</div><div class="entry-desc">Nestleiar i jubileumsveka, møteleiar og arrangør av større arrangement ved Det akademiske Kvarter. Medlem av debatt-, jubileums- og valkomiteen, og av Rådet 2021 til 2023. Sit no i kontrollkomiteen.</div></div></div>
+      <div class="entry"><div class="entry-date">2022 til 2023</div><div><h3 class="entry-title">Medverkande</h3><div class="entry-company">Spillmagasinet, Studentradioen i Bergen</div><div class="entry-desc">Deltok i produksjonar og samtalar om spelkultur som ein del av redaksjonen.</div></div></div>
+      <div class="entry"><div class="entry-date">2021 til 2023</div><div><h3 class="entry-title">Medlem i styringsgruppa</h3><div class="entry-company">Christiekonferansen, UiB</div><div class="entry-desc">Bidrog i strategisk planlegging av UiB sin tverrfaglege konferanse som samlar akademia, organisasjonar, politikk og næringsliv.</div></div></div>
+      <div class="entry"><div class="entry-date">2020 til 2023</div><div><h3 class="entry-title">Nestleiar og fungerande leiar</h3><div class="entry-company">Læringsmiljøpolitisk komité, Norsk Studentorganisasjon</div><div class="entry-desc">Universell utforming og digitalisering på nasjonalt nivå.</div></div></div>
+      <div class="entry"><div class="entry-date">2018 til 2022</div><div><h3 class="entry-title">Styringsgrupper og fagutval</h3><div class="entry-company">UiB, UNIT og HK-dir</div><div class="entry-desc">UiB Læringslab, chatbot-utvikling, onboarding av nye studentar, UU-handlingsplan og fagråd for høgare utdanning.</div></div></div>
     </section>
 
     <section>
-      <div class="section-header">Utdanning</div>
-      <div class="entry"><div class="entry-date">2023 &#8211; 2025</div><div><div class="entry-title">Master i media og kommunikasjon</div><div class="entry-company">Universitetet i Bergen</div><div class="entry-desc">Masteroppgåve: Når mediene påverker helsevesenet &#8211; intervju med helsepersonell ved Kvinneklinikken om mediepåverknad og kommunikasjon. Praksis ved Helse Bergen.<br><em>Relevante fag: Strategisk kommunikasjon, metode, medieanalyse, prosjektutvikling.</em></div></div></div>
-      <div class="entry"><div class="entry-date">2020 &#8211; 2023</div><div><div class="entry-title">Bachelor i media og kommunikasjon</div><div class="entry-company">Universitetet i Bergen</div><div class="entry-desc">Bacheloroppgåve: Er kommunikasjonen mellom spelbransjen og kvinner prega av utdaterte kjønnsstereotypiar?<br><em>Relevante fag: Strategisk kommunikasjon, mediebruk og samfunn, medieanalyse.</em></div></div></div>
-      <div class="entry"><div class="entry-date">2017 &#8211; 2022</div><div><div class="entry-title">Bachelor i samanliknande politikk</div><div class="entry-company">Universitetet i Bergen</div><div class="entry-desc">Bacheloroppgåve: Kva gjorde at Arbeidarpartiet vart råka meir av #MeToo enn andre parti?<br><em>Relevante fag: Politisk mobilisering, demokrati og demokratisering, metode.</em></div></div></div>
-      <div class="entry"><div class="entry-date">2014 &#8211; 2017</div><div><div class="entry-title">Fag innan økonomi, administrasjon og kommunikasjon</div><div class="entry-company">BI Bergen</div><div class="entry-desc">Marknadsføring, leiing, prosjektleiing og forretningsjus.</div></div></div>
+      <h2 class="section-header">Utdanning</h2>
+      <div class="entry"><div class="entry-date">2022 til 2025</div><div><h3 class="entry-title">Master i medier og kommunikasjon</h3><div class="entry-company">Universitetet i Bergen</div><div class="entry-desc">Masteroppgåve: «Når mediene påverker helsevesenet». Intervju med helsepersonell ved Kvinneklinikken om mediepåverknad og kommunikasjon. Praksis ved Helse Bergen.<br><em>Relevante fag: Strategisk kommunikasjon, metode, medieanalyse, prosjektutvikling.</em></div></div></div>
+      <div class="entry"><div class="entry-date">2020 til 2022</div><div><h3 class="entry-title">Bachelor i medier og kommunikasjon</h3><div class="entry-company">Universitetet i Bergen</div><div class="entry-desc">Bacheloroppgåve: Er kommunikasjonen mellom spelbransjen og kvinner prega av utdaterte kjønnsstereotypiar?<br><em>Relevante fag: Strategisk kommunikasjon, mediebruk og samfunn, medieanalyse.</em></div></div></div>
+      <div class="entry"><div class="entry-date">2017 til 2022</div><div><h3 class="entry-title">Bachelor i samanliknande politikk</h3><div class="entry-company">Universitetet i Bergen</div><div class="entry-desc">Bacheloroppgåve: Kva gjorde at Arbeidarpartiet vart råka meir av #MeToo enn andre parti?<br><em>Relevante fag: Politisk mobilisering, demokrati og demokratisering, metode.</em></div></div></div>
+      <div class="entry"><div class="entry-date">2014 til 2016</div><div><h3 class="entry-title">Fag innan økonomi, administrasjon og kommunikasjon</h3><div class="entry-company">BI Bergen</div><div class="entry-desc">Marknadsføring, leiing, prosjektleiing og forretningsjus.</div></div></div>
     </section>
 
     <section>
-      <div class="section-header">Ferdigheiter</div>
+      <h2 class="section-header">Tilrådingar</h2>
+      <div class="recs">
+        <figure class="rec">
+          <blockquote lang="nb"><p>&laquo;Morten har bidratt med mange svært gode ideer og rapportert fra Norge med intervjuer og analyser som har hatt enorm betydning for podcasten, og spilt en nøkkelrolle i utviklingen av konseptet.&raquo;</p><p>&laquo;Morten har utført en eksemplarisk jobb og kan trygt anbefales videre.&raquo;</p></blockquote>
+          <figcaption><strong>Nyheitsredaktør</strong>, Nordljud (The Nordic Studentradio Network), 2023</figcaption>
+        </figure>
+        <figure class="rec">
+          <blockquote lang="nb"><p>&laquo;Stene har utført vervet eksemplarisk og kan trygt anbefales videre.&raquo;</p></blockquote>
+          <figcaption><strong>Organisasjonskonsulent</strong>, Studentparlamentet UiB, 2020</figcaption>
+        </figure>
+      </div>
+      <p class="rec-note">Fulle tilrådingar og referansar får du på førespurnad.</p>
+    </section>
+
+    <section>
+      <h2 class="section-header">Ferdigheiter</h2>
       <p class="skills-text">HubSpot (CRM) &#183; Optimizely &#183; Squarespace &#183; SharePoint &#183; WordPress &#183; Microsoft 365 &#183; Canva &#183; GitHub &#183; Nyheitsbrev &#183; Sosiale medium &#183; Universell utforming (WCAG) &#183; Klarspråk &#183; Innhaldsproduksjon &#183; Arrangementsplanlegging &#183; Prosjektleiing &#183; Nynorsk og bokmål &#183; Engelsk</p>
     </section>
 
     <footer>
-      <span>Morten Stene &#183; Bergen &#183; 2025</span>
+      <span>Morten Stene &#183; Bergen &#183; <span class="year">2026</span></span>
       <div class="footer-links">
-        <a href="https://www.linkedin.com/in/morten-stene/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://www.linkedin.com/in/mstene/" target="_blank" rel="noopener">LinkedIn</a>
         <a href="https://github.com/Mortey12" target="_blank" rel="noopener">GitHub</a>
         <a href="mailto:mstene95@gmail.com">E-post</a>
       </div>
@@ -395,76 +470,97 @@ header img {
   <div data-lang="nb">
 
     <section>
-      <div class="section-header">Om meg</div>
+      <h2 class="section-header">Om meg</h2>
       <p style="font-size:0.88rem; line-height:1.7; color:#333;">
         Jeg er en kommunikasjonsrådgiver med erfaring fra redaksjonelt arbeid, CRM og digitale verktøy. Jeg trives med å utvikle systemer og prosesser, ikke bare bruke dem, men gjøre dem bedre. Jeg har ledet digitale omstillingsprosjekter i frivillige organisasjoner, bidratt til innføring av CRM-systemer og produsert innhold for brede målgrupper i både mediebransjen og helsesektoren.
       </p>
     </section>
 
     <section>
-      <div class="section-header">Utvalgte arbeider</div>
+      <h2 class="section-header">Utvalgte arbeider</h2>
       <div class="cards">
-        <div class="card card-featured" onclick="document.getElementById('modal-adhd').classList.add('open')" style="cursor:pointer;">
-          <div class="card-title">&#128421;&#65039; ADHD, autisme og Tourettes &#8211; nasjonal ressursside</div>
+        <div class="card card-featured">
+          <h3 class="card-title"><button type="button" class="card-action" data-open="modal-adhd"><span aria-hidden="true">&#128421;&#65039; </span>ADHD, autisme og Tourettes: nasjonal ressursside</button></h3>
           <div class="card-desc">Webredaktør for en nasjonal ressursside. Omstrukturerte siden fra enkle tekstbokser uten kode til et fullverdig CMS med egne komponenter, knappesystem og universell utforming.</div>
-          <div class="card-link">Se før og etter &#8594;</div>
+          <div class="card-link" aria-hidden="true">Se før og etter &#8594;</div>
         </div>
-        <a class="card" href="https://www.thetimes.com/world/russia-ukraine-war/article/threat-from-norwegian-port-that-welcomes-russian-ships-8g79b7c8m" target="_blank" rel="noopener">
-          <div class="card-title">&#128478;&#65039; The Times, London</div>
+        <div class="card">
+          <img class="card-thumb" src="images/heder-bank-thumb.jpg" alt="" width="640" height="360" loading="lazy" />
+          <h3 class="card-title"><button type="button" class="card-action" data-open="modal-heder"><span aria-hidden="true">&#127909; </span>Heder Bank: video for Bergen Næringsråd</button></h3>
+          <div class="card-desc">Skrev manus, filmet og klippet et kort intervju med ledelsen i Heder Bank for Bergen Næringsråd, da banken flyttet hovedkontoret til Bergen.</div>
+          <div class="card-link" aria-hidden="true">Se videoen &#8594;</div>
+        </div>
+        <div class="card">
+          <h3 class="card-title"><a class="card-action" href="https://www.thetimes.com/world/russia-ukraine-war/article/threat-from-norwegian-port-that-welcomes-russian-ships-8g79b7c8m" target="_blank" rel="noopener"><span aria-hidden="true">&#128478;&#65039; </span>The Times, London<span class="sr-only"> (åpnes i ny fane)</span></a></h3>
           <div class="card-desc">Feltassistent for korrespondent i Kirkenes, 2023. Tok kontakt med kilder, oversatte og bidro til reportasjen.</div>
-          <div class="card-link">thetimes.com &#8594;</div>
-        </a>
-        <a class="card" href="https://open.spotify.com/episode/4U0d21flQ3VTmPqQppnm2g?si=e1f41fa27d16443b" target="_blank" rel="noopener">
-          <div class="card-title">&#127897;&#65039; Nordljud &#8211; Nyheter på studentradio i Norden</div>
+          <div class="card-link" aria-hidden="true">thetimes.com &#8594;</div>
+        </div>
+        <div class="card">
+          <h3 class="card-title"><a class="card-action" href="https://open.spotify.com/episode/4U0d21flQ3VTmPqQppnm2g?si=e1f41fa27d16443b" target="_blank" rel="noopener"><span aria-hidden="true">&#127897;&#65039; </span>Nordljud: nyheter på studentradio i Norden<span class="sr-only"> (åpnes i ny fane)</span></a></h3>
           <div class="card-desc">Nyhetsoppleser og journalist for den nordiske studentradiokanalen Nordljud. Arrangerte intervju med statsminister Støre og intervjuet selv samer fra Fosen-protestene.</div>
-          <div class="card-link">Lytt på Spotify &#8594;</div>
-        </a>
-        <a class="card" href="https://www.m24.no/even-haehre-hammersvik-studentaviser-studentmedier/studvest-har-fatt-ny-nettside/671993" target="_blank" rel="noopener">
-          <div class="card-title">&#128240; Studvest &#8211; ny digital plattform</div>
+          <div class="card-link" aria-hidden="true">Lytt på Spotify &#8594;</div>
+        </div>
+        <div class="card">
+          <h3 class="card-title"><a class="card-action" href="https://www.m24.no/even-haehre-hammersvik-studentaviser-studentmedier/studvest-har-fatt-ny-nettside/671993" target="_blank" rel="noopener"><span aria-hidden="true">&#128240; </span>Studvest: ny digital plattform<span class="sr-only"> (åpnes i ny fane)</span></a></h3>
           <div class="card-desc">Ledet fra strategisk planlegging til gjennomføring av overgang fra WordPress til Labrador, med ny løsning for lagring og annonsering. Sikret også digitalisering og arkivering av alle fysiske utgaver til Nasjonalbiblioteket.</div>
-          <div class="card-link">Les om prosjektet på M24 &#8594;</div>
-        </a>
+          <div class="card-link" aria-hidden="true">Les om prosjektet på M24 &#8594;</div>
+        </div>
       </div>
     </section>
 
     <section>
-      <div class="section-header">Arbeidserfaring</div>
-      <div class="entry"><div class="entry-date">2024 &#8211; i dag</div><div><div class="entry-title">Kommunikasjonsmedarbeider</div><div class="entry-company">Regionalt fagmiljø for ADHD, autisme og Tourettes syndrom, Haukeland</div><div class="entry-desc">Webredaktør for adhdautismetourettes.no og RFM-sidene på helse-bergen.no. Organiserte innholdsstrukturen i Optimizely for avdelingen, og har bygd et eget komponentbibliotek i Squarespace. Gjør komplekst fagstoff fra leger og psykologer forståelig for brede målgrupper.</div></div></div>
-      <div class="entry"><div class="entry-date">2023 &#8211; 2024</div><div><div class="entry-title">Kommunikasjonstrainee</div><div class="entry-company">Bergen Næringsråd</div><div class="entry-desc">Superbruker for HubSpot. Lærte opp kolleger og brukte den tekniske forståelsen av systemet til å automatisere velkomst- og lead-prosesser. Hadde ansvar for nyhetsbrev og sosiale medier for trainee-programmet.</div></div></div>
-      <div class="entry"><div class="entry-date">2022 &#8211; 2024</div><div><div class="entry-title">Styreleder og daglig leder</div><div class="entry-company">Studvest</div><div class="entry-desc">Som styreleder la jeg den strategiske planen for systemskiftet. Som daglig leder gjennomførte jeg overgangen fra WordPress til Labrador og flyttet lagring og annonsering over i Googles systemer. Resultatet var bedre utforming, tidsbesparelse og mer data til annonsører.</div></div></div>
-      <div class="entry"><div class="entry-date">2023</div><div><div class="entry-title">Feltassistent</div><div class="entry-company">The Times, London</div><div class="entry-desc">Bidro til reportasje fra Kirkenes ved å ta kontakt med intervjuobjekter, oversette og støtte korrespondenten i felt.</div></div></div>
-      <div class="entry"><div class="entry-date">2022</div><div><div class="entry-title">Journalist</div><div class="entry-company">iLaks</div><div class="entry-desc">Dekning av næringssaker og konferanser innen oppdrettsbransjen.</div></div></div>
-      <div class="entry"><div class="entry-date">2021 &#8211; 2022</div><div><div class="entry-title">Journalist</div><div class="entry-company">Grannar</div><div class="entry-desc">Helgestilling med ansvar for artikler og foto.</div></div></div>
-      <div class="entry"><div class="entry-date">Jan. 2023 &#8211; 2024</div><div><div class="entry-title">Nyhetsoppleser og journalist</div><div class="entry-company">Nordljud, Studentradioen i Norden</div><div class="entry-desc">Ansvar for nasjonale nyheter, reportasjer og podkastinnhold. Arrangerte intervju med statsminister Støre og intervjuet selv samer fra Fosen-protestene.</div></div></div>
-      <div class="entry"><div class="entry-date">2019 &#8211; 2020</div><div><div class="entry-title">Tillitsvalgt (fulltid)</div><div class="entry-company">Studentparlamentet ved UiB</div><div class="entry-desc">Arbeidet med læringsmiljø, digital utvikling og universell utforming. Deltok i arbeidsgruppe for UU-handlingsplan ved UiB.</div></div></div>
+      <h2 class="section-header">Arbeidserfaring</h2>
+      <div class="entry"><div class="entry-date">2024 til i dag</div><div><h3 class="entry-title">Kommunikasjonsmedarbeider</h3><div class="entry-company">Regionalt fagmiljø for autisme, ADHD og Tourettes syndrom, Haukeland</div><div class="entry-desc">Webredaktør for adhdautismetourettes.no og RFM-sidene på helse-bergen.no. Organiserte innholdsstrukturen i Optimizely for avdelingen, og har bygd et eget komponentbibliotek i Squarespace. Gjør komplekst fagstoff fra leger og psykologer forståelig for brede målgrupper.</div></div></div>
+      <div class="entry"><div class="entry-date">2024 til 2025</div><div><h3 class="entry-title">Kommunikasjonstrainee</h3><div class="entry-company">Bergen Næringsråd</div><div class="entry-desc">Superbruker for HubSpot. Lærte opp kolleger og brukte den tekniske forståelsen av systemet til å automatisere velkomst- og lead-prosesser. Hadde ansvar for Instagram, LinkedIn og nyhetsbrev for Talent Vest (tidligere Trainee Vest).</div></div></div>
+      <div class="entry"><div class="entry-date">2021 til 2024</div><div><h3 class="entry-title">Styreleder og daglig leder</h3><div class="entry-company">Studvest</div><div class="entry-desc">Styreleder 2021 til 2022 og daglig leder fra høsten 2023. Som styreleder la jeg den strategiske planen for systemskiftet. Som daglig leder gjennomførte jeg overgangen fra WordPress til Labrador og flyttet lagring og annonsering over i Googles systemer. Resultatet var bedre utforming, tidsbesparelse og mer data til annonsører.</div></div></div>
+      <div class="entry"><div class="entry-date">2023</div><div><h3 class="entry-title">Feltassistent</h3><div class="entry-company">The Times, London</div><div class="entry-desc">Bidro til reportasje fra Kirkenes ved å ta kontakt med intervjuobjekter, oversette og støtte korrespondenten i felt.</div></div></div>
+      <div class="entry"><div class="entry-date">2022</div><div><h3 class="entry-title">Journalist</h3><div class="entry-company">iLaks</div><div class="entry-desc">Dekning av næringssaker og konferanser innen oppdrettsbransjen.</div></div></div>
+      <div class="entry"><div class="entry-date">2021 til 2022</div><div><h3 class="entry-title">Journalist</h3><div class="entry-company">Grannar</div><div class="entry-desc">Helgestilling med ansvar for artikler og foto.</div></div></div>
+      <div class="entry"><div class="entry-date">2023</div><div><h3 class="entry-title">Nyhetsoppleser og journalist</h3><div class="entry-company">Nordljud, Studentradioen i Norden</div><div class="entry-desc">Ansvar for nasjonale nyheter, reportasjer og podkastinnhold. Arrangerte intervju med statsminister Støre og intervjuet selv samer fra Fosen-protestene.</div></div></div>
+      <div class="entry"><div class="entry-date">2018 til 2020</div><div><h3 class="entry-title">Tillitsvalgt (fulltid)</h3><div class="entry-company">Studentparlamentet ved UiB</div><div class="entry-desc">Leder av Internasjonal komité 2018 til 2019 og medlem av arbeidsutvalget 2019 til 2020. Arbeidet med læringsmiljø, digital utvikling og universell utforming. Deltok i arbeidsgruppe for UU-handlingsplan ved UiB.</div></div></div>
     </section>
 
     <section>
-      <div class="section-header">Frivillig og organisasjonserfaring</div>
-      <div class="entry"><div class="entry-date">2018 &#8211; i dag</div><div><div class="entry-title">Ulike verv</div><div class="entry-company">Studentersamfunnet i Bergen / Det akademiske Kvarter</div><div class="entry-desc">Nestleder i jubileumsuken, møteleder og arrangør av større arrangementer ved Det akademiske Kvarter. Medlem av debatt-, jubileums- og valgkomiteen. Sitter nå i kontrollkomiteen.</div></div></div>
-      <div class="entry"><div class="entry-date">2022 &#8211; 2023</div><div><div class="entry-title">Medvirkende</div><div class="entry-company">Spillmagasinet, Studentradioen i Bergen</div><div class="entry-desc">Deltok i produksjoner og samtaler om spillkultur som en del av redaksjonen.</div></div></div>
-      <div class="entry"><div class="entry-date">2021 &#8211; 2023</div><div><div class="entry-title">Medlem i styringsgruppa</div><div class="entry-company">Christiekonferansen, UiB</div><div class="entry-desc">Bidro i strategisk planlegging av UiB sin tverrfaglige konferanse som samler akademia, organisasjoner, politikk og næringsliv.</div></div></div>
-      <div class="entry"><div class="entry-date">2020 &#8211; 2023</div><div><div class="entry-title">Nestleder og fungerende leder</div><div class="entry-company">Læringsmiljøpolitisk komité, Norsk Studentorganisasjon</div><div class="entry-desc">Universell utforming og digitalisering på nasjonalt nivå.</div></div></div>
-      <div class="entry"><div class="entry-date">2018 &#8211; 2022</div><div><div class="entry-title">Styringsgrupper og fagutvalg</div><div class="entry-company">UiB, UNIT og HK-dir</div><div class="entry-desc">UiB Læringslab, chatbot-utvikling, onboarding av nye studenter, UU-handlingsplan og fagråd for høyere utdanning.</div></div></div>
+      <h2 class="section-header">Frivillig og organisasjonserfaring</h2>
+      <div class="entry"><div class="entry-date">2018 til i dag</div><div><h3 class="entry-title">Ulike verv</h3><div class="entry-company">Studentersamfunnet i Bergen / Det akademiske Kvarter</div><div class="entry-desc">Nestleder i jubileumsuken, møteleder og arrangør av større arrangementer ved Det akademiske Kvarter. Medlem av debatt-, jubileums- og valgkomiteen, og av Rådet 2021 til 2023. Sitter nå i kontrollkomiteen.</div></div></div>
+      <div class="entry"><div class="entry-date">2022 til 2023</div><div><h3 class="entry-title">Medvirkende</h3><div class="entry-company">Spillmagasinet, Studentradioen i Bergen</div><div class="entry-desc">Deltok i produksjoner og samtaler om spillkultur som en del av redaksjonen.</div></div></div>
+      <div class="entry"><div class="entry-date">2021 til 2023</div><div><h3 class="entry-title">Medlem i styringsgruppa</h3><div class="entry-company">Christiekonferansen, UiB</div><div class="entry-desc">Bidro i strategisk planlegging av UiB sin tverrfaglige konferanse som samler akademia, organisasjoner, politikk og næringsliv.</div></div></div>
+      <div class="entry"><div class="entry-date">2020 til 2023</div><div><h3 class="entry-title">Nestleder og fungerende leder</h3><div class="entry-company">Læringsmiljøpolitisk komité, Norsk Studentorganisasjon</div><div class="entry-desc">Universell utforming og digitalisering på nasjonalt nivå.</div></div></div>
+      <div class="entry"><div class="entry-date">2018 til 2022</div><div><h3 class="entry-title">Styringsgrupper og fagutvalg</h3><div class="entry-company">UiB, UNIT og HK-dir</div><div class="entry-desc">UiB Læringslab, chatbot-utvikling, onboarding av nye studenter, UU-handlingsplan og fagråd for høyere utdanning.</div></div></div>
     </section>
 
     <section>
-      <div class="section-header">Utdanning</div>
-      <div class="entry"><div class="entry-date">2023 &#8211; 2025</div><div><div class="entry-title">Master i medier og kommunikasjon</div><div class="entry-company">Universitetet i Bergen</div><div class="entry-desc">Masteroppgave: Når mediene påvirker helsevesenet &#8211; intervju med helsepersonell ved Kvinneklinikken om mediepåvirkning og kommunikasjon. Praksis ved Helse Bergen.<br><em>Relevante fag: Strategisk kommunikasjon, metode, medieanalyse, prosjektutvikling.</em></div></div></div>
-      <div class="entry"><div class="entry-date">2020 &#8211; 2023</div><div><div class="entry-title">Bachelor i media og kommunikasjon</div><div class="entry-company">Universitetet i Bergen</div><div class="entry-desc">Bacheloroppgave: Er kommunikasjonen mellom spillbransjen og kvinner preget av utdaterte kjønnsstereotypier?<br><em>Relevante fag: Strategisk kommunikasjon, mediebruk og samfunn, medieanalyse.</em></div></div></div>
-      <div class="entry"><div class="entry-date">2017 &#8211; 2022</div><div><div class="entry-title">Bachelor i sammenliknende politikk</div><div class="entry-company">Universitetet i Bergen</div><div class="entry-desc">Bacheloroppgave: Hva gjorde at Arbeiderpartiet ble rammet mer av #MeToo enn andre partier?<br><em>Relevante fag: Politisk mobilisering, demokrati og demokratisering, metode.</em></div></div></div>
-      <div class="entry"><div class="entry-date">2014 &#8211; 2017</div><div><div class="entry-title">Fag innen økonomi, administrasjon og kommunikasjon</div><div class="entry-company">BI Bergen</div><div class="entry-desc">Markedsføring, ledelse, prosjektledelse og forretningsjus.</div></div></div>
+      <h2 class="section-header">Utdanning</h2>
+      <div class="entry"><div class="entry-date">2022 til 2025</div><div><h3 class="entry-title">Master i medier og kommunikasjon</h3><div class="entry-company">Universitetet i Bergen</div><div class="entry-desc">Masteroppgave: «Når mediene påverker helsevesenet». Intervju med helsepersonell ved Kvinneklinikken om mediepåvirkning og kommunikasjon. Praksis ved Helse Bergen.<br><em>Relevante fag: Strategisk kommunikasjon, metode, medieanalyse, prosjektutvikling.</em></div></div></div>
+      <div class="entry"><div class="entry-date">2020 til 2022</div><div><h3 class="entry-title">Bachelor i medier og kommunikasjon</h3><div class="entry-company">Universitetet i Bergen</div><div class="entry-desc">Bacheloroppgave: Er kommunikasjonen mellom spillbransjen og kvinner preget av utdaterte kjønnsstereotypier?<br><em>Relevante fag: Strategisk kommunikasjon, mediebruk og samfunn, medieanalyse.</em></div></div></div>
+      <div class="entry"><div class="entry-date">2017 til 2022</div><div><h3 class="entry-title">Bachelor i sammenliknende politikk</h3><div class="entry-company">Universitetet i Bergen</div><div class="entry-desc">Bacheloroppgave: Hva gjorde at Arbeiderpartiet ble rammet mer av #MeToo enn andre partier?<br><em>Relevante fag: Politisk mobilisering, demokrati og demokratisering, metode.</em></div></div></div>
+      <div class="entry"><div class="entry-date">2014 til 2016</div><div><h3 class="entry-title">Fag innen økonomi, administrasjon og kommunikasjon</h3><div class="entry-company">BI Bergen</div><div class="entry-desc">Markedsføring, ledelse, prosjektledelse og forretningsjus.</div></div></div>
     </section>
 
     <section>
-      <div class="section-header">Ferdigheter</div>
+      <h2 class="section-header">Anbefalinger</h2>
+      <div class="recs">
+        <figure class="rec">
+          <blockquote><p>&laquo;Morten har bidratt med mange svært gode ideer og rapportert fra Norge med intervjuer og analyser som har hatt enorm betydning for podcasten, og spilt en nøkkelrolle i utviklingen av konseptet.&raquo;</p><p>&laquo;Morten har utført en eksemplarisk jobb og kan trygt anbefales videre.&raquo;</p></blockquote>
+          <figcaption><strong>Nyhetsredaktør</strong>, Nordljud (The Nordic Studentradio Network), 2023</figcaption>
+        </figure>
+        <figure class="rec">
+          <blockquote><p>&laquo;Stene har utført vervet eksemplarisk og kan trygt anbefales videre.&raquo;</p></blockquote>
+          <figcaption><strong>Organisasjonskonsulent</strong>, Studentparlamentet UiB, 2020</figcaption>
+        </figure>
+      </div>
+      <p class="rec-note">Fullstendige anbefalinger og referanser får du på forespørsel.</p>
+    </section>
+
+    <section>
+      <h2 class="section-header">Ferdigheter</h2>
       <p class="skills-text">HubSpot (CRM) &#183; Optimizely &#183; Squarespace &#183; SharePoint &#183; WordPress &#183; Microsoft 365 &#183; Canva &#183; GitHub &#183; Nyhetsbrev &#183; Sosiale medier &#183; Universell utforming (WCAG) &#183; Klarspråk &#183; Innholdsproduksjon &#183; Arrangementsplanlegging &#183; Prosjektledelse &#183; Nynorsk og bokmål &#183; Engelsk</p>
     </section>
 
     <footer>
-      <span>Morten Stene &#183; Bergen &#183; 2025</span>
+      <span>Morten Stene &#183; Bergen &#183; <span class="year">2026</span></span>
       <div class="footer-links">
-        <a href="https://www.linkedin.com/in/morten-stene/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://www.linkedin.com/in/mstene/" target="_blank" rel="noopener">LinkedIn</a>
         <a href="https://github.com/Mortey12" target="_blank" rel="noopener">GitHub</a>
         <a href="mailto:mstene95@gmail.com">E-post</a>
       </div>
@@ -476,76 +572,97 @@ header img {
   <div data-lang="en">
 
     <section>
-      <div class="section-header">About</div>
+      <h2 class="section-header">About</h2>
       <p style="font-size:0.88rem; line-height:1.7; color:#333;">
         I am a communications professional with experience in editorial work, CRM and digital tools. I enjoy developing systems and processes, not just using them, but making them better. I have led digital transformation projects in voluntary organisations, contributed to CRM implementations and produced content for broad audiences in both the media and healthcare sectors.
       </p>
     </section>
 
     <section>
-      <div class="section-header">Selected work</div>
+      <h2 class="section-header">Selected work</h2>
       <div class="cards">
-        <div class="card card-featured" onclick="document.getElementById('modal-adhd').classList.add('open')" style="cursor:pointer;">
-          <div class="card-title">&#128421;&#65039; ADHD, Autism and Tourette's &#8211; national resource site</div>
+        <div class="card card-featured">
+          <h3 class="card-title"><button type="button" class="card-action" data-open="modal-adhd"><span aria-hidden="true">&#128421;&#65039; </span>ADHD, Autism and Tourette's: national resource site</button></h3>
           <div class="card-desc">Web editor for a national resource site. Restructured the site from simple text boxes without code into a full CMS with custom components, button system and universal design.</div>
-          <div class="card-link">See before and after &#8594;</div>
+          <div class="card-link" aria-hidden="true">See before and after &#8594;</div>
         </div>
-        <a class="card" href="https://www.thetimes.com/world/russia-ukraine-war/article/threat-from-norwegian-port-that-welcomes-russian-ships-8g79b7c8m" target="_blank" rel="noopener">
-          <div class="card-title">&#128478;&#65039; The Times, London</div>
+        <div class="card">
+          <img class="card-thumb" src="images/heder-bank-thumb.jpg" alt="" width="640" height="360" loading="lazy" />
+          <h3 class="card-title"><button type="button" class="card-action" data-open="modal-heder"><span aria-hidden="true">&#127909; </span>Heder Bank: video for Bergen Chamber of Commerce</button></h3>
+          <div class="card-desc">Scripted, filmed and edited a short interview with Heder Bank's leadership for Bergen Chamber of Commerce, when the bank moved its headquarters to Bergen.</div>
+          <div class="card-link" aria-hidden="true">Watch the video &#8594;</div>
+        </div>
+        <div class="card">
+          <h3 class="card-title"><a class="card-action" href="https://www.thetimes.com/world/russia-ukraine-war/article/threat-from-norwegian-port-that-welcomes-russian-ships-8g79b7c8m" target="_blank" rel="noopener"><span aria-hidden="true">&#128478;&#65039; </span>The Times, London<span class="sr-only"> (opens in a new tab)</span></a></h3>
           <div class="card-desc">Field assistant for correspondent in Kirkenes, 2023. Contacted sources, translated and contributed to the report.</div>
-          <div class="card-link">thetimes.com &#8594;</div>
-        </a>
-        <a class="card" href="https://open.spotify.com/episode/4U0d21flQ3VTmPqQppnm2g?si=e1f41fa27d16443b" target="_blank" rel="noopener">
-          <div class="card-title">&#127897;&#65039; Nordljud &#8211; News on Nordic student radio</div>
+          <div class="card-link" aria-hidden="true">thetimes.com &#8594;</div>
+        </div>
+        <div class="card">
+          <h3 class="card-title"><a class="card-action" href="https://open.spotify.com/episode/4U0d21flQ3VTmPqQppnm2g?si=e1f41fa27d16443b" target="_blank" rel="noopener"><span aria-hidden="true">&#127897;&#65039; </span>Nordljud: news on Nordic student radio<span class="sr-only"> (opens in a new tab)</span></a></h3>
           <div class="card-desc">News reader and journalist for the Nordic student radio channel Nordljud. Coordinated an interview with Prime Minister Støre and personally interviewed Sami protesters from the Fosen case.</div>
-          <div class="card-link">Listen on Spotify &#8594;</div>
-        </a>
-        <a class="card" href="https://www.m24.no/even-haehre-hammersvik-studentaviser-studentmedier/studvest-har-fatt-ny-nettside/671993" target="_blank" rel="noopener">
-          <div class="card-title">&#128240; Studvest &#8211; new digital platform</div>
+          <div class="card-link" aria-hidden="true">Listen on Spotify &#8594;</div>
+        </div>
+        <div class="card">
+          <h3 class="card-title"><a class="card-action" href="https://www.m24.no/even-haehre-hammersvik-studentaviser-studentmedier/studvest-har-fatt-ny-nettside/671993" target="_blank" rel="noopener"><span aria-hidden="true">&#128240; </span>Studvest: new digital platform<span class="sr-only"> (opens in a new tab)</span></a></h3>
           <div class="card-desc">Led from strategic planning to the implementation of a migration from WordPress to Labrador, with a new solution for storage and advertising. Also ensured digitisation and archiving of all physical editions to the National Library.</div>
-          <div class="card-link">Read about the project at M24 &#8594;</div>
-        </a>
+          <div class="card-link" aria-hidden="true">Read about the project at M24 &#8594;</div>
+        </div>
       </div>
     </section>
 
     <section>
-      <div class="section-header">Work experience</div>
-      <div class="entry"><div class="entry-date">2024 &#8211; present</div><div><div class="entry-title">Communications Officer</div><div class="entry-company">Regional Centre for ADHD, Autism and Tourette's, Haukeland</div><div class="entry-desc">Web editor for adhdautismetourettes.no and the RFM pages on helse-bergen.no. Organised the content structure in Optimizely for the department, and built a custom component library in Squarespace. Makes complex material from doctors and psychologists accessible for broad audiences.</div></div></div>
-      <div class="entry"><div class="entry-date">2023 &#8211; 2024</div><div><div class="entry-title">Communications Trainee</div><div class="entry-company">Bergen Chamber of Commerce and Industry</div><div class="entry-desc">Superuser for HubSpot. Trained colleagues and used technical knowledge of the system to automate onboarding and lead processes. Responsible for newsletters and social media for the trainee programme.</div></div></div>
-      <div class="entry"><div class="entry-date">2022 &#8211; 2024</div><div><div class="entry-title">Chair of the Board and General Manager</div><div class="entry-company">Studvest</div><div class="entry-desc">As Chair of the Board, I set the strategic plan for the platform migration. As General Manager, I led the transition from WordPress to Labrador and moved storage and advertising into Google's systems. The result was improved design, time savings and more data for advertisers.</div></div></div>
-      <div class="entry"><div class="entry-date">2023</div><div><div class="entry-title">Field Assistant</div><div class="entry-company">The Times, London</div><div class="entry-desc">Contributed to a report from Kirkenes by contacting interviewees, translating and supporting the correspondent in the field.</div></div></div>
-      <div class="entry"><div class="entry-date">2022</div><div><div class="entry-title">Journalist</div><div class="entry-company">iLaks</div><div class="entry-desc">Covered business news and conferences in the aquaculture sector.</div></div></div>
-      <div class="entry"><div class="entry-date">2021 &#8211; 2022</div><div><div class="entry-title">Journalist</div><div class="entry-company">Grannar</div><div class="entry-desc">Weekend position with responsibility for articles and photography.</div></div></div>
-      <div class="entry"><div class="entry-date">Jan. 2023 &#8211; 2024</div><div><div class="entry-title">News Reader and Journalist</div><div class="entry-company">Nordljud, Studentradioen i Norden</div><div class="entry-desc">Responsible for national news, reports and podcast content. Coordinated an interview with Prime Minister Støre and personally interviewed Sami protesters from the Fosen case.</div></div></div>
-      <div class="entry"><div class="entry-date">2019 &#8211; 2020</div><div><div class="entry-title">Student Representative (full-time)</div><div class="entry-company">Student Parliament, University of Bergen</div><div class="entry-desc">Worked with learning environment, digital development and universal design. Participated in the working group for UiB's accessibility action plan.</div></div></div>
+      <h2 class="section-header">Work experience</h2>
+      <div class="entry"><div class="entry-date">2024 to present</div><div><h3 class="entry-title">Communications Officer</h3><div class="entry-company">Regional Centre for Autism, ADHD and Tourette's, Haukeland</div><div class="entry-desc">Web editor for adhdautismetourettes.no and the RFM pages on helse-bergen.no. Organised the content structure in Optimizely for the department, and built a custom component library in Squarespace. Makes complex material from doctors and psychologists accessible for broad audiences.</div></div></div>
+      <div class="entry"><div class="entry-date">2024 to 2025</div><div><h3 class="entry-title">Communications Trainee</h3><div class="entry-company">Bergen Chamber of Commerce and Industry</div><div class="entry-desc">Superuser for HubSpot. Trained colleagues and used technical knowledge of the system to automate onboarding and lead processes. Ran Instagram, LinkedIn and newsletters for Talent Vest (formerly Trainee Vest).</div></div></div>
+      <div class="entry"><div class="entry-date">2021 to 2024</div><div><h3 class="entry-title">Chair of the Board and General Manager</h3><div class="entry-company">Studvest</div><div class="entry-desc">Chair of the Board 2021 to 2022 and General Manager from autumn 2023. As Chair, I set the strategic plan for the platform migration. As General Manager, I led the transition from WordPress to Labrador and moved storage and advertising into Google's systems. The result was improved design, time savings and more data for advertisers.</div></div></div>
+      <div class="entry"><div class="entry-date">2023</div><div><h3 class="entry-title">Field Assistant</h3><div class="entry-company">The Times, London</div><div class="entry-desc">Contributed to a report from Kirkenes by contacting interviewees, translating and supporting the correspondent in the field.</div></div></div>
+      <div class="entry"><div class="entry-date">2022</div><div><h3 class="entry-title">Journalist</h3><div class="entry-company">iLaks</div><div class="entry-desc">Covered business news and conferences in the aquaculture sector.</div></div></div>
+      <div class="entry"><div class="entry-date">2021 to 2022</div><div><h3 class="entry-title">Journalist</h3><div class="entry-company">Grannar</div><div class="entry-desc">Weekend position with responsibility for articles and photography.</div></div></div>
+      <div class="entry"><div class="entry-date">2023</div><div><h3 class="entry-title">News Reader and Journalist</h3><div class="entry-company">Nordljud, Studentradioen i Norden</div><div class="entry-desc">Responsible for national news, reports and podcast content. Coordinated an interview with Prime Minister Støre and personally interviewed Sami protesters from the Fosen case.</div></div></div>
+      <div class="entry"><div class="entry-date">2018 to 2020</div><div><h3 class="entry-title">Student Representative (full-time)</h3><div class="entry-company">Student Parliament, University of Bergen</div><div class="entry-desc">Chair of the International Committee 2018 to 2019 and member of the executive committee 2019 to 2020. Worked with learning environment, digital development and universal design. Participated in the working group for UiB's accessibility action plan.</div></div></div>
     </section>
 
     <section>
-      <div class="section-header">Voluntary and organisational experience</div>
-      <div class="entry"><div class="entry-date">2018 &#8211; present</div><div><div class="entry-title">Various roles</div><div class="entry-company">Studentersamfunnet i Bergen / Det akademiske Kvarter</div><div class="entry-desc">Deputy leader of the anniversary week, chair of meetings and organiser of larger events at Det akademiske Kvarter. Member of debate, anniversary and election committees. Currently serving on the control committee.</div></div></div>
-      <div class="entry"><div class="entry-date">2022 &#8211; 2023</div><div><div class="entry-title">Contributor</div><div class="entry-company">Spillmagasinet, Studentradioen i Bergen</div><div class="entry-desc">Participated in productions and conversations about gaming culture as part of the editorial team.</div></div></div>
-      <div class="entry"><div class="entry-date">2021 &#8211; 2023</div><div><div class="entry-title">Member of the steering group</div><div class="entry-company">The Christie Conference, UiB</div><div class="entry-desc">Contributed to the strategic planning of UiB's interdisciplinary conference bringing together academia, organisations, politics and industry.</div></div></div>
-      <div class="entry"><div class="entry-date">2020 &#8211; 2023</div><div><div class="entry-title">Deputy Leader and Acting Leader</div><div class="entry-company">Learning Environment Policy Committee, Norwegian Student Organisation</div><div class="entry-desc">Universal design and digitalisation at national level.</div></div></div>
-      <div class="entry"><div class="entry-date">2018 &#8211; 2022</div><div><div class="entry-title">Steering groups and subject committees</div><div class="entry-company">UiB, UNIT and HK-dir</div><div class="entry-desc">UiB Learning Lab, chatbot development, student onboarding, accessibility action plan and advisory board for higher education.</div></div></div>
+      <h2 class="section-header">Voluntary and organisational experience</h2>
+      <div class="entry"><div class="entry-date">2018 to present</div><div><h3 class="entry-title">Various roles</h3><div class="entry-company">Studentersamfunnet i Bergen / Det akademiske Kvarter</div><div class="entry-desc">Deputy leader of the anniversary week, chair of meetings and organiser of larger events at Det akademiske Kvarter. Member of the debate, anniversary and election committees, and of the Council (Rådet) 2021 to 2023. Currently serving on the control committee.</div></div></div>
+      <div class="entry"><div class="entry-date">2022 to 2023</div><div><h3 class="entry-title">Contributor</h3><div class="entry-company">Spillmagasinet, Studentradioen i Bergen</div><div class="entry-desc">Participated in productions and conversations about gaming culture as part of the editorial team.</div></div></div>
+      <div class="entry"><div class="entry-date">2021 to 2023</div><div><h3 class="entry-title">Member of the steering group</h3><div class="entry-company">The Christie Conference, UiB</div><div class="entry-desc">Contributed to the strategic planning of UiB's interdisciplinary conference bringing together academia, organisations, politics and industry.</div></div></div>
+      <div class="entry"><div class="entry-date">2020 to 2023</div><div><h3 class="entry-title">Deputy Leader and Acting Leader</h3><div class="entry-company">Learning Environment Policy Committee, Norwegian Student Organisation</div><div class="entry-desc">Universal design and digitalisation at national level.</div></div></div>
+      <div class="entry"><div class="entry-date">2018 to 2022</div><div><h3 class="entry-title">Steering groups and subject committees</h3><div class="entry-company">UiB, UNIT and HK-dir</div><div class="entry-desc">UiB Learning Lab, chatbot development, student onboarding, accessibility action plan and advisory board for higher education.</div></div></div>
     </section>
 
     <section>
-      <div class="section-header">Education</div>
-      <div class="entry"><div class="entry-date">2023 &#8211; 2025</div><div><div class="entry-title">Master's in Media and Communication</div><div class="entry-company">University of Bergen</div><div class="entry-desc">Thesis: When the media influences healthcare &#8211; interviews with healthcare personnel at Kvinneklinikken on media influence and communication. Internship at Helse Bergen.<br><em>Relevant courses: Strategic communication, methodology, media analysis, project development.</em></div></div></div>
-      <div class="entry"><div class="entry-date">2020 &#8211; 2023</div><div><div class="entry-title">Bachelor's in Media and Communication</div><div class="entry-company">University of Bergen</div><div class="entry-desc">Thesis: Is the communication between the gaming industry and women shaped by outdated gender stereotypes?<br><em>Relevant courses: Strategic communication, media use and society, media analysis.</em></div></div></div>
-      <div class="entry"><div class="entry-date">2017 &#8211; 2022</div><div><div class="entry-title">Bachelor's in Comparative Politics</div><div class="entry-company">University of Bergen</div><div class="entry-desc">Thesis: Why was the Labour Party more affected by #MeToo than other parties?<br><em>Relevant courses: Political mobilisation, democracy and democratisation, methodology.</em></div></div></div>
-      <div class="entry"><div class="entry-date">2014 &#8211; 2017</div><div><div class="entry-title">Courses in economics, administration and communication</div><div class="entry-company">BI Bergen</div><div class="entry-desc">Marketing, management, project management and business law.</div></div></div>
+      <h2 class="section-header">Education</h2>
+      <div class="entry"><div class="entry-date">2022 to 2025</div><div><h3 class="entry-title">Master's in Media and Communication</h3><div class="entry-company">University of Bergen</div><div class="entry-desc">Thesis: <span lang="no">«Når mediene påverker helsevesenet»</span> (When the media influences healthcare). Interviews with healthcare personnel at Kvinneklinikken on media influence and communication. Internship at Helse Bergen.<br><em>Relevant courses: Strategic communication, methodology, media analysis, project development.</em></div></div></div>
+      <div class="entry"><div class="entry-date">2020 to 2022</div><div><h3 class="entry-title">Bachelor's in Media and Communication</h3><div class="entry-company">University of Bergen</div><div class="entry-desc">Thesis: Is the communication between the gaming industry and women shaped by outdated gender stereotypes?<br><em>Relevant courses: Strategic communication, media use and society, media analysis.</em></div></div></div>
+      <div class="entry"><div class="entry-date">2017 to 2022</div><div><h3 class="entry-title">Bachelor's in Comparative Politics</h3><div class="entry-company">University of Bergen</div><div class="entry-desc">Thesis: Why was the Labour Party more affected by #MeToo than other parties?<br><em>Relevant courses: Political mobilisation, democracy and democratisation, methodology.</em></div></div></div>
+      <div class="entry"><div class="entry-date">2014 to 2016</div><div><h3 class="entry-title">Courses in economics, administration and communication</h3><div class="entry-company">BI Bergen</div><div class="entry-desc">Marketing, management, project management and business law.</div></div></div>
     </section>
 
     <section>
-      <div class="section-header">Skills</div>
+      <h2 class="section-header">Recommendations</h2>
+      <div class="recs">
+        <figure class="rec">
+          <blockquote><p>&ldquo;Morten contributed many very good ideas and reported from Norway with interviews and analysis that had an enormous impact on the podcast, and played a key role in developing the concept.&rdquo;</p><p>&ldquo;Morten did an exemplary job and can be recommended with confidence.&rdquo;</p></blockquote>
+          <figcaption><strong>News Editor</strong>, Nordljud (The Nordic Studentradio Network), 2023. Translated from Norwegian.</figcaption>
+        </figure>
+        <figure class="rec">
+          <blockquote><p>&ldquo;Stene carried out the role in an exemplary way and can be recommended with confidence.&rdquo;</p></blockquote>
+          <figcaption><strong>Organisational Consultant</strong>, Student Parliament, University of Bergen, 2020. Translated from Norwegian.</figcaption>
+        </figure>
+      </div>
+      <p class="rec-note">Full letters of recommendation and references are available on request.</p>
+    </section>
+
+    <section>
+      <h2 class="section-header">Skills</h2>
       <p class="skills-text">HubSpot (CRM) &#183; Optimizely &#183; Squarespace &#183; SharePoint &#183; WordPress &#183; Microsoft 365 &#183; Canva &#183; GitHub &#183; Newsletters &#183; Social media &#183; Universal design (WCAG) &#183; Plain language &#183; Content production &#183; Event planning &#183; Project management &#183; Norwegian (Nynorsk &amp; Bokmål) &#183; English</p>
     </section>
 
     <footer>
-      <span>Morten Stene &#183; Bergen &#183; 2025</span>
+      <span>Morten Stene &#183; Bergen &#183; <span class="year">2026</span></span>
       <div class="footer-links">
-        <a href="https://www.linkedin.com/in/morten-stene/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://www.linkedin.com/in/mstene/" target="_blank" rel="noopener">LinkedIn</a>
         <a href="https://github.com/Mortey12" target="_blank" rel="noopener">GitHub</a>
         <a href="mailto:mstene95@gmail.com">Email</a>
       </div>
@@ -555,27 +672,35 @@ header img {
 
 </main>
 
-<!-- ADHD MODAL -->
-<div class="modal-overlay" id="modal-adhd" onclick="if(event.target===this)this.classList.remove('open')">
-  <div class="modal">
-    <button class="modal-close" onclick="document.getElementById('modal-adhd').classList.remove('open')">&times;</button>
-    <h2>&#128421;&#65039; ADHD, autisme og Tourettes &ndash; nasjonal ressursside</h2>
-    <div class="modal-meta">Helse Vest / Haukeland universitetssjukehus &middot; 2024 &ndash; i dag</div>
-    <div class="modal-imgs">
-      <div class="modal-img-wrap">
-        <div class="modal-img-label">F&oslash;r</div>
-        <div class="modal-img-scroll">
-          <img src="https://raw.githubusercontent.com/Mortey12/Mortey12.github.io/main/images/Old_ADHDAutismeTourettes_front_page.png" alt="Gammal ADHD-nettside" style="width:100%; height:auto; display:block;" />
-        </div>
-      </div>
-      <div class="modal-img-wrap">
-        <div class="modal-img-label">Etter</div>
-        <div class="modal-img-scroll">
-          <img src="https://raw.githubusercontent.com/Mortey12/Mortey12.github.io/main/images/New_ADHDAutismeTourettes_front_page.svg" alt="Ny ADHD-nettside" style="width:100%; height:auto; display:block;" />
-        </div>
+<!-- ADHD DIALOG -->
+<dialog class="modal" id="modal-adhd" aria-labelledby="modal-adhd-title">
+  <button type="button" class="modal-close" data-close aria-label="Lukk">&times;</button>
+  <h2 id="modal-adhd-title">
+    <span data-lang="nn" class="active">ADHD, autisme og Tourettes: nasjonal ressursside</span>
+    <span data-lang="nb">ADHD, autisme og Tourettes: nasjonal ressursside</span>
+    <span data-lang="en">ADHD, Autism and Tourette's: national resource site</span>
+  </h2>
+  <div class="modal-meta">
+    <span data-lang="nn" class="active">Helse Vest / Haukeland universitetssjukehus &middot; 2024 til i dag</span>
+    <span data-lang="nb">Helse Vest / Haukeland universitetssykehus &middot; 2024 til i dag</span>
+    <span data-lang="en">Helse Vest / Haukeland University Hospital &middot; 2024 to present</span>
+  </div>
+  <div class="modal-imgs">
+    <div class="modal-img-wrap">
+      <div class="modal-img-label" id="lbl-before"><span data-lang="nn" class="active">F&oslash;r</span><span data-lang="nb">F&oslash;r</span><span data-lang="en">Before</span></div>
+      <div class="modal-img-scroll" tabindex="0" role="region" aria-labelledby="lbl-before">
+        <img src="https://raw.githubusercontent.com/Mortey12/Mortey12.github.io/main/images/Old_ADHDAutismeTourettes_front_page.png" alt="Framsida til adhdautismetourettes.no f&oslash;r omlegginga" data-alt-nb="Forsiden til adhdautismetourettes.no f&oslash;r omleggingen" data-alt-en="The adhdautismetourettes.no front page before the redesign" />
       </div>
     </div>
-    <div class="modal-desc">
+    <div class="modal-img-wrap">
+      <div class="modal-img-label" id="lbl-after"><span data-lang="nn" class="active">Etter</span><span data-lang="nb">Etter</span><span data-lang="en">After</span></div>
+      <div class="modal-img-scroll" tabindex="0" role="region" aria-labelledby="lbl-after">
+        <img src="https://raw.githubusercontent.com/Mortey12/Mortey12.github.io/main/images/New_ADHDAutismeTourettes_front_page.svg" alt="Framsida til adhdautismetourettes.no etter omlegginga" data-alt-nb="Forsiden til adhdautismetourettes.no etter omleggingen" data-alt-en="The adhdautismetourettes.no front page after the redesign" />
+      </div>
+    </div>
+  </div>
+  <div class="modal-desc">
+    <div data-lang="nn" class="active">
       <p>Sida hadde eit godt fagleg innhald, men trong ein tydelegare struktur og visuell identitet. Eg gjekk gjennom innhaldet og organiserte det på nytt:</p>
       <ul>
         <li>Flytta innhald frå framsida til dedikerte undersider, og laga nye sider der det mangla</li>
@@ -587,23 +712,144 @@ header img {
         <li>Bidreg til å gjere medisinske tekstar meir lesbare, i dialog med fagpersonane</li>
       </ul>
     </div>
-    <a class="modal-link" href="https://www.adhdautismetourettes.no" target="_blank" rel="noopener">Sjå live-sida &#8594;</a>
+    <div data-lang="nb">
+      <p>Siden hadde godt faglig innhold, men trengte en tydeligere struktur og visuell identitet. Jeg gikk gjennom innholdet og organiserte det på nytt:</p>
+      <ul>
+        <li>Flyttet innhold fra forsiden til egne undersider, og laget nye sider der det manglet</li>
+        <li>Etablerte en felles fargepalett i samarbeid med eksterne ressurser, basert på eksisterende profilfarger</li>
+        <li>Utviklet et eget komponentbibliotek med personkort, informasjonskort og videokort</li>
+        <li>Hele kortet er klikkbart og leder til riktig underside, med hover-animasjoner og tilbakeknapp på hver caseside</li>
+        <li>Lydavspilleren er bevisst holdt utenfor klikkarealet, slik at brukeren kan spille av uten å bli sendt videre</li>
+        <li>Bruker Lighthouse aktivt for å avdekke og rette kontrastfeil og problemer med overskriftsstruktur</li>
+        <li>Bidrar til å gjøre medisinske tekster mer lesbare, i dialog med fagpersonene</li>
+      </ul>
+    </div>
+    <div data-lang="en">
+      <p>The site had strong clinical content but needed a clearer structure and visual identity. I went through the content and reorganised it:</p>
+      <ul>
+        <li>Moved content from the front page to dedicated subpages, and created new pages where content was missing</li>
+        <li>Set up a shared colour palette with external partners, based on the existing brand colours</li>
+        <li>Built a custom component library with profile cards, information cards and video cards</li>
+        <li>The whole card is clickable and leads to the right subpage, with hover effects and a back button on every case page</li>
+        <li>The audio player is deliberately kept outside the click area, so users can play audio without being sent elsewhere</li>
+        <li>Use Lighthouse regularly to find and fix contrast errors and heading structure problems</li>
+        <li>Help make medical texts easier to read, working with the clinicians</li>
+      </ul>
+    </div>
   </div>
-</div>
+  <a class="modal-link" href="https://www.adhdautismetourettes.no" target="_blank" rel="noopener">
+    <span data-lang="nn" class="active">Sjå live-sida<span class="sr-only"> (opnar i ny fane)</span> &#8594;</span>
+    <span data-lang="nb">Se siden live<span class="sr-only"> (åpnes i ny fane)</span> &#8594;</span>
+    <span data-lang="en">See the live site<span class="sr-only"> (opens in a new tab)</span> &#8594;</span>
+  </a>
+</dialog>
+
+<!-- HEDER BANK VIDEO DIALOG -->
+<dialog class="modal" id="modal-heder" aria-labelledby="modal-heder-title">
+  <button type="button" class="modal-close" data-close aria-label="Lukk">&times;</button>
+  <h2 id="modal-heder-title">
+    <span data-lang="nn" class="active">Heder Bank: video for Bergen Næringsråd</span>
+    <span data-lang="nb">Heder Bank: video for Bergen Næringsråd</span>
+    <span data-lang="en">Heder Bank: video for Bergen Chamber of Commerce</span>
+  </h2>
+  <div class="modal-meta">
+    <span data-lang="nn" class="active">Manus, filming og klipp &middot; Bergen Næringsråd &middot; desember 2024</span>
+    <span data-lang="nb">Manus, filming og klipp &middot; Bergen Næringsråd &middot; desember 2024</span>
+    <span data-lang="en">Script, filming and editing &middot; Bergen Chamber of Commerce &middot; December 2024</span>
+  </div>
+  <!-- The iframe is added when the dialog opens and removed when it closes,
+       so Vimeo only loads on request and playback stops on close. -->
+  <div class="video-wrap" data-src="https://player.vimeo.com/video/1036356789?h=41f81f6afb&amp;dnt=1"></div>
+  <p class="modal-desc">
+    <span data-lang="nn" class="active">Fungerer ikkje videoen? <a href="https://www.bergen-chamber.no/aktuelt/artikkel/heder-bank" target="_blank" rel="noopener">Sjå han i artikkelen hos Bergen Næringsråd<span class="sr-only"> (opnar i ny fane)</span></a>.</span>
+    <span data-lang="nb">Fungerer ikke videoen? <a href="https://www.bergen-chamber.no/aktuelt/artikkel/heder-bank" target="_blank" rel="noopener">Se den i artikkelen hos Bergen Næringsråd<span class="sr-only"> (åpnes i ny fane)</span></a>.</span>
+    <span data-lang="en">Video not working? <a href="https://www.bergen-chamber.no/aktuelt/artikkel/heder-bank" target="_blank" rel="noopener">Watch it in the article from Bergen Chamber of Commerce<span class="sr-only"> (opens in a new tab)</span></a>.</span>
+  </p>
+</dialog>
 
 <script>
+  const UI = {
+    nn: { title: 'Morten Stene | Kommunikasjon og digitale medium', skip: 'Hopp til innhald', pdf: 'Last ned som PDF', close: 'Lukk', alt: 'Portrettbilete av Morten Stene', video: 'Video: Heder Bank flyttar hovudkontoret til Bergen' },
+    nb: { title: 'Morten Stene | Kommunikasjon og digitale medier', skip: 'Hopp til innhold', pdf: 'Last ned som PDF', close: 'Lukk', alt: 'Portrett av Morten Stene', video: 'Video: Heder Bank flytter hovedkontoret til Bergen' },
+    en: { title: 'Morten Stene | Communications and Digital Media', skip: 'Skip to content', pdf: 'Download as PDF', close: 'Close', alt: 'Portrait of Morten Stene', video: 'Video: Heder Bank moves its headquarters to Bergen' }
+  };
+  let currentLang = 'nn';
+
   function setLang(lang) {
+    if (!UI[lang]) lang = 'nn';
+    currentLang = lang;
     document.querySelectorAll('[data-lang]').forEach(el => {
       el.classList.toggle('active', el.dataset.lang === lang);
     });
-    document.querySelectorAll('.lang-bar button[onclick]').forEach(btn => {
-      btn.classList.remove('active');
-      btn.setAttribute('aria-pressed', 'false');
+    document.querySelectorAll('.lang-bar button[onclick^="setLang"]').forEach(btn => {
+      const on = btn.getAttribute('onclick') === "setLang('" + lang + "')";
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    const active = document.querySelector(`.lang-bar button[onclick="setLang('${lang}')"]`);
-    if (active) { active.classList.add('active'); active.setAttribute('aria-pressed', 'true'); }
-    document.documentElement.lang = lang === 'en' ? 'en' : 'no';
+    const t = UI[lang];
+    document.documentElement.lang = lang;
+    document.title = t.title;
+    document.querySelector('.skip-link').textContent = t.skip;
+    document.getElementById('pdf-btn').setAttribute('aria-label', t.pdf);
+    document.getElementById('portrait').alt = t.alt;
+    document.querySelectorAll('.modal-close').forEach(b => b.setAttribute('aria-label', t.close));
+    document.querySelectorAll('img[data-alt-nb]').forEach(img => {
+      if (!img.dataset.altNn) img.dataset.altNn = img.alt;
+      img.alt = lang === 'nn' ? img.dataset.altNn : (lang === 'nb' ? img.dataset.altNb : img.dataset.altEn);
+    });
+    const frame = document.querySelector('.video-wrap iframe');
+    if (frame) frame.title = t.video;
+    try { localStorage.setItem('lang', lang); } catch (e) {}
   }
+
+  // Dialogs: open from the card button, close with the X, Esc or a click on the backdrop.
+  // Focus goes back to the button that opened the dialog.
+  let opener = null;
+  document.querySelectorAll('[data-open]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const dlg = document.getElementById(btn.dataset.open);
+      opener = btn;
+      const wrap = dlg.querySelector('.video-wrap');
+      if (wrap && !wrap.querySelector('iframe')) {
+        const f = document.createElement('iframe');
+        f.src = wrap.dataset.src;
+        f.title = UI[currentLang].video;
+        f.allow = 'autoplay; fullscreen; picture-in-picture';
+        f.allowFullscreen = true;
+        wrap.appendChild(f);
+      }
+      dlg.showModal();
+      dlg.querySelector('.modal-close').focus();
+    });
+  });
+  // Stop the video and give focus back. Safe to call more than once.
+  function cleanUp(dlg) {
+    const wrap = dlg.querySelector('.video-wrap');
+    if (wrap) wrap.innerHTML = '';
+    if (opener) { opener.focus(); opener = null; }
+  }
+  function closeDialog(dlg) {
+    if (dlg.open) dlg.close();
+    cleanUp(dlg);
+  }
+  document.querySelectorAll('dialog.modal').forEach(dlg => {
+    dlg.querySelector('[data-close]').addEventListener('click', () => closeDialog(dlg));
+    dlg.addEventListener('click', e => {
+      if (e.target !== dlg) return;
+      const r = dlg.getBoundingClientRect();
+      const outside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      if (outside) closeDialog(dlg);
+    });
+    // Esc: the browser closes the dialog itself, so clean up on both cancel and close.
+    dlg.addEventListener('cancel', () => setTimeout(() => cleanUp(dlg), 0));
+    dlg.addEventListener('close', () => cleanUp(dlg));
+  });
+
+  document.querySelectorAll('.year').forEach(el => { el.textContent = new Date().getFullYear(); });
+
+  let saved = null;
+  try { saved = new URLSearchParams(location.search).get('lang') || localStorage.getItem('lang'); } catch (e) {}
+  setLang(saved || 'nn');
 </script>
 
 </body>
