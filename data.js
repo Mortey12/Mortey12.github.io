@@ -1,9 +1,9 @@
 const MORTEN = {
   name: "Morten Stene",
   title: {
-    nn: "Kommunikasjon og digitale medium",
-    nb: "Kommunikasjon og digitale medier",
-    en: "Communications and Digital Media"
+    nn: "Kommunikasjon og marknadsf&oslash;ring",
+    nb: "Kommunikasjon og markedsf&oslash;ring",
+    en: "Communications and Marketing"
   },
   contact: {
     email: "mstene95@gmail.com",
@@ -15,8 +15,8 @@ const MORTEN = {
   photo: "https://media.licdn.com/dms/image/v2/D4D03AQGabDLXI_Mctg/profile-displayphoto-shrink_100_100/profile-displayphoto-shrink_100_100/0/1727349725331?e=1778716800&v=beta&t=mSFBEwCvkXjyJxisSnuos1flFkKvybCHHU2TtOwGNCs",
 
   about: {
-    nn: "Eg er ein kommunikasjonsm&aring;dgivar med erfaring fr&aring; redaksjonelt arbeid, CRM og digitale verkt&oslash;y. Eg trivst med &aring; utvikle system og prosessar, ikkje berre bruke dei, men gj&oslash;re dei betre. Eg har leidd digitale omstillingsprosjekt, innf&oslash;rt CRM-system og produsert innhald for breie m&aring;lgrupper i b&aring;de mediebransjen og helsesektoren.",
-    nb: "Jeg er en kommunikasjonsR&aring;dgiver med erfaring fra redaksjonelt arbeid, CRM og digitale verkt&oslash;y. Jeg trives med &aring; utvikle systemer og prosesser, ikke bare bruke dem, men gj&oslash;re dem bedre. Jeg har ledet digitale omstillingsprosjekter, innf&oslash;rt CRM-systemer og produsert innhold for brede m&aring;lgrupper i b&aring;de mediebransjen og helsesektoren.",
+    nn: "Eg er ein kommunikasjonsr&aring;dgivar med erfaring fr&aring; redaksjonelt arbeid, CRM og digitale verkt&oslash;y. Eg trivst med &aring; utvikla system og prosessar, ikkje berre bruka dei, men gjera dei betre. Eg har leidd digitale omstillingsprosjekt, innf&oslash;rt CRM-system og produsert innhald for breie m&aring;lgrupper i b&aring;de mediebransjen og helsesektoren.",
+    nb: "Jeg er en kommunikasjonsr&aring;dgiver med erfaring fra redaksjonelt arbeid, CRM og digitale verkt&oslash;y. Jeg trives med &aring; utvikle systemer og prosesser, ikke bare bruke dem, men gj&oslash;re dem bedre. Jeg har ledet digitale omstillingsprosjekter, innf&oslash;rt CRM-systemer og produsert innhold for brede m&aring;lgrupper i b&aring;de mediebransjen og helsesektoren.",
     en: "I am a communications professional with experience in editorial work, CRM implementation and digital content production. I enjoy developing systems and processes, not just working within them, but improving them. I have led digital transformation projects, implemented CRM solutions and produced content for broad audiences across both the media industry and the healthcare sector."
   },
 
@@ -40,10 +40,10 @@ const MORTEN = {
     {
       id: "bergen_naringsrad",
       category: "work",
-      label: { nn: "Kommunikasjonstrainee, Bergen N&aelig;ringsR&aring;d", nb: "Kommunikasjonstrainee, Bergen N&aelig;ringsR&aring;d", en: "Communications Trainee, Bergen Chamber" },
+      label: { nn: "Kommunikasjonstrainee, Bergen N&aelig;ringsr&aring;d", nb: "Kommunikasjonstrainee, Bergen N&aelig;ringsr&aring;d", en: "Communications Trainee, Bergen Chamber" },
       date: { nn: "2024 til 2025", nb: "2024 til 2025", en: "2024 to 2025" },
       title: { nn: "Kommunikasjonstrainee", nb: "Kommunikasjonstrainee", en: "Communications Trainee" },
-      company: { nn: "Bergen N&aelig;ringsR&aring;d", nb: "Bergen N&aelig;ringsR&aring;d", en: "Bergen Chamber of Commerce and Industry" },
+      company: { nn: "Bergen N&aelig;ringsr&aring;d", nb: "Bergen N&aelig;ringsr&aring;d", en: "Bergen Chamber of Commerce and Industry" },
       desc: {
         nn: "Superbrukar og p&aring;drivar for innf&oslash;ring av HubSpot. L&aelig;rte opp kollegaer, automatiserte velkomst- og lead-prosessar, og hadde hovudansvar for nyhendebrev og sosiale medium. Hadde ansvar for Instagram, LinkedIn og nyheitsbrev for Talent Vest (tidlegare Trainee Vest). Deltok i Talent Vest og Vestlandsakademiet.",
         nb: "Superbruker og p&aring;driver for innf&oslash;ring av HubSpot. L&aelig;rte opp kolleger, automatiserte velkomst- og lead-prosesser, og hadde hovedansvar for nyhetsbrev og sosiale medier. Hadde ansvar for Instagram, LinkedIn og nyhetsbrev for Talent Vest (tidligere Trainee Vest). Deltok i Talent Vest og Vestlandsakademiet.",
@@ -72,7 +72,7 @@ const MORTEN = {
       company: { nn: "The Times, London", nb: "The Times, London", en: "The Times, London" },
       companyUrl: "https://www.thetimes.com/world/russia-ukraine-war/article/threat-from-norwegian-port-that-welcomes-russian-ships-8g79b7c8m",
       desc: {
-        nn: "Bidrog til reportasje fr&aring; Kirkenes ved &aring; ta kontakt med intervjuobjekt, oversette og st&oslash;tte korrespondenten i felt.",
+        nn: "Bidrog til reportasje fr&aring; Kirkenes ved &aring; ta kontakt med intervjuobjekt, omsetja og st&oslash;tta korrespondenten i felt.",
         nb: "Bidro til reportasje fra Kirkenes ved &aring; ta kontakt med intervjuobjekter, oversette og st&oslash;tte korrespondenten i felt.",
         en: "Supported a foreign correspondent in Kirkenes by sourcing interview subjects, translating and providing local knowledge."
       }
@@ -149,13 +149,13 @@ const MORTEN = {
     {
       id: "trainee_vest",
       category: "courses",
-      label: { nn: "Talent Vest, Bergen N&aelig;ringsR&aring;d", nb: "Talent Vest, Bergen N&aelig;ringsR&aring;d", en: "Talent Vest, Bergen Chamber" },
+      label: { nn: "Talent Vest, Bergen N&aelig;ringsr&aring;d", nb: "Talent Vest, Bergen N&aelig;ringsr&aring;d", en: "Talent Vest, Bergen Chamber" },
       date: { nn: "2024 til 2025", nb: "2024 til 2025", en: "2024 to 2025" },
       title: { nn: "Talent Vest (tidlegare Trainee Vest)", nb: "Talent Vest (tidligere Trainee Vest)", en: "Talent Vest (formerly Trainee Vest)" },
-      company: { nn: "Bergen N&aelig;ringsR&aring;d", nb: "Bergen N&aelig;ringsR&aring;d", en: "Bergen Chamber of Commerce" },
+      company: { nn: "Bergen N&aelig;ringsr&aring;d", nb: "Bergen N&aelig;ringsr&aring;d", en: "Bergen Chamber of Commerce" },
       desc: {
-        nn: "Leiarutviklingsprogram i regi av Bergen N&aelig;ringsR&aring;d (aug 2024 &ndash; jun 2025). Gjennomf&oslash;rte kursrekke ved NHH Executive med tema forhandlingsteknikk, mangfaldsleiing og teamleiing. Andre emne: psykologisk tryggleik og ytringklima, prosessleiing, retorikk og presentasjonsteknikk, LinkedIn og AI, samt delegasjonsreise til Brussel.",
-        nb: "Lederutviklingsprogram i regi av Bergen N&aelig;ringsR&aring;d (aug 2024 &ndash; jun 2025). Gjennomf&oslash;rte kursrekke ved NHH Executive med tema forhandlingsteknikk, mangfoldsledelse og teamledelse. Andre emner: psykologisk trygghet og ytringsklima, prosessledelse, retorikk og presentasjonsteknikk, LinkedIn og AI, samt delegasjonsreise til Brussel.",
+        nn: "Leiarutviklingsprogram i regi av Bergen N&aelig;ringsr&aring;d (aug 2024 &ndash; jun 2025). Gjennomf&oslash;rte kursrekke ved NHH Executive med tema forhandlingsteknikk, mangfaldsleiing og teamleiing. Andre emne: psykologisk tryggleik og ytringklima, prosessleiing, retorikk og presentasjonsteknikk, LinkedIn og AI, samt delegasjonsreise til Brussel.",
+        nb: "Lederutviklingsprogram i regi av Bergen N&aelig;ringsr&aring;d (aug 2024 &ndash; jun 2025). Gjennomf&oslash;rte kursrekke ved NHH Executive med tema forhandlingsteknikk, mangfoldsledelse og teamledelse. Andre emner: psykologisk trygghet og ytringsklima, prosessledelse, retorikk og presentasjonsteknikk, LinkedIn og AI, samt delegasjonsreise til Brussel.",
         en: "Leadership development programme by Bergen Chamber of Commerce (Aug 2024 &ndash; Jun 2025). Completed NHH Executive course series on negotiation, diversity leadership and team management. Additional topics: psychological safety, process leadership, rhetoric and presentation, LinkedIn and AI, and a delegation trip to Brussels."
       }
     },
@@ -247,7 +247,7 @@ const MORTEN = {
       title: { nn: "Medlem i styringsgruppa", nb: "Medlem i styringsgruppa", en: "Steering Committee Member" },
       company: { nn: "Christiekonferansen, UiB", nb: "Christiekonferansen, UiB", en: "The Christie Conference, University of Bergen" },
       desc: {
-        nn: "Studentrepresentant i styringsgruppa. Var med p&aring; &aring; velje tema og utforming av konferansen.",
+        nn: "Studentrepresentant i styringsgruppa. Var med p&aring; &aring; velja tema og utforming av konferansen.",
         nb: "Studentrepresentant i styringsgruppa. Var med p&aring; &aring; velge tema og utforming av konferansen.",
         en: "Student representative on the steering committee. Helped select themes and shape the conference programme."
       }
@@ -299,7 +299,7 @@ const MORTEN = {
       title: { nn: "Medlem", nb: "Medlem", en: "Member" },
       company: { nn: "Det Akademiske Kvarter", nb: "Det Akademiske Kvarter", en: "Det Akademiske Kvarter" },
       desc: {
-        nn: "Arbeidde med revisjon og klarspr&aring;k i vedtekter for &aring; gj&oslash;re organisasjonen meir forst&aring;eleg og oversiktleg.",
+        nn: "Arbeidde med revisjon og klarspr&aring;k i vedtekter for &aring; gjera organisasjonen meir forst&aring;eleg og oversiktleg.",
         nb: "Arbeidet med revisjon og klarspr&aring;k i vedtekter for &aring; gj&oslash;re organisasjonen mer forst&aring;elig og oversiktlig.",
         en: "Worked on auditing and plain language revision of bylaws to improve organisational clarity and transparency."
       }
@@ -349,7 +349,7 @@ const MORTEN = {
       label: { nn: "Fagr&aring;d for samfunnsfag, UHR", nb: "Fagr&aring;d for samfunnsfag, UHR", en: "Subject Council for Social Sciences, UHR" },
       date: { nn: "2018 til 2019", nb: "2018 til 2019", en: "2018 to 2019" },
       title: { nn: "Fagutvalsmedlem", nb: "Fagutvalsmedlem", en: "Committee Member" },
-      company: { nn: "Universitets- og h&oslash;gskoleR&aring;det (UHR)", nb: "Universitets- og h&oslash;gskoleR&aring;det (UHR)", en: "Norwegian Association of Higher Education Institutions (UHR)" },
+      company: { nn: "Universitets- og h&oslash;gskoler&aring;det (UHR)", nb: "Universitets- og h&oslash;gskoler&aring;det (UHR)", en: "Norwegian Association of Higher Education Institutions (UHR)" },
       desc: {
         nn: "Medlem av UHR sitt fagr&aring;d for samfunnsfag.",
         nb: "Medlem av UHRs fagr&aring;d for samfunnsfag.",

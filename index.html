@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Morten Stene | Kommunikasjon og digitale medium</title>
+  <title>Morten Stene | Kommunikasjon og marknadsføring</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -207,6 +207,16 @@ header img {
     .card-desc { font-size: 0.82rem; color: #555; line-height: 1.5; }
     .card-link { font-size: 0.78rem; color: #666; margin-top: 6px; }
 
+    .about { font-size: 0.88rem; line-height: 1.7; color: #333; }
+    .core-skills { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.9rem; }
+    .core-skills li {
+      font-size: 0.78rem;
+      border: 1px solid #ccc;
+      border-radius: 20px;
+      padding: 3px 10px;
+      background: #fff;
+    }
+    .print-only { display: none; }
     .skills-text { font-size: 0.85rem; color: #333; line-height: 2; }
 
     .recs { display: flex; flex-direction: column; gap: 1rem; }
@@ -349,6 +359,22 @@ header img {
       .section-header { background: #111 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       a { text-decoration: none; }
       footer { border-top: 1px solid #ccc; }
+      @page { margin: 12mm 14mm; }
+      html { font-size: 12.5px; }
+      header { padding: 0 0 1rem; }
+      main { padding: 1.2rem 2rem; }
+      section { margin-bottom: 1.4rem; }
+      .card { padding: 0.5rem 0.9rem; }
+      .cards { gap: 0.5rem; }
+      .entry { margin-bottom: 0.6rem; }
+      .rec { padding: 0.6rem 0.9rem; }
+      .recs { gap: 0.5rem; }
+      .print-only { display: block !important; font-size: 0.8rem; margin-top: 0.4rem; }
+      .print-only a { text-decoration: underline; }
+      .entry, .rec, .card { break-inside: avoid; }
+      .section-header { break-after: avoid; }
+      .card-link { display: none; }
+      .core-skills li { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
 </head>
@@ -369,10 +395,11 @@ header img {
     <div>
       <h1>Morten Stene</h1>
       <div class="subtitle">
-        <span data-lang="nn" class="active">Kommunikasjon og digitale medium</span>
-        <span data-lang="nb">Kommunikasjon og digitale medier</span>
-        <span data-lang="en">Communications and Digital Media</span>
+        <span data-lang="nn" class="active">Kommunikasjon og marknadsføring</span>
+        <span data-lang="nb">Kommunikasjon og markedsføring</span>
+        <span data-lang="en">Communications and Marketing</span>
       </div>
+      <p class="print-only"><span data-lang="nn" class="active">Nettversjon med video og arbeidseksempel: <a href="https://mstene.no">mstene.no</a></span><span data-lang="nb">Nettversjon med video og arbeidseksempler: <a href="https://mstene.no">mstene.no</a></span><span data-lang="en">Online version with video and work samples: <a href="https://mstene.no">mstene.no</a></span></p>
       <div class="header-links">
         <a href="mailto:mstene95@gmail.com">mstene95@gmail.com</a>
         <span aria-hidden="true">&#183;</span>
@@ -393,9 +420,8 @@ header img {
 
     <section>
       <h2 class="section-header">Om meg</h2>
-      <p style="font-size:0.88rem; line-height:1.7; color:#333;">
-        Kommunikasjonsrådgivar med erfaring frå redaksjonelt arbeid, CRM og digitale verktøy. Trivst med å utvikle system og prosessar, ikkje berre bruke dei, men gjere dei betre. Har leidd digitale omstillingsprosjekt i frivillige organisasjonar, bidrege til innføring av CRM-system og produsert innhald for breie målgrupper i både mediebransjen og helsesektoren.
-      </p>
+      <p class="about">Kommunikasjonsrådgivar som gjer komplekst fagstoff forståeleg. Eg skriv for nett, nyheitsbrev og sosiale medium, lagar video, og har bygd CRM-prosessar i HubSpot som knyter marknadsføring og sal tettare saman. Erfaring frå B2B i Bergen Næringsråd, næringsjournalistikk i iLaks og webredaksjon i helsesektoren.</p>
+      <ul class="core-skills" aria-label="Kjernekompetanse"><li>HubSpot (CRM)</li><li>Innhald for LinkedIn og nett</li><li>Nyheitsbrev</li><li>Video</li><li>Klarspråk på norsk og engelsk</li><li>Universell utforming</li></ul>
     </section>
 
     <section>
@@ -435,12 +461,12 @@ header img {
     <section>
       <h2 class="section-header">Arbeidserfaring</h2>
       <div class="entry"><div class="entry-date">2024 til i dag</div><div><h3 class="entry-title">Kommunikasjonsmedarbeidar</h3><div class="entry-company">Regionalt fagmiljø for autisme, ADHD og Tourettes syndrom, Haukeland</div><div class="entry-desc">Webredaktør for adhdautismetourettes.no og RFM-sidene på helse-bergen.no. Organiserte innhaldsstrukturen i Optimizely for avdelinga, og har bygd eit eige komponentbibliotek i Squarespace. Gjer komplekst fagstoff frå legar og psykologar forståeleg for breie målgrupper.</div></div></div>
-      <div class="entry"><div class="entry-date">2024 til 2025</div><div><h3 class="entry-title">Kommunikasjonstrainee</h3><div class="entry-company">Bergen Næringsråd</div><div class="entry-desc">Superbrukar for HubSpot. Lærte opp kollegaer og brukte den tekniske forståinga av systemet til å automatisere velkomst- og lead-prosessar. Hadde ansvar for Instagram, LinkedIn og nyheitsbrev for Talent Vest (tidlegare Trainee Vest).</div></div></div>
+      <div class="entry"><div class="entry-date">2024 til 2025</div><div><h3 class="entry-title">Kommunikasjonstrainee</h3><div class="entry-company">Bergen Næringsråd</div><div class="entry-desc">Superbrukar for HubSpot. Lærte opp kollegaer og brukte den tekniske forståinga av systemet til å automatisera velkomst- og lead-prosessar. Hadde ansvar for Instagram, LinkedIn og nyheitsbrev for Talent Vest (tidlegare Trainee Vest).</div></div></div>
       <div class="entry"><div class="entry-date">2021 til 2024</div><div><h3 class="entry-title">Styreleiar og dagleg leiar</h3><div class="entry-company">Studvest</div><div class="entry-desc">Styreleiar 2021 til 2022 og dagleg leiar frå hausten 2023. Som styreleiar la eg den strategiske planen for systembytet. Som dagleg leiar gjennomførte eg overgangen frå WordPress til Labrador og flytta lagring og annonsering over i Google-systema. Resultatet var betre utforming, tidssparing og meir data til annonsørar.</div></div></div>
-      <div class="entry"><div class="entry-date">2023</div><div><h3 class="entry-title">Feltassistent</h3><div class="entry-company">The Times, London</div><div class="entry-desc">Bidrog til reportasje frå Kirkenes ved å ta kontakt med intervjuobjekt, omsette og støtte korrespondenten i felt.</div></div></div>
+      <div class="entry"><div class="entry-date">2023</div><div><h3 class="entry-title">Feltassistent</h3><div class="entry-company">The Times, London</div><div class="entry-desc">Bidrog til reportasje frå Kirkenes ved å ta kontakt med intervjuobjekt, omsetja og støtta korrespondenten i felt.</div></div></div>
+      <div class="entry"><div class="entry-date">2023</div><div><h3 class="entry-title">Nyheitsopplesar og journalist</h3><div class="entry-company">Nordljud, Studentradioen i Norden</div><div class="entry-desc">Ansvar for nasjonale nyheiter, reportasjar og podkastinnhald. Arrangerte intervju med statsminister Støre og intervjua sjølv samar frå Fosen-protestane.</div></div></div>
       <div class="entry"><div class="entry-date">2022</div><div><h3 class="entry-title">Journalist</h3><div class="entry-company">iLaks</div><div class="entry-desc">Dekning av næringssaker og konferansar innan oppdrettsbransjen.</div></div></div>
       <div class="entry"><div class="entry-date">2021 til 2022</div><div><h3 class="entry-title">Journalist</h3><div class="entry-company">Grannar</div><div class="entry-desc">Helgestilling med ansvar for artiklar og foto.</div></div></div>
-      <div class="entry"><div class="entry-date">2023</div><div><h3 class="entry-title">Nyheitsopplesar og journalist</h3><div class="entry-company">Nordljud, Studentradioen i Norden</div><div class="entry-desc">Ansvar for nasjonale nyheiter, reportasjar og podkastinnhald. Arrangerte intervju med statsminister Støre og intervjua sjølv samar frå Fosen-protestane.</div></div></div>
       <div class="entry"><div class="entry-date">2018 til 2020</div><div><h3 class="entry-title">Tillitsvald (fulltid)</h3><div class="entry-company">Studentparlamentet ved UiB</div><div class="entry-desc">Leiar av Internasjonal komité 2018 til 2019 og medlem av arbeidsutvalet 2019 til 2020. Arbeidde med læringsmiljø, digital utvikling og universell utforming. Deltok i arbeidsgruppe for UU-handlingsplan ved UiB.</div></div></div>
     </section>
 
@@ -498,9 +524,8 @@ header img {
 
     <section>
       <h2 class="section-header">Om meg</h2>
-      <p style="font-size:0.88rem; line-height:1.7; color:#333;">
-        Jeg er en kommunikasjonsrådgiver med erfaring fra redaksjonelt arbeid, CRM og digitale verktøy. Jeg trives med å utvikle systemer og prosesser, ikke bare bruke dem, men gjøre dem bedre. Jeg har ledet digitale omstillingsprosjekter i frivillige organisasjoner, bidratt til innføring av CRM-systemer og produsert innhold for brede målgrupper i både mediebransjen og helsesektoren.
-      </p>
+      <p class="about">Kommunikasjonsrådgiver som gjør komplekst fagstoff forståelig. Jeg skriver for nett, nyhetsbrev og sosiale medier, lager video, og har bygd CRM-prosesser i HubSpot som knytter markedsføring og salg tettere sammen. Erfaring fra B2B i Bergen Næringsråd, næringsjournalistikk i iLaks og webredaksjon i helsesektoren.</p>
+      <ul class="core-skills" aria-label="Kjernekompetanse"><li>HubSpot (CRM)</li><li>Innhold for LinkedIn og nett</li><li>Nyhetsbrev</li><li>Video</li><li>Klarspråk på norsk og engelsk</li><li>Universell utforming</li></ul>
     </section>
 
     <section>
@@ -543,9 +568,9 @@ header img {
       <div class="entry"><div class="entry-date">2024 til 2025</div><div><h3 class="entry-title">Kommunikasjonstrainee</h3><div class="entry-company">Bergen Næringsråd</div><div class="entry-desc">Superbruker for HubSpot. Lærte opp kolleger og brukte den tekniske forståelsen av systemet til å automatisere velkomst- og lead-prosesser. Hadde ansvar for Instagram, LinkedIn og nyhetsbrev for Talent Vest (tidligere Trainee Vest).</div></div></div>
       <div class="entry"><div class="entry-date">2021 til 2024</div><div><h3 class="entry-title">Styreleder og daglig leder</h3><div class="entry-company">Studvest</div><div class="entry-desc">Styreleder 2021 til 2022 og daglig leder fra høsten 2023. Som styreleder la jeg den strategiske planen for systemskiftet. Som daglig leder gjennomførte jeg overgangen fra WordPress til Labrador og flyttet lagring og annonsering over i Googles systemer. Resultatet var bedre utforming, tidsbesparelse og mer data til annonsører.</div></div></div>
       <div class="entry"><div class="entry-date">2023</div><div><h3 class="entry-title">Feltassistent</h3><div class="entry-company">The Times, London</div><div class="entry-desc">Bidro til reportasje fra Kirkenes ved å ta kontakt med intervjuobjekter, oversette og støtte korrespondenten i felt.</div></div></div>
+      <div class="entry"><div class="entry-date">2023</div><div><h3 class="entry-title">Nyhetsoppleser og journalist</h3><div class="entry-company">Nordljud, Studentradioen i Norden</div><div class="entry-desc">Ansvar for nasjonale nyheter, reportasjer og podkastinnhold. Arrangerte intervju med statsminister Støre og intervjuet selv samer fra Fosen-protestene.</div></div></div>
       <div class="entry"><div class="entry-date">2022</div><div><h3 class="entry-title">Journalist</h3><div class="entry-company">iLaks</div><div class="entry-desc">Dekning av næringssaker og konferanser innen oppdrettsbransjen.</div></div></div>
       <div class="entry"><div class="entry-date">2021 til 2022</div><div><h3 class="entry-title">Journalist</h3><div class="entry-company">Grannar</div><div class="entry-desc">Helgestilling med ansvar for artikler og foto.</div></div></div>
-      <div class="entry"><div class="entry-date">2023</div><div><h3 class="entry-title">Nyhetsoppleser og journalist</h3><div class="entry-company">Nordljud, Studentradioen i Norden</div><div class="entry-desc">Ansvar for nasjonale nyheter, reportasjer og podkastinnhold. Arrangerte intervju med statsminister Støre og intervjuet selv samer fra Fosen-protestene.</div></div></div>
       <div class="entry"><div class="entry-date">2018 til 2020</div><div><h3 class="entry-title">Tillitsvalgt (fulltid)</h3><div class="entry-company">Studentparlamentet ved UiB</div><div class="entry-desc">Leder av Internasjonal komité 2018 til 2019 og medlem av arbeidsutvalget 2019 til 2020. Arbeidet med læringsmiljø, digital utvikling og universell utforming. Deltok i arbeidsgruppe for UU-handlingsplan ved UiB.</div></div></div>
     </section>
 
@@ -603,9 +628,8 @@ header img {
 
     <section>
       <h2 class="section-header">About</h2>
-      <p style="font-size:0.88rem; line-height:1.7; color:#333;">
-        I am a communications professional with experience in editorial work, CRM and digital tools. I enjoy developing systems and processes, not just using them, but making them better. I have led digital transformation projects in voluntary organisations, contributed to CRM implementations and produced content for broad audiences in both the media and healthcare sectors.
-      </p>
+      <p class="about">Communications professional who makes complex material easy to understand. I write for the web, newsletters and social media, produce video, and have built CRM processes in HubSpot that bring marketing and sales closer together. Experience from B2B at Bergen Chamber of Commerce, business journalism at iLaks and web editing in the healthcare sector.</p>
+      <ul class="core-skills" aria-label="Core skills"><li>HubSpot (CRM)</li><li>LinkedIn and web content</li><li>Newsletters</li><li>Video</li><li>Plain language in Norwegian and English</li><li>Accessibility (WCAG)</li></ul>
     </section>
 
     <section>
@@ -648,9 +672,9 @@ header img {
       <div class="entry"><div class="entry-date">2024 to 2025</div><div><h3 class="entry-title">Communications Trainee</h3><div class="entry-company">Bergen Chamber of Commerce and Industry</div><div class="entry-desc">Superuser for HubSpot. Trained colleagues and used technical knowledge of the system to automate onboarding and lead processes. Ran Instagram, LinkedIn and newsletters for Talent Vest (formerly Trainee Vest).</div></div></div>
       <div class="entry"><div class="entry-date">2021 to 2024</div><div><h3 class="entry-title">Chair of the Board and General Manager</h3><div class="entry-company">Studvest</div><div class="entry-desc">Chair of the Board 2021 to 2022 and General Manager from autumn 2023. As Chair, I set the strategic plan for the platform migration. As General Manager, I led the transition from WordPress to Labrador and moved storage and advertising into Google's systems. The result was improved design, time savings and more data for advertisers.</div></div></div>
       <div class="entry"><div class="entry-date">2023</div><div><h3 class="entry-title">Field Assistant</h3><div class="entry-company">The Times, London</div><div class="entry-desc">Contributed to a report from Kirkenes by contacting interviewees, translating and supporting the correspondent in the field.</div></div></div>
+      <div class="entry"><div class="entry-date">2023</div><div><h3 class="entry-title">News Reader and Journalist</h3><div class="entry-company">Nordljud, Studentradioen i Norden</div><div class="entry-desc">Responsible for national news, reports and podcast content. Coordinated an interview with Prime Minister Støre and personally interviewed Sami protesters from the Fosen case.</div></div></div>
       <div class="entry"><div class="entry-date">2022</div><div><h3 class="entry-title">Journalist</h3><div class="entry-company">iLaks</div><div class="entry-desc">Covered business news and conferences in the aquaculture sector.</div></div></div>
       <div class="entry"><div class="entry-date">2021 to 2022</div><div><h3 class="entry-title">Journalist</h3><div class="entry-company">Grannar</div><div class="entry-desc">Weekend position with responsibility for articles and photography.</div></div></div>
-      <div class="entry"><div class="entry-date">2023</div><div><h3 class="entry-title">News Reader and Journalist</h3><div class="entry-company">Nordljud, Studentradioen i Norden</div><div class="entry-desc">Responsible for national news, reports and podcast content. Coordinated an interview with Prime Minister Støre and personally interviewed Sami protesters from the Fosen case.</div></div></div>
       <div class="entry"><div class="entry-date">2018 to 2020</div><div><h3 class="entry-title">Student Representative (full-time)</h3><div class="entry-company">Student Parliament, University of Bergen</div><div class="entry-desc">Chair of the International Committee 2018 to 2019 and member of the executive committee 2019 to 2020. Worked with learning environment, digital development and universal design. Participated in the working group for UiB's accessibility action plan.</div></div></div>
     </section>
 
@@ -740,9 +764,9 @@ header img {
         <li>Etablerte ein felles fargepalett i samarbeid med eksterne ressursar, basert på eksisterande profilfargar</li>
         <li>Utvikla eit eige komponentbibliotek med personakort, informasjonskort og videokort</li>
         <li>Heile kortet er klikkbart og leier til riktig underside, med hover-animasjonar og tilbakeknapp på kvar caseside</li>
-        <li>Lydavspelaren er medvite halde utanfor klikkarealet, slik at brukaren kan spele av utan å bli sendt vidare</li>
-        <li>Brukar Lighthouse aktivt for å avdekke og fikse kontrastfeil og problem med overskriftsstruktur</li>
-        <li>Bidreg til å gjere medisinske tekstar meir lesbare, i dialog med fagpersonane</li>
+        <li>Lydavspelaren er medvite halde utanfor klikkarealet, slik at brukaren kan spela av utan å bli sendt vidare</li>
+        <li>Brukar Lighthouse aktivt for å avdekka og fiksa kontrastfeil og problem med overskriftsstruktur</li>
+        <li>Bidreg til å gjera medisinske tekstar meir lesbare, i dialog med fagpersonane</li>
       </ul>
     </div>
     <div data-lang="nb">
@@ -802,9 +826,9 @@ header img {
 
 <script>
   const UI = {
-    nn: { title: 'Morten Stene | Kommunikasjon og digitale medium', skip: 'Hopp til innhald', pdf: 'Last ned som PDF', close: 'Lukk', alt: 'Portrettbilete av Morten Stene', video: 'Video: Heder Bank flyttar hovudkontoret til Bergen' },
-    nb: { title: 'Morten Stene | Kommunikasjon og digitale medier', skip: 'Hopp til innhold', pdf: 'Last ned som PDF', close: 'Lukk', alt: 'Portrett av Morten Stene', video: 'Video: Heder Bank flytter hovedkontoret til Bergen' },
-    en: { title: 'Morten Stene | Communications and Digital Media', skip: 'Skip to content', pdf: 'Download as PDF', close: 'Close', alt: 'Portrait of Morten Stene', video: 'Video: Heder Bank moves its headquarters to Bergen' }
+    nn: { title: 'Morten Stene | Kommunikasjon og marknadsføring', skip: 'Hopp til innhald', pdf: 'Last ned som PDF', close: 'Lukk', alt: 'Portrettbilete av Morten Stene', video: 'Video: Heder Bank flyttar hovudkontoret til Bergen' },
+    nb: { title: 'Morten Stene | Kommunikasjon og markedsføring', skip: 'Hopp til innhold', pdf: 'Last ned som PDF', close: 'Lukk', alt: 'Portrett av Morten Stene', video: 'Video: Heder Bank flytter hovedkontoret til Bergen' },
+    en: { title: 'Morten Stene | Communications and Marketing', skip: 'Skip to content', pdf: 'Download as PDF', close: 'Close', alt: 'Portrait of Morten Stene', video: 'Video: Heder Bank moves its headquarters to Bergen' }
   };
   let currentLang = 'nn';
 
