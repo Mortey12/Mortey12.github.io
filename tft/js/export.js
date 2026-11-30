@@ -4,7 +4,7 @@
 //
 // Players are aliased (P1, P2, ...) so findings compare situations, never people.
 
-import { lobbyAverage, rankLabel } from './ranks.js?v=202611300145';
+import { lobbyAverage, rankLabel } from './ranks.js?v=202611300159';
 
 export const EXPORT_VERSION = 1;
 
@@ -27,6 +27,15 @@ export function lobbyContest(match, board) {
     if (shared >= 2) othersSharingCore++;
   }
   return { othersSharingCore, coreUnits: [...core] };
+}
+
+/**
+ * A board won by luck rather than the comp: any 3-star 4- or 5-cost.
+ * Riot rarity: 0 = 1-cost, 1 = 2-cost, 2 = 3-cost, 4 = 4-cost, 6 = 5-cost.
+ * KEEP IN SYNC with functions/lib/stats.js
+ */
+export function isHighRoll(board) {
+  return (board?.units ?? []).some((u) => (u.star ?? 0) >= 3 && (u.rarity ?? 0) >= 4);
 }
 
 const iso = (ms) => (ms ? new Date(ms).toISOString() : null);
@@ -74,6 +83,7 @@ export function buildExport({ players, matches, logs, metaSnapshots = [], sinceM
         lastRound: board.lastRound ?? null,
         compGuess: guessComp(board),
         comp: log?.comp || guessComp(board),
+        highRoll: isHighRoll(board),
         units: (board.units ?? []).map((u) => ({
           name: name(u.id), id: u.id, star: u.star ?? null, rarity: u.rarity ?? null, items: (u.items ?? []).map(name),
         })),
@@ -84,6 +94,18 @@ export function buildExport({ players, matches, logs, metaSnapshots = [], sinceM
           ranksByPlacement: [...match.participants]
             .sort((x, y) => x.placement - y.placement)
             .map((p) => (p === board ? 'self' : rankLabel(p.rank))),
+          // The other 7 boards (anonymous): what they played and how it went.
+          boards: [...match.participants]
+            .filter((p) => p !== board)
+            .sort((x, y) => x.placement - y.placement)
+            .map((p) => ({
+              placement: p.placement,
+              comp: guessComp(p),
+              level: p.level ?? null,
+              rank: rankLabel(p.rank),
+              highRoll: isHighRoll(p),
+              member: membersHere.includes(p) ? aliasByUid.get(uidByPuuid.get(p.puuid)) : null,
+            })),
           othersSharingCore: contest.othersSharingCore,
           coreUnits: contest.coreUnits.map(name),
           otherMembersInLobby: membersHere.filter((p) => p !== board).map((p) => aliasByUid.get(uidByPuuid.get(p.puuid))),
@@ -96,7 +118,7 @@ export function buildExport({ players, matches, logs, metaSnapshots = [], sinceM
           itemsGot: log.itemsGot ?? null,
           slammedEarly: log.slammedEarly ?? null,
           deciders: log.deciders ?? [],
-          unlocks: log.unlocks ?? [],
+          notWhatIPlayed: log.notWhatIPlayed ?? false,
           opener: log.opener || null,
           note: log.note || null,
         },
@@ -121,6 +143,9 @@ export function buildExport({ players, matches, logs, metaSnapshots = [], sinceM
       placement: '1-8, lower is better. top4 = placement <= 4.',
       'lobby.othersSharingCore': 'Other boards in the lobby running at least 2 of this board\'s core units (item holders first, then most expensive). Objective contest measure.',
       'lobby.ranksByPlacement': 'Rank + LP of each anonymous board, 1st to 8th, looked up when the game was imported (games older than 6 h at import have "?"). "self" = this player.',
+      highRoll: 'Board has a 3-star 4- or 5-cost: won by a high roll, not the comp. Treat apart when judging comps.',
+      'lobby.boards': 'The other 7 boards: guessed comp, placement, level, rank, highRoll. Opponent data for lobby comp stats.',
+      'log.notWhatIPlayed': 'Player says the final board is not what they played (pivot / high roll): trust log.comp over the board.',
       'log.contested': 'Player-reported contest: none | one | twoPlus.',
       'log.feel': '1 = miserable, 5 = in control.',
       'log.econ': 'reroll5 | reroll6 | reroll7 | fast8 | fast9 | winStreak | loseStreak.',

@@ -36,4 +36,4 @@ export const DECIDERS = [
   { id: 'lostToComp', label: 'Lost to a specific comp' },
 ];
 
-export const LIMITS = { comp: 60, augment: 60, augments: 3, unlocks: 6, opener: 200, note: 500 };
+export const LIMITS = { comp: 60, augment: 60, augments: 3, opener: 200, note: 500 };

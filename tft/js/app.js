@@ -1,19 +1,19 @@
-import { CONTESTED, ECON, ITEMS_GOT, DECIDERS, LIMITS } from './schema.js?v=202611300145';
+import { CONTESTED, ECON, ITEMS_GOT, DECIDERS, LIMITS } from './schema.js?v=202611300159';
 // Names come from Riot's Data Dragon when it loads, else from the cleaned-up id.
-import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js?v=202611300145';
-import { buildExport } from './export.js?v=202611300145';
-import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202611300145';
+import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js?v=202611300159';
+import { buildExport } from './export.js?v=202611300159';
+import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202611300159';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // Until the backend is deployed (config.js backendLive = false), the live site shows the demo.
-const { useEmulators, backendLive } = await import('./config.js?v=202611300145');
+const { useEmulators, backendLive } = await import('./config.js?v=202611300159');
 const backendReady = useEmulators || backendLive;
 const demo = params.has('demo') || !backendReady;
 
 const backend = demo
-  ? (await import('./backend-demo.js?v=202611300145')).createDemoBackend()
-  : (await import('./backend-firebase.js?v=202611300145')).createFirebaseBackend();
+  ? (await import('./backend-demo.js?v=202611300159')).createDemoBackend()
+  : (await import('./backend-firebase.js?v=202611300159')).createFirebaseBackend();
 
 let me = null; // signed-in player
 let games = [];
@@ -187,7 +187,7 @@ function openLog(match, board) {
   f.aug1.value = augs[0] ?? '';
   f.aug2.value = augs[1] ?? '';
   f.aug3.value = augs[2] ?? '';
-  f.unlocks.value = (log?.unlocks ?? []).join(', ');
+  f.notWhatIPlayed.checked = !!log?.notWhatIPlayed;
   f.opener.value = log?.opener ?? '';
   f.note.value = log?.note ?? '';
   f.slammedEarly.checked = !!log?.slammedEarly;
@@ -212,7 +212,7 @@ function readForm() {
     comp: clean(f.comp.value, LIMITS.comp),
     feel,
     augments: [f.aug1.value, f.aug2.value, f.aug3.value].map((a) => clean(a, LIMITS.augment)).filter(Boolean),
-    unlocks: f.unlocks.value.split(',').map((u) => clean(u, 60)).filter(Boolean).slice(0, LIMITS.unlocks),
+    notWhatIPlayed: f.notWhatIPlayed.checked,
     slammedEarly: f.slammedEarly.checked,
     deciders: chipValues('deciders'),
     opener: clean(f.opener.value, LIMITS.opener),
@@ -283,6 +283,11 @@ $('change-riot').addEventListener('click', (e) => {
     banner(`Unlinked ${current}. Link your live account below.`, true);
   });
 });
+
+$('setup-bot').addEventListener('click', (e) => busy(e.currentTarget, async () => {
+  await backend.setupBot();
+  banner('Discord bot set up: /bot8 commands are in the server, and it said hello in the channel.', true);
+}));
 
 $('dev-seed').addEventListener('click', (e) => busy(e.currentTarget, async () => {
   await backend.devSeed();

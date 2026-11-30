@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Bot 8 Logbook</title>
-  <link rel="stylesheet" href="style.css?v=202611300145">
+  <link rel="stylesheet" href="style.css?v=202611300159">
 </head>
 <body>
   <header class="top">
@@ -62,6 +62,7 @@
           <option value="0">Whole set</option>
         </select>
         <button id="export" class="btn">Export data</button>
+        <button id="setup-bot" class="btn" title="Registers /bot8 commands in the server and posts a hello">Set up Discord bot</button>
       </div>
       <ul id="game-list" class="games"></ul>
       <p id="no-games" class="muted" hidden>No games yet. Play one, then hit Refresh.</p>
@@ -76,9 +77,10 @@
       </header>
       <p id="log-sub" class="muted small"></p>
 
-      <label>Comp played
+      <label>Comp played <span class="muted small">what you played most of the game</span>
         <input name="comp" maxlength="60" required>
       </label>
+      <label class="check"><input type="checkbox" name="notWhatIPlayed"> Final board isn't what I played (pivot or high roll)</label>
 
       <fieldset>
         <legend>How did it feel? <span class="muted small">1 = miserable, 5 = in control</span></legend>
@@ -115,10 +117,6 @@
         <div class="chips" data-name="deciders"></div>
       </fieldset>
 
-      <label>Unlocks hit <span class="muted small">comma separated, e.g. Alune 3-5</span>
-        <input name="unlocks" maxlength="200">
-      </label>
-
       <label>Opener <span class="muted small">first items, early units</span>
         <input name="opener" maxlength="200">
       </label>
@@ -141,6 +139,6 @@
     associated properties are trademarks or registered trademarks of Riot Games, Inc.
   </footer>
 
-  <script type="module" src="js/app.js?v=202611300145"></script>
+  <script type="module" src="js/app.js?v=202611300159"></script>
 </body>
 </html>

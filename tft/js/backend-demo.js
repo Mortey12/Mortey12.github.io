@@ -1,5 +1,5 @@
 // Demo backend (?demo in the URL): fake data in memory, nothing leaves the browser.
-import { fakeMatches } from './fake.js?v=202611300145';
+import { fakeMatches } from './fake.js?v=202611300159';
 
 export function createDemoBackend() {
   const puuid = 'demo-puuid';
@@ -39,6 +39,10 @@ export function createDemoBackend() {
       player = { ...player, riot: { gameName, tagLine, puuid, lastImportAt: Date.now() - 10 * 60 * 1000 } };
       emit();
       return { gameName, tagLine, imported: matches.length };
+    },
+    async setupBot() {
+      await wait(300);
+      return { ok: true };
     },
     async unlinkRiot() {
       player = { ...player, riot: null };

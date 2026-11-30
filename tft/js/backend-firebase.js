@@ -10,7 +10,7 @@ import {
 import {
   getFunctions, connectFunctionsEmulator, httpsCallable,
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-functions.js';
-import { firebaseConfig, functionsRegion, discordAuthUrl, useEmulators } from './config.js?v=202611300145';
+import { firebaseConfig, functionsRegion, discordAuthUrl, useEmulators } from './config.js?v=202611300159';
 
 export function createFirebaseBackend() {
   const app = initializeApp(firebaseConfig);
@@ -67,6 +67,7 @@ export function createFirebaseBackend() {
 
     linkRiot: (riotId) => call('linkRiotId', { riotId }),
     unlinkRiot: () => call('unlinkRiotId', {}),
+    setupBot: () => call('setupDiscordBot', {}),
     refresh: () => call('refreshMyGames', {}),
 
     async listGames(uid) {
