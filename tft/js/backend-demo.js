@@ -1,5 +1,5 @@
 // Demo backend (?demo in the URL): fake data in memory, nothing leaves the browser.
-import { fakeMatches } from './fake.js';
+import { fakeMatches } from './fake.js?v=202611300145';
 
 export function createDemoBackend() {
   const puuid = 'demo-puuid';

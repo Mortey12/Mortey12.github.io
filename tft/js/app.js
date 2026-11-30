@@ -1,19 +1,19 @@
-import { CONTESTED, ECON, ITEMS_GOT, DECIDERS, LIMITS } from './schema.js';
+import { CONTESTED, ECON, ITEMS_GOT, DECIDERS, LIMITS } from './schema.js?v=202611300145';
 // Names come from Riot's Data Dragon when it loads, else from the cleaned-up id.
-import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js';
-import { buildExport } from './export.js';
-import { lobbyAverage, lobbyByPlacement } from './ranks.js';
+import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js?v=202611300145';
+import { buildExport } from './export.js?v=202611300145';
+import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202611300145';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // Until the backend is deployed (config.js backendLive = false), the live site shows the demo.
-const { useEmulators, backendLive } = await import('./config.js');
+const { useEmulators, backendLive } = await import('./config.js?v=202611300145');
 const backendReady = useEmulators || backendLive;
 const demo = params.has('demo') || !backendReady;
 
 const backend = demo
-  ? (await import('./backend-demo.js')).createDemoBackend()
-  : (await import('./backend-firebase.js')).createFirebaseBackend();
+  ? (await import('./backend-demo.js?v=202611300145')).createDemoBackend()
+  : (await import('./backend-firebase.js?v=202611300145')).createFirebaseBackend();
 
 let me = null; // signed-in player
 let games = [];

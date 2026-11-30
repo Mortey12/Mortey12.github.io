@@ -4,7 +4,7 @@
 //
 // Players are aliased (P1, P2, ...) so findings compare situations, never people.
 
-import { lobbyAverage, rankLabel } from './ranks.js';
+import { lobbyAverage, rankLabel } from './ranks.js?v=202611300145';
 
 export const EXPORT_VERSION = 1;
 
