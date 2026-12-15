@@ -1,24 +1,24 @@
-import { CONTESTED, ECON, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612151434';
+import { CONTESTED, ECON, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612151444';
 // Names come from Riot's Data Dragon when it loads, else from the cleaned-up id.
-import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js?v=202612151434';
-import * as compNames from './comp-name.js?v=202612151434';
-import { buildExport } from './export.js?v=202612151434';
-import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612151434';
-import { buildWiki, slug } from './wiki.js?v=202612151434';
-import { pageId, splitFrontmatter } from './markdown.js?v=202612151434';
-import { createPatchesView } from './patches-view.js?v=202612151434';
-import { createWikiView } from './wiki-view.js?v=202612151434';
+import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js?v=202612151444';
+import * as compNames from './comp-name.js?v=202612151444';
+import { buildExport } from './export.js?v=202612151444';
+import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612151444';
+import { buildWiki, slug } from './wiki.js?v=202612151444';
+import { pageId, splitFrontmatter } from './markdown.js?v=202612151444';
+import { createPatchesView } from './patches-view.js?v=202612151444';
+import { createWikiView } from './wiki-view.js?v=202612151444';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // Until the backend is deployed (config.js backendLive = false), the live site shows the demo.
-const { useEmulators, backendLive } = await import('./config.js?v=202612151434');
+const { useEmulators, backendLive } = await import('./config.js?v=202612151444');
 const backendReady = useEmulators || backendLive;
 const demo = params.has('demo') || !backendReady;
 
 const backend = demo
-  ? (await import('./backend-demo.js?v=202612151434')).createDemoBackend()
-  : (await import('./backend-firebase.js?v=202612151434')).createFirebaseBackend();
+  ? (await import('./backend-demo.js?v=202612151444')).createDemoBackend()
+  : (await import('./backend-firebase.js?v=202612151444')).createFirebaseBackend();
 
 let me = null; // signed-in player
 let games = [];
@@ -283,6 +283,39 @@ buildChips(chipBox('contested'), CONTESTED, true);
 buildChips(chipBox('econ'), ECON, true);
 buildChips(chipBox('itemsGot'), ITEMS_GOT, true);
 buildChips(chipBox('deciders'), DECIDERS, false);
+
+// ---------- report a bug or suggestion (goes to Linear through our backend) ----------
+buildChips(chipBox('reportType'), [{ id: 'bug', label: 'Bug' }, { id: 'suggestion', label: 'Suggestion' }], true);
+$('report').addEventListener('click', () => {
+  $('report-error').hidden = true;
+  $('report-dialog').showModal(); // text from a closed form stays, so nothing is lost
+});
+for (const id of ['report-close', 'report-cancel']) $(id).addEventListener('click', () => $('report-dialog').close());
+$('report-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.currentTarget;
+  const showError = (msg) => { $('report-error').textContent = msg; $('report-error').hidden = false; };
+  const type = chipValues('reportType')[0];
+  if (!type) return showError('Pick bug or suggestion.');
+  $('report-error').hidden = true;
+  $('report-send').disabled = true;
+  try {
+    const { id } = await backend.sendReport({
+      type, title: f.title.value, text: f.text.value,
+      page: location.hash || '#games',
+      version: new URL(import.meta.url).searchParams.get('v') ?? '',
+      browser: navigator.userAgent,
+    });
+    f.reset();
+    setChips('reportType', null);
+    $('report-dialog').close();
+    banner(`Sent, thanks! It's ${id}.`, true);
+  } catch (err) {
+    showError(err.message || String(err));
+  } finally {
+    $('report-send').disabled = false;
+  }
+});
 
 function openLog(match, board) {
   const log = logs.get(match.matchId);

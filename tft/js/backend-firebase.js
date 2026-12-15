@@ -10,7 +10,7 @@ import {
 import {
   getFunctions, connectFunctionsEmulator, httpsCallable,
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-functions.js';
-import { firebaseConfig, functionsRegion, discordAuthUrl, useEmulators } from './config.js?v=202612151434';
+import { firebaseConfig, functionsRegion, discordAuthUrl, useEmulators } from './config.js?v=202612151444';
 
 export function createFirebaseBackend() {
   const app = initializeApp(firebaseConfig);
@@ -69,6 +69,8 @@ export function createFirebaseBackend() {
     unlinkRiot: () => call('unlinkRiotId', {}),
     setupBot: () => call('setupDiscordBot', {}),
     refresh: () => call('refreshMyGames', {}),
+    /** -> { id } of the new Linear issue, like "BOT-12". */
+    sendReport: (report) => call('sendReport', report),
 
     async listGames(uid) {
       const q = query(

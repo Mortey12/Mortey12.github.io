@@ -1,6 +1,6 @@
 // Wiki tab: shows pages built by wiki.js (shared in Firestore) and one shared,
 // live-updating notes box per page that the whole group edits.
-import { render, splitFrontmatter, pageId } from './markdown.js?v=202612151434';
+import { render, splitFrontmatter, pageId } from './markdown.js?v=202612151444';
 
 const $ = (id) => document.getElementById(id);
 const toMs = (t) => (typeof t?.toMillis === 'function' ? t.toMillis() : typeof t === 'number' ? t : null);
