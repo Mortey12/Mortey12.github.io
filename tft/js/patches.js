@@ -68,20 +68,27 @@ export function mergePatches(saved = [], builtIn = PATCHES) {
   return [...byName.values()].sort((a, b) => Date.parse(a.from) - Date.parse(b.from));
 }
 
-/** Patch name for a game: the newest patch of its set that had started, else the set's first. */
-export function patchFor(setNumber, ms, patches = PATCHES) {
-  const own = patches.filter((p) => p.set === setNumber).sort((a, b) => Date.parse(a.from) - Date.parse(b.from));
-  return (own.filter((p) => Date.parse(p.from) <= ms).pop() ?? own[0])?.name ?? null;
+/**
+ * Patch name for a game: the newest patch of its set that had started, else the set's first.
+ * Full patches reach NA hours after EUW, so a patch can have its own NA time (`fromNa`).
+ */
+export function patchFor(setNumber, ms, patches = PATCHES, matchId = '') {
+  const na = String(matchId).startsWith('NA1_');
+  const start = (p) => Date.parse((na && p.fromNa) || p.from);
+  const own = patches.filter((p) => p.set === setNumber).sort((a, b) => start(a) - start(b));
+  return (own.filter((p) => start(p) <= ms).pop() ?? own[0])?.name ?? null;
 }
 
 /** Reads the admin form. Throws a readable error. `from` is the value of a datetime-local input. */
-export function cleanPatch({ name, from, url = '', notes = '' }) {
+export function cleanPatch({ name, from, fromNa = '', url = '', notes = '' }) {
   const n = String(name).trim().toLowerCase();
   const m = /^(\d{1,2})\.\d{1,2}[a-z]?$/.exec(n);
   if (!m) throw new Error('Write the patch like 19.2 or 19.2b.');
   const ms = new Date(from).getTime();
   if (!from || Number.isNaN(ms)) throw new Error('Pick when the patch went live on EUW.');
+  const naMs = fromNa ? new Date(fromNa).getTime() : null;
+  if (Number.isNaN(naMs)) throw new Error('The NA time is not a valid date.');
   const link = String(url).trim();
   if (link && !/^https:\/\/[^\s"'<>]+$/.test(link)) throw new Error('The link must start with https://');
-  return { name: n, set: Number(m[1]), from: new Date(ms).toISOString(), url: link, notes: String(notes).trim().slice(0, 5000) };
+  return { name: n, set: Number(m[1]), from: new Date(ms).toISOString(), ...(naMs ? { fromNa: new Date(naMs).toISOString() } : {}), url: link, notes: String(notes).trim().slice(0, 5000) };
 }

@@ -1,25 +1,25 @@
-import { CONTESTED, ECON, STREAK, LATE_GAME, econAndStreak, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612151456';
+import { CONTESTED, ECON, STREAK, LATE_GAME, econAndStreak, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612152219';
 // Names come from Riot's Data Dragon when it loads, else from the cleaned-up id.
-import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js?v=202612151456';
-import * as compNames from './comp-name.js?v=202612151456';
-import { compOptions, createCompPicker, knownSpelling } from './comp-picker.js?v=202612151456';
-import { buildExport } from './export.js?v=202612151456';
-import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612151456';
-import { buildWiki, slug } from './wiki.js?v=202612151456';
-import { pageId, splitFrontmatter } from './markdown.js?v=202612151456';
-import { createPatchesView } from './patches-view.js?v=202612151456';
-import { createWikiView } from './wiki-view.js?v=202612151456';
+import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js?v=202612152219';
+import * as compNames from './comp-name.js?v=202612152219';
+import { compOptions, createCompPicker, knownSpelling } from './comp-picker.js?v=202612152219';
+import { buildExport } from './export.js?v=202612152219';
+import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612152219';
+import { buildWiki, slug } from './wiki.js?v=202612152219';
+import { pageId, splitFrontmatter } from './markdown.js?v=202612152219';
+import { createPatchesView } from './patches-view.js?v=202612152219';
+import { createWikiView } from './wiki-view.js?v=202612152219';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // Until the backend is deployed (config.js backendLive = false), the live site shows the demo.
-const { useEmulators, backendLive } = await import('./config.js?v=202612151456');
+const { useEmulators, backendLive } = await import('./config.js?v=202612152219');
 const backendReady = useEmulators || backendLive;
 const demo = params.has('demo') || !backendReady;
 
 const backend = demo
-  ? (await import('./backend-demo.js?v=202612151456')).createDemoBackend()
-  : (await import('./backend-firebase.js?v=202612151456')).createFirebaseBackend();
+  ? (await import('./backend-demo.js?v=202612152219')).createDemoBackend()
+  : (await import('./backend-firebase.js?v=202612152219')).createFirebaseBackend();
 
 let me = null; // signed-in player
 let games = [];
@@ -104,7 +104,7 @@ function renderUser() {
   $('dev-seed').hidden = !(backend.isDev && !backend.isDemo);
   $('games').hidden = !linked;
   $('export-box').hidden = !me.isAdmin;
-  if (linked) $('riot-label').textContent = `${me.riot.gameName}#${me.riot.tagLine}`;
+  if (linked) $('riot-label').textContent = `${me.riot.gameName}#${me.riot.tagLine} · ${me.riot.server ?? 'EUW'}`;
 }
 
 function renderGames() {
@@ -494,8 +494,10 @@ $('riot-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const btn = e.currentTarget.querySelector('button');
   busy(btn, async () => {
-    const r = await backend.linkRiot($('riot-id').value.trim());
-    banner(`Linked ${r.gameName}#${r.tagLine} · ${r.imported} games imported.`, true);
+    const r = await backend.linkRiot($('riot-id').value.trim(), $('riot-server').value);
+    const who = `Linked ${r.gameName}#${r.tagLine} on ${r.server}`;
+    if (r.imported) banner(`${who} · ${r.imported} games imported.`, true);
+    else banner(`${who}, but no games came in. If you have played on this account, press Change Riot ID and check the server.`);
     await loadGames();
   });
 });

@@ -1,8 +1,8 @@
 // Patches tab: what changed and when. Admins add or edit a patch here, so a B patch
 // can split the wiki the same hour it drops, without a new version of the site.
-import { render } from './markdown.js?v=202612151456';
-import { mergePatches, cleanPatch, patchFor } from './patches.js?v=202612151456';
-import { CURRENT_SET } from './schema.js?v=202612151456';
+import { render } from './markdown.js?v=202612152219';
+import { mergePatches, cleanPatch, patchFor } from './patches.js?v=202612152219';
+import { CURRENT_SET } from './schema.js?v=202612152219';
 
 const $ = (id) => document.getElementById(id);
 
@@ -73,6 +73,7 @@ export function createPatchesView({ backend, getMe, banner, busy }) {
     f.name.value = p?.name ?? '';
     f.name.readOnly = !!p; // the name is the id
     f.from.value = localInput(p?.from ?? new Date().toISOString());
+    f.fromNa.value = p?.fromNa ? localInput(p.fromNa) : '';
     f.url.value = p?.url ?? '';
     f.notes.value = p?.notes ?? '';
     $('patch-dialog').showModal();
@@ -86,7 +87,7 @@ export function createPatchesView({ backend, getMe, banner, busy }) {
     const fail = (msg) => { $('patch-error').textContent = msg; $('patch-error').hidden = false; };
     let patch;
     try {
-      patch = cleanPatch({ name: f.elements.name.value, from: f.elements.from.value, url: f.elements.url.value, notes: f.elements.notes.value });
+      patch = cleanPatch({ name: f.elements.name.value, from: f.elements.from.value, fromNa: f.elements.fromNa.value, url: f.elements.url.value, notes: f.elements.notes.value });
       if (patch.set !== CURRENT_SET) throw new Error(`The site is on Set ${CURRENT_SET}, so the patch must start with ${CURRENT_SET}.`);
       if (!f.elements.name.readOnly && patches.some((p) => p.name === patch.name)) throw new Error(`Patch ${patch.name} is already there. Use Edit on it.`);
     } catch (err) {

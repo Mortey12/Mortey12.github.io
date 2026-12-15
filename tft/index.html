@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Bot 8 Logbook</title>
-  <link rel="stylesheet" href="style.css?v=202612151456">
+  <link rel="stylesheet" href="style.css?v=202612152219">
 </head>
 <body>
   <header class="top">
@@ -44,7 +44,11 @@
       <h2>Link your Riot ID</h2>
       <p class="muted">New games are imported every 15 minutes, and again when you open this page. Only your own games are tracked; other players in your lobbies are stored without names.</p>
       <form id="riot-form" class="row">
-        <input id="riot-id" placeholder="Name#EUW" autocomplete="off" required>
+        <input id="riot-id" placeholder="Name#EUW" autocomplete="off" aria-label="Riot ID" required>
+        <select id="riot-server" aria-label="Server you play on">
+          <option>EUW</option>
+          <option>NA</option>
+        </select>
         <button class="btn primary" type="submit">Link</button>
       </form>
       <button id="dev-seed" class="btn" hidden>Seed fake games (test mode)</button>
@@ -130,6 +134,9 @@
       </label>
       <label>Live on EUW from <span class="muted small">your local time</span>
         <input name="from" type="datetime-local" required>
+      </label>
+      <label>Live on NA from <span class="muted small">your local time, leave empty if the same</span>
+        <input name="fromNa" type="datetime-local">
       </label>
       <label>Link to Riot's notes <span class="muted small">optional</span>
         <input name="url" type="url" maxlength="300" placeholder="https://">
@@ -270,6 +277,6 @@
     associated properties are trademarks or registered trademarks of Riot Games, Inc.
   </footer>
 
-  <script type="module" src="js/app.js?v=202612151456"></script>
+  <script type="module" src="js/app.js?v=202612152219"></script>
 </body>
 </html>

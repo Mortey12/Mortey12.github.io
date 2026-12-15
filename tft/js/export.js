@@ -4,10 +4,10 @@
 //
 // Players are aliased (P1, P2, ...) so findings compare situations, never people.
 
-import { lobbyAverage, rankLabel } from './ranks.js?v=202612151456';
-import { econAndStreak } from './schema.js?v=202612151456';
-import { carryUnit } from './comp-name.js?v=202612151456';
-import { patchFor, PATCHES } from './patches.js?v=202612151456';
+import { lobbyAverage, rankLabel } from './ranks.js?v=202612152219';
+import { econAndStreak } from './schema.js?v=202612152219';
+import { carryUnit } from './comp-name.js?v=202612152219';
+import { patchFor, PATCHES } from './patches.js?v=202612152219';
 
 export const EXPORT_VERSION = 1;
 
@@ -87,7 +87,8 @@ export function buildExport({ players, matches, logs, metaSnapshots = [], sinceM
         matchId: match.matchId,
         date: iso(match.gameDatetime),
         setNumber: match.setNumber ?? null,
-        patch: patchFor(match.setNumber, match.gameDatetime ?? 0, patches),
+        patch: patchFor(match.setNumber, match.gameDatetime ?? 0, patches, match.matchId),
+        server: String(match.matchId ?? '').split('_')[0].replace(/\d+$/, '') || null, // EUW, NA
         clientPatch: match.clientPatch ?? null,
         queueId: match.queueId ?? null,
         ranked: match.queueId === 1100,

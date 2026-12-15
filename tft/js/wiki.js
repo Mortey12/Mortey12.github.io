@@ -5,9 +5,9 @@
 // Games stay in Firestore; these pages are the summary layer the group reads,
 // links and writes its own notes under (see NOTES_MARKER).
 
-import { ECON, STREAK, DECIDERS, CONTESTED, ITEMS_GOT } from './schema.js?v=202612151456';
-import { REFERENCE } from './reference.js?v=202612151456';
-import { namedAfterAugment } from './comp-name.js?v=202612151456';
+import { ECON, STREAK, DECIDERS, CONTESTED, ITEMS_GOT } from './schema.js?v=202612152219';
+import { REFERENCE } from './reference.js?v=202612152219';
+import { namedAfterAugment } from './comp-name.js?v=202612152219';
 
 export const NOTES_MARKER = '<!-- Our notes: everything below this line is kept when the wiki is rebuilt -->';
 
