@@ -25,7 +25,7 @@ export const functionsRegion = 'europe-west1';
 // discordAuth function's own URL.
 export const discordAuthUrl = 'https://bot8-logbook.web.app/tft/auth/discord';
 
-// Real backend runs on the Firebase address (bot8-logbook.web.app) for testing. mstene.no/tft keeps
-// showing the demo (for Riot's reviewers) until this is flipped to true for every address.
-const firebaseHosts = ['bot8-logbook.web.app', 'bot8-logbook.firebaseapp.com'];
-export const backendLive = firebaseHosts.includes(location.hostname);
+// Addresses that run the real backend. Any other address shows the demo; ?demo always does.
+// Discord login returns to SITE_URL (functions/.env.bot8-logbook), whichever address it started from.
+const liveHosts = ['mstene.no', 'www.mstene.no', 'bot8-logbook.web.app', 'bot8-logbook.firebaseapp.com'];
+export const backendLive = liveHosts.includes(location.hostname);

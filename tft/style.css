@@ -134,3 +134,33 @@ legend { font-weight: 600; font-size: 14px; margin-bottom: 6px; padding: 0; }
   .game .btn { grid-column: 1 / -1; }
   .row.three { flex-direction: column; }
 }
+
+/* ---------- tabs + wiki ---------- */
+.tabs { display: flex; gap: 4px; margin-left: auto; margin-right: 12px; }
+.tabs a { color: var(--muted); text-decoration: none; padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+.tabs a:hover { color: var(--text); }
+.tabs a.active { background: var(--panel-2); color: var(--text); }
+.wiki-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.wiki-build { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.crumbs { font-weight: 600; }
+.crumbs a { color: var(--accent); text-decoration: none; }
+#wiki-search { margin-bottom: 12px; }
+.wiki a { color: var(--accent); text-decoration: none; }
+.wiki a:hover { text-decoration: underline; }
+.wiki h2 { font-size: 22px; margin-bottom: 10px; }
+.wiki h3 { font-size: 16px; margin: 22px 0 8px; }
+.wiki h4 { font-size: 14px; margin: 16px 0 6px; }
+.wiki ul { margin: 0 0 12px; padding-left: 20px; }
+.wiki li { margin: 2px 0; }
+.wiki blockquote { margin: 0 0 12px; padding: 6px 12px; border-left: 3px solid var(--line); color: var(--muted); font-size: 13px; }
+.table-wrap { overflow-x: auto; margin: 0 0 12px; }
+.wiki table { border-collapse: collapse; font-size: 13px; min-width: 100%; }
+.wiki th, .wiki td { padding: 5px 9px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.wiki th { color: var(--muted); font-weight: 600; }
+.notes-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.notes-head h3 { margin: 0 0 8px; font-size: 16px; }
+.notes textarea { width: 100%; margin-top: 10px; font: inherit; }
+@media (max-width: 560px) {
+  .top { flex-wrap: wrap; }
+  .tabs { order: 3; width: 100%; margin: 8px 0 0; }
+}

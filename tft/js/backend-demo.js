@@ -1,11 +1,12 @@
 // Demo backend (?demo in the URL): fake data in memory, nothing leaves the browser.
-import { fakeMatches } from './fake.js?v=202611300159';
+import { fakeMatches } from './fake.js?v=202612151252';
 
 export function createDemoBackend() {
   const puuid = 'demo-puuid';
   let player = null;
   let notify = () => {};
   const logs = new Map();
+  const wiki = { state: null, pages: new Map(), notes: new Map(), watchers: new Map() };
   // The newest fake game is held back so the auto-refresh on open has something to "find".
   const [newestGame, ...matches] = fakeMatches(puuid, 9);
   let pendingGame = newestGame;
@@ -71,6 +72,32 @@ export function createDemoBackend() {
         metaSnapshots: [],
       };
     },
+    // Wiki in memory: built from the demo games on "Update wiki".
+    async wikiState() {
+      return wiki.state;
+    },
+    async wikiPage(id) {
+      return wiki.pages.get(id) ?? null;
+    },
+    async publishWiki(pages, { builtBy, games }) {
+      await wait(300);
+      wiki.pages = new Map(pages.map((p) => [p.id, { ...p, builtAt: Date.now() }]));
+      wiki.state = { builtAt: Date.now(), builtBy, games, paths: pages.map((p) => p.id) };
+    },
+    watchNote(id, cb) {
+      const fn = () => cb(wiki.notes.get(id) ?? null);
+      wiki.watchers.set(id, fn);
+      fn();
+      return () => wiki.watchers.delete(id);
+    },
+    async saveNote(id, text, baseVersion) {
+      await wait(200);
+      const cur = wiki.notes.get(id);
+      if ((cur?.version ?? 0) !== baseVersion) throw Object.assign(new Error('conflict'), { code: 'conflict' });
+      wiki.notes.set(id, { text, version: baseVersion + 1, updatedAt: Date.now(), updatedByName: player?.displayName ?? 'Demo player' });
+      wiki.watchers.get(id)?.();
+    },
+
     async saveLog(uid, log, existing) {
       const data = { ...log, uid, createdAt: existing?.createdAt ?? Date.now(), updatedAt: Date.now() };
       logs.set(log.matchId, data);

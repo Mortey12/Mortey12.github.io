@@ -5,12 +5,12 @@ import {
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js';
 import {
   getFirestore, connectFirestoreEmulator, doc, onSnapshot, collection, query, where, orderBy,
-  limit, getDocs, setDoc, serverTimestamp,
+  limit, getDocs, getDoc, setDoc, serverTimestamp, writeBatch,
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
 import {
   getFunctions, connectFunctionsEmulator, httpsCallable,
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-functions.js';
-import { firebaseConfig, functionsRegion, discordAuthUrl, useEmulators } from './config.js?v=202611300159';
+import { firebaseConfig, functionsRegion, discordAuthUrl, useEmulators } from './config.js?v=202612151252';
 
 export function createFirebaseBackend() {
   const app = initializeApp(firebaseConfig);
@@ -103,6 +103,46 @@ export function createFirebaseBackend() {
         logs: rows(logs),
         metaSnapshots: metaSnapshots.docs.map((d) => ({ id: d.id, ...d.data() })),
       };
+    },
+
+    // ---- Wiki: pages are rebuilt in the browser and shared; notes are shared and versioned.
+    async wikiState() {
+      const snap = await getDoc(doc(db, 'wikiMeta', 'state'));
+      return snap.exists() ? snap.data() : null;
+    },
+    async wikiPage(id) {
+      const snap = await getDoc(doc(db, 'wikiPages', id));
+      return snap.exists() ? snap.data() : null;
+    },
+    /** pages: [{ id, path, title, type, md }]. Removes pages the new build no longer has. */
+    async publishWiki(pages, { builtBy, games }) {
+      const old = (await this.wikiState())?.paths ?? [];
+      const ids = new Set(pages.map((p) => p.id));
+      const ops = [
+        ...pages.map((p) => (b) => b.set(doc(db, 'wikiPages', p.id), { path: p.path, title: p.title, type: p.type, md: p.md, builtAt: serverTimestamp() })),
+        ...old.filter((id) => !ids.has(id)).map((id) => (b) => b.delete(doc(db, 'wikiPages', id))),
+      ];
+      for (let i = 0; i < ops.length; i += 400) {
+        const b = writeBatch(db);
+        ops.slice(i, i + 400).forEach((op) => op(b));
+        await b.commit();
+      }
+      await setDoc(doc(db, 'wikiMeta', 'state'), { builtAt: serverTimestamp(), builtBy, games, paths: [...ids] });
+    },
+    /** Live note for a page: calls back with { text, version, updatedAt, updatedByName } or null. */
+    watchNote(id, cb) {
+      return onSnapshot(doc(db, 'wikiNotes', id), (snap) => cb(snap.exists() ? snap.data() : null), () => cb(null));
+    },
+    /** Throws { code: 'conflict' } when someone saved since `baseVersion`. */
+    async saveNote(id, text, baseVersion, me) {
+      try {
+        await setDoc(doc(db, 'wikiNotes', id), {
+          text, version: baseVersion + 1, updatedAt: serverTimestamp(), updatedBy: me.uid, updatedByName: (me.displayName ?? 'Member').slice(0, 60),
+        });
+      } catch (e) {
+        if (e.code === 'permission-denied') throw Object.assign(new Error('conflict'), { code: 'conflict' });
+        throw e;
+      }
     },
 
     async saveLog(uid, log, existing) {

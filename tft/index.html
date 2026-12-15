@@ -5,11 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Bot 8 Logbook</title>
-  <link rel="stylesheet" href="style.css?v=202611300159">
+  <link rel="stylesheet" href="style.css?v=202612151252">
 </head>
 <body>
   <header class="top">
     <div class="brand">Bot 8 Logbook <span class="set">Set 19</span></div>
+    <nav id="tabs" class="tabs" hidden>
+      <a href="#" data-view="games">Games</a>
+      <a href="#wiki" data-view="wiki">Wiki</a>
+    </nav>
     <div id="who" class="who" hidden>
       <img id="who-avatar" alt="" hidden>
       <span id="who-name"></span>
@@ -66,6 +70,30 @@
       </div>
       <ul id="game-list" class="games"></ul>
       <p id="no-games" class="muted" hidden>No games yet. Play one, then hit Refresh.</p>
+    </section>
+    <section id="wiki" hidden>
+      <div class="wiki-head">
+        <nav class="crumbs"><a href="#wiki">Wiki</a><span id="wiki-crumb"></span></nav>
+        <div class="wiki-build">
+          <span id="wiki-built" class="muted small"></span>
+          <button id="wiki-build" class="btn" title="Rebuilds every page from everyone's games and logs. Notes are kept.">Update wiki</button>
+        </div>
+      </div>
+      <input id="wiki-search" type="search" placeholder="Search comps, items, augments" hidden>
+      <article id="wiki-page" class="card wiki"></article>
+      <section id="wiki-notes" class="card notes" hidden>
+        <div class="notes-head">
+          <h3>Our notes</h3>
+          <span id="wiki-notes-meta" class="muted small"></span>
+        </div>
+        <div id="wiki-notes-view" class="wiki"></div>
+        <textarea id="wiki-notes-edit" rows="8" maxlength="20000" hidden></textarea>
+        <p id="wiki-notes-hint" class="muted small" hidden>Everyone in the group sees and edits these. Use [[comps/name]] to link a page, "- " for a list.</p>
+        <div class="row end">
+          <button id="wiki-notes-cancel" class="btn" hidden>Cancel</button>
+          <button id="wiki-notes-btn" class="btn">Edit</button>
+        </div>
+      </section>
     </section>
   </main>
 
@@ -139,6 +167,6 @@
     associated properties are trademarks or registered trademarks of Riot Games, Inc.
   </footer>
 
-  <script type="module" src="js/app.js?v=202611300159"></script>
+  <script type="module" src="js/app.js?v=202612151252"></script>
 </body>
 </html>

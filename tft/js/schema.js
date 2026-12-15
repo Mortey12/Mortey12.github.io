@@ -37,3 +37,7 @@ export const DECIDERS = [
 ];
 
 export const LIMITS = { comp: 60, augment: 60, augments: 3, opener: 200, note: 500 };
+
+// Riot policy: no win rates for Legends or Legend augments. If the set has them, list
+// their augment names here; the wiki then shows picks only, no placements.
+export const LEGEND_AUGMENTS = [];

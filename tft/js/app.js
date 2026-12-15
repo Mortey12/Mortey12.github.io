@@ -1,24 +1,28 @@
-import { CONTESTED, ECON, ITEMS_GOT, DECIDERS, LIMITS } from './schema.js?v=202611300159';
+import { CONTESTED, ECON, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS } from './schema.js?v=202612151252';
 // Names come from Riot's Data Dragon when it loads, else from the cleaned-up id.
-import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js?v=202611300159';
-import { buildExport } from './export.js?v=202611300159';
-import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202611300159';
+import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js?v=202612151252';
+import { buildExport } from './export.js?v=202612151252';
+import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612151252';
+import { buildWiki } from './wiki.js?v=202612151252';
+import { pageId, splitFrontmatter } from './markdown.js?v=202612151252';
+import { createWikiView } from './wiki-view.js?v=202612151252';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // Until the backend is deployed (config.js backendLive = false), the live site shows the demo.
-const { useEmulators, backendLive } = await import('./config.js?v=202611300159');
+const { useEmulators, backendLive } = await import('./config.js?v=202612151252');
 const backendReady = useEmulators || backendLive;
 const demo = params.has('demo') || !backendReady;
 
 const backend = demo
-  ? (await import('./backend-demo.js?v=202611300159')).createDemoBackend()
-  : (await import('./backend-firebase.js?v=202611300159')).createFirebaseBackend();
+  ? (await import('./backend-demo.js?v=202612151252')).createDemoBackend()
+  : (await import('./backend-firebase.js?v=202612151252')).createFirebaseBackend();
 
 let me = null; // signed-in player
 let games = [];
 let logs = new Map(); // matchId -> log
 let editing = null; // { match, mine }
+let view = 'games'; // 'games' | 'wiki', from the URL hash
 
 // ---------- helpers ----------
 function timeAgo(ms) {
@@ -75,6 +79,8 @@ function renderUser() {
   const signedIn = !!me;
   $('signed-out').hidden = signedIn;
   $('who').hidden = !signedIn;
+  $('tabs').hidden = !signedIn;
+  for (const a of document.querySelectorAll('#tabs a')) a.classList.toggle('active', a.dataset.view === view);
   $('dev-login').hidden = !backend.isDev || backend.isDemo;
   if (!signedIn) {
     $('link-riot').hidden = true;
@@ -86,6 +92,11 @@ function renderUser() {
   if (me.avatar) $('who-avatar').src = me.avatar;
 
   const linked = !!me.riot?.puuid;
+  if (view === 'wiki') {
+    $('link-riot').hidden = true;
+    $('games').hidden = true;
+    return;
+  }
   $('link-riot').hidden = linked;
   $('dev-seed').hidden = !(backend.isDev && !backend.isDemo);
   $('games').hidden = !linked;
@@ -343,6 +354,31 @@ async function autoRefresh() {
   }
 }
 
+// ---------- wiki ----------
+/** Builds every wiki page from everyone's games and logs, in this browser. */
+async function buildWikiPages() {
+  await loadGameData();
+  const source = await backend.exportSource(null);
+  const data = buildExport({ ...source, name: prettyName, guessComp });
+  const pages = Object.entries(buildWiki([data], { noRatesFor: LEGEND_AUGMENTS })).map(([path, md]) => ({
+    id: pageId(path), path, md,
+    title: /^# (.*)$/m.exec(md)?.[1] ?? path,
+    type: splitFrontmatter(md).meta.type ?? 'index',
+  }));
+  return { pages, games: data.games.length };
+}
+const wikiView = createWikiView({ backend, getMe: () => me, banner, busy, build: buildWikiPages });
+
+/** #wiki or #wiki/comps/ahri-reroll shows the wiki; anything else the games. */
+function route() {
+  const h = decodeURI(location.hash.slice(1));
+  view = h === 'wiki' || h.startsWith('wiki/') ? 'wiki' : 'games';
+  renderUser();
+  if (view === 'wiki' && me) wikiView.show(h.slice(5)).catch((e) => banner(e.message));
+  else wikiView.hide();
+}
+window.addEventListener('hashchange', route);
+
 if (backend.isDemo) {
   $('demo-note').hidden = false;
   $('login').textContent = 'Sign in (demo)';
@@ -352,8 +388,10 @@ if (backend.isDemo) {
 let lastRiotPuuid = null;
 await backend.init(
   async (player) => {
+    const wasSignedIn = !!me;
     me = player;
-    renderUser();
+    if (wasSignedIn !== !!me) route();
+    else renderUser();
     if (me?.riot?.puuid && me.riot.puuid !== lastRiotPuuid) {
       lastRiotPuuid = me.riot.puuid;
       await loadGames().catch((e) => banner(e.message));
