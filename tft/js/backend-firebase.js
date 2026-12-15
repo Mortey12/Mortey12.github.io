@@ -10,7 +10,7 @@ import {
 import {
   getFunctions, connectFunctionsEmulator, httpsCallable,
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-functions.js';
-import { firebaseConfig, functionsRegion, discordAuthUrl, useEmulators } from './config.js?v=202612151305';
+import { firebaseConfig, functionsRegion, discordAuthUrl, useEmulators } from './config.js?v=202612151311';
 
 export function createFirebaseBackend() {
   const app = initializeApp(firebaseConfig);
@@ -144,6 +144,12 @@ export function createFirebaseBackend() {
         throw e;
       }
     },
+
+    // ---- Patches admins added or edited (patches.js has the built-in ones).
+    async listPatches() {
+      return (await getDocs(collection(db, 'patches'))).docs.map((d) => d.data());
+    },
+    savePatch: (p) => setDoc(doc(db, 'patches', p.name), { ...p, updatedAt: serverTimestamp() }),
 
     async saveLog(uid, log, existing) {
       const data = {

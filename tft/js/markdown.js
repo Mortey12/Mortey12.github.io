@@ -11,6 +11,7 @@ export function inline(text) {
   return esc(text)
     .replace(/\[\[([^\]|\\]+)(?:\\?\|([^\]]+))?\]\]/g, (_, target, label) =>
       `<a href="#wiki/${encodeURI(target.trim())}">${label ?? target.split('/').pop()}</a>`)
+    .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[\s(])_([^_]+)_(?=$|[\s.,)!?:])/g, '$1<em>$2</em>');
 }

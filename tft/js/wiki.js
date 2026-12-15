@@ -5,7 +5,7 @@
 // Games stay in Firestore; these pages are the summary layer the group reads,
 // links and writes its own notes under (see NOTES_MARKER).
 
-import { ECON, DECIDERS, CONTESTED, ITEMS_GOT } from './schema.js?v=202612151305';
+import { ECON, DECIDERS, CONTESTED, ITEMS_GOT } from './schema.js?v=202612151311';
 
 export const NOTES_MARKER = '<!-- Our notes: everything below this line is kept when the wiki is rebuilt -->';
 
@@ -20,11 +20,12 @@ const cell = (v) => (v == null ? '–' : String(v).replace(/\|/g, '\\|'));
 const flat = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 const ordinal = (n) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
 
-/** Patch sort: "16.24" < "16.25" < "17.1"; unknown last. */
+/** Patch sort: "19.1" < "19.1b" < "19.2" < "19.10"; anything else last. */
 const patchCmp = (a, b) => {
-  const pa = a.split('.').map(Number), pb = b.split('.').map(Number);
-  if (pa.some(isNaN) || pb.some(isNaN)) return isNaN(pa[0]) - isNaN(pb[0]) || a.localeCompare(b);
-  return pa[0] - pb[0] || (pa[1] ?? 0) - (pb[1] ?? 0);
+  const key = (p) => { const m = /^(\d+)\.(\d+)([a-z]?)$/.exec(p); return m && [Number(m[1]), Number(m[2]), m[3]]; };
+  const ka = key(a), kb = key(b);
+  if (!ka || !kb) return (ka ? 0 : 1) - (kb ? 0 : 1) || a.localeCompare(b);
+  return ka[0] - kb[0] || ka[1] - kb[1] || ka[2].localeCompare(kb[2]);
 };
 
 function stats(rows) {
@@ -158,9 +159,10 @@ function table(head, rows) {
  * @param {string[]} [opts.noRatesFor]  augment names to list without placements
  *   (Riot policy: no win rates for Legends / Legend augments)
  * @param {(game) => string} [opts.patchOf]
+ * @param {object[]} [opts.patches]  patch list (patches.js), for "What changed" on patch pages
  * @returns {Record<string, string>} vault-relative path -> markdown
  */
-export function buildWiki(exports, { noRatesFor = [], patchOf } = {}) {
+export function buildWiki(exports, { noRatesFor = [], patchOf, patches: patchInfo = [] } = {}) {
   const { member, lobby } = collectRows(exports, { patchOf });
   const keyOf = compKeys(member);
   const noRates = new Set(noRatesFor.map(normName));
@@ -296,6 +298,7 @@ export function buildWiki(exports, { noRatesFor = [], patchOf } = {}) {
 
   // ---- Patch pages.
   for (const p of patches) {
+    const info = patchInfo.find((x) => x.name === p);
     const ours = usable.filter((r) => r.patch === p);
     const theirs = usableLobby.filter((r) => r.patch === p);
     const compRows = (rows, linkFn) => [...groupBy(rows, (r) => r.key)]
@@ -317,6 +320,7 @@ export function buildWiki(exports, { noRatesFor = [], patchOf } = {}) {
       ...frontmatter({ type: 'patch', tags: ['tft/patch'] }),
       ...header(`Patch ${p}`),
       `Our games: ${member.filter((r) => r.patch === p).length} (${ours.filter((r) => r.log).length} logged). Opponent boards: ${theirs.length}.`, '',
+      ...(info?.notes || info?.url ? ['## What changed', '', ...(info.notes ? [info.notes, ''] : []), ...(info.url ? [`[Riot's full notes](${info.url})`, ''] : [])] : []),
       '## What we played', '',
       ...table(['Comp', 'Games', 'Avg', 'Top 4', '1st'], compRows(ours, compLink)),
       '## What the lobby played', '',

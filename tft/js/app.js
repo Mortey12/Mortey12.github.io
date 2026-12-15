@@ -1,28 +1,29 @@
-import { CONTESTED, ECON, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612151305';
+import { CONTESTED, ECON, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612151311';
 // Names come from Riot's Data Dragon when it loads, else from the cleaned-up id.
-import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js?v=202612151305';
-import { buildExport } from './export.js?v=202612151305';
-import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612151305';
-import { buildWiki } from './wiki.js?v=202612151305';
-import { pageId, splitFrontmatter } from './markdown.js?v=202612151305';
-import { createWikiView } from './wiki-view.js?v=202612151305';
+import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js?v=202612151311';
+import { buildExport } from './export.js?v=202612151311';
+import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612151311';
+import { buildWiki } from './wiki.js?v=202612151311';
+import { pageId, splitFrontmatter } from './markdown.js?v=202612151311';
+import { createPatchesView } from './patches-view.js?v=202612151311';
+import { createWikiView } from './wiki-view.js?v=202612151311';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // Until the backend is deployed (config.js backendLive = false), the live site shows the demo.
-const { useEmulators, backendLive } = await import('./config.js?v=202612151305');
+const { useEmulators, backendLive } = await import('./config.js?v=202612151311');
 const backendReady = useEmulators || backendLive;
 const demo = params.has('demo') || !backendReady;
 
 const backend = demo
-  ? (await import('./backend-demo.js?v=202612151305')).createDemoBackend()
-  : (await import('./backend-firebase.js?v=202612151305')).createFirebaseBackend();
+  ? (await import('./backend-demo.js?v=202612151311')).createDemoBackend()
+  : (await import('./backend-firebase.js?v=202612151311')).createFirebaseBackend();
 
 let me = null; // signed-in player
 let games = [];
 let logs = new Map(); // matchId -> log
 let editing = null; // { match, mine }
-let view = 'games'; // 'games' | 'wiki', from the URL hash
+let view = 'games'; // 'games' | 'wiki' | 'patches', from the URL hash
 
 // ---------- helpers ----------
 function timeAgo(ms) {
@@ -92,7 +93,7 @@ function renderUser() {
   if (me.avatar) $('who-avatar').src = me.avatar;
 
   const linked = !!me.riot?.puuid;
-  if (view === 'wiki') {
+  if (view !== 'games') {
     $('link-riot').hidden = true;
     $('games').hidden = true;
     return;
@@ -311,8 +312,8 @@ $('export').addEventListener('click', (e) => busy(e.currentTarget, async () => {
   const days = Number($('export-range').value);
   const sinceMs = days ? Date.now() - days * 24 * 60 * 60 * 1000 : null;
   await loadGameData(); // official names when available
-  const source = await backend.exportSource(sinceMs);
-  const data = buildExport({ ...source, sinceMs, setNumber: CURRENT_SET, name: prettyName, guessComp });
+  const [source, patches] = await Promise.all([backend.exportSource(sinceMs), patchesView.load()]);
+  const data = buildExport({ ...source, patches, sinceMs, setNumber: CURRENT_SET, name: prettyName, guessComp });
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const a = el('a', { href: URL.createObjectURL(blob), download: `tft-export-${new Date().toISOString().slice(0, 10)}.json` });
   document.body.append(a);
@@ -358,24 +359,27 @@ async function autoRefresh() {
 /** Builds every wiki page from everyone's games and logs, in this browser. */
 async function buildWikiPages() {
   await loadGameData();
-  const source = await backend.exportSource(null);
-  const data = buildExport({ ...source, setNumber: CURRENT_SET, name: prettyName, guessComp });
-  const pages = Object.entries(buildWiki([data], { noRatesFor: LEGEND_AUGMENTS })).map(([path, md]) => ({
+  const [source, patches] = await Promise.all([backend.exportSource(null), patchesView.load()]);
+  const data = buildExport({ ...source, patches, setNumber: CURRENT_SET, name: prettyName, guessComp });
+  const pages = Object.entries(buildWiki([data], { noRatesFor: LEGEND_AUGMENTS, patches })).map(([path, md]) => ({
     id: pageId(path), path, md,
     title: /^# (.*)$/m.exec(md)?.[1] ?? path,
     type: splitFrontmatter(md).meta.type ?? 'index',
   }));
   return { pages, games: data.games.length };
 }
+const patchesView = createPatchesView({ backend, getMe: () => me, banner, busy });
 const wikiView = createWikiView({ backend, getMe: () => me, banner, busy, build: buildWikiPages });
 
-/** #wiki or #wiki/comps/ahri-reroll shows the wiki; anything else the games. */
+/** #wiki or #wiki/comps/ahri-reroll shows the wiki, #patches the patch notes; anything else the games. */
 function route() {
   const h = decodeURI(location.hash.slice(1));
-  view = h === 'wiki' || h.startsWith('wiki/') ? 'wiki' : 'games';
+  view = h === 'wiki' || h.startsWith('wiki/') ? 'wiki' : h === 'patches' ? 'patches' : 'games';
   renderUser();
   if (view === 'wiki' && me) wikiView.show(h.slice(5)).catch((e) => banner(e.message));
   else wikiView.hide();
+  if (view === 'patches' && me) patchesView.show().catch((e) => banner(e.message));
+  else patchesView.hide();
 }
 window.addEventListener('hashchange', route);
 

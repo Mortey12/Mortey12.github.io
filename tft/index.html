@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Bot 8 Logbook</title>
-  <link rel="stylesheet" href="style.css?v=202612151305">
+  <link rel="stylesheet" href="style.css?v=202612151311">
 </head>
 <body>
   <header class="top">
@@ -13,6 +13,7 @@
     <nav id="tabs" class="tabs" hidden>
       <a href="#" data-view="games">Games</a>
       <a href="#wiki" data-view="wiki">Wiki</a>
+      <a href="#patches" data-view="patches">Patches</a>
     </nav>
     <div id="who" class="who" hidden>
       <img id="who-avatar" alt="" hidden>
@@ -71,6 +72,14 @@
       <ul id="game-list" class="games"></ul>
       <p id="no-games" class="muted" hidden>No games yet. Play one, then hit Refresh.</p>
     </section>
+    <section id="patches" hidden>
+      <div class="wiki-head">
+        <p class="muted small">Every patch and B patch gets its own split in the wiki.</p>
+        <button id="patch-add" class="btn" hidden>Add patch</button>
+      </div>
+      <div id="patch-list"></div>
+    </section>
+
     <section id="wiki" hidden>
       <div class="wiki-head">
         <nav class="crumbs"><a href="#wiki">Wiki</a><span id="wiki-crumb"></span></nav>
@@ -96,6 +105,29 @@
       </section>
     </section>
   </main>
+
+  <dialog id="patch-dialog">
+    <form id="patch-form" class="dialog-form" method="dialog">
+      <h2 id="patch-form-title">Add a patch</h2>
+      <label>Patch <span class="muted small">like 19.2, or 19.2b for a B patch</span>
+        <input name="name" maxlength="6" autocomplete="off" required>
+      </label>
+      <label>Live on EUW from <span class="muted small">your local time</span>
+        <input name="from" type="datetime-local" required>
+      </label>
+      <label>Link to Riot's notes <span class="muted small">optional</span>
+        <input name="url" type="url" maxlength="300" placeholder="https://">
+      </label>
+      <label>What changed <span class="muted small">"- " makes a list, **bold** works</span>
+        <textarea name="notes" rows="10" maxlength="5000"></textarea>
+      </label>
+      <p id="patch-error" class="error" hidden></p>
+      <div class="row end">
+        <button type="button" class="btn" id="patch-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="patch-save">Save</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog id="log-dialog">
     <form id="log-form" method="dialog">
@@ -167,6 +199,6 @@
     associated properties are trademarks or registered trademarks of Riot Games, Inc.
   </footer>
 
-  <script type="module" src="js/app.js?v=202612151305"></script>
+  <script type="module" src="js/app.js?v=202612151311"></script>
 </body>
 </html>

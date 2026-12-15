@@ -1,11 +1,12 @@
 // Demo backend (?demo in the URL): fake data in memory, nothing leaves the browser.
-import { fakeMatches } from './fake.js?v=202612151305';
+import { fakeMatches } from './fake.js?v=202612151311';
 
 export function createDemoBackend() {
   const puuid = 'demo-puuid';
   let player = null;
   let notify = () => {};
   const logs = new Map();
+  const patches = new Map();
   const wiki = { state: null, pages: new Map(), notes: new Map(), watchers: new Map() };
   // The newest fake game is held back so the auto-refresh on open has something to "find".
   const [newestGame, ...matches] = fakeMatches(puuid, 9);
@@ -96,6 +97,13 @@ export function createDemoBackend() {
       if ((cur?.version ?? 0) !== baseVersion) throw Object.assign(new Error('conflict'), { code: 'conflict' });
       wiki.notes.set(id, { text, version: baseVersion + 1, updatedAt: Date.now(), updatedByName: player?.displayName ?? 'Demo player' });
       wiki.watchers.get(id)?.();
+    },
+
+    async listPatches() {
+      return [...patches.values()];
+    },
+    async savePatch(p) {
+      patches.set(p.name, p);
     },
 
     async saveLog(uid, log, existing) {

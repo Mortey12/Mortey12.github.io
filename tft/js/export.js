@@ -4,8 +4,8 @@
 //
 // Players are aliased (P1, P2, ...) so findings compare situations, never people.
 
-import { lobbyAverage, rankLabel } from './ranks.js?v=202612151305';
-import { patchFor } from './schema.js?v=202612151305';
+import { lobbyAverage, rankLabel } from './ranks.js?v=202612151311';
+import { patchFor, PATCHES } from './patches.js?v=202612151311';
 
 export const EXPORT_VERSION = 1;
 
@@ -50,10 +50,11 @@ const tsToMs = (t) => (typeof t?.toMillis === 'function' ? t.toMillis() : typeof
  * @param {Array} [input.metaSnapshots]
  * @param {number|null} [input.sinceMs]
  * @param {number|null} [input.setNumber]  only games from this set
+ * @param {Array} [input.patches]  patches and B patches ({ name, set, from })
  * @param {(id: string) => string} [input.name]  id -> display name
  * @param {(board: object) => string} [input.guessComp]
  */
-export function buildExport({ players, matches, logs, metaSnapshots = [], sinceMs = null, setNumber = null, name = (x) => x, guessComp = () => null }) {
+export function buildExport({ players, matches, logs, metaSnapshots = [], sinceMs = null, setNumber = null, patches = PATCHES, name = (x) => x, guessComp = () => null }) {
   // Stable aliases: order by first-seen, then uid.
   const ordered = [...players].sort(
     (a, b) => (tsToMs(a.createdAt) ?? 0) - (tsToMs(b.createdAt) ?? 0) || String(a.uid).localeCompare(String(b.uid)),
@@ -76,7 +77,7 @@ export function buildExport({ players, matches, logs, metaSnapshots = [], sinceM
         matchId: match.matchId,
         date: iso(match.gameDatetime),
         setNumber: match.setNumber ?? null,
-        patch: patchFor(match.setNumber, match.gameDatetime ?? 0),
+        patch: patchFor(match.setNumber, match.gameDatetime ?? 0, patches),
         clientPatch: match.clientPatch ?? null,
         queueId: match.queueId ?? null,
         ranked: match.queueId === 1100,
@@ -155,7 +156,7 @@ export function buildExport({ players, matches, logs, metaSnapshots = [], sinceM
       'log.econ': 'reroll5 | reroll6 | reroll7 | fast8 | fast9 | winStreak | loseStreak.',
       'log.itemsGot': 'Got the items they wanted: yes | partly | no.',
       'log.augments': 'Written by the player. No augment data comes from the Riot API.',
-      patch: 'TFT patch by game date (Riot sends no patch number since the new client).',
+      patch: 'TFT patch or B patch (19.1b) by game date (Riot sends no patch number since the new client).',
       clientPatch: 'Game client version, usually null.',
       legendAugments: 'Riot policy: never report win rates for Legends or Legend augments.',
     },
