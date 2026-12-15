@@ -4,8 +4,8 @@
 //
 // Players are aliased (P1, P2, ...) so findings compare situations, never people.
 
-import { lobbyAverage, rankLabel } from './ranks.js?v=202612151311';
-import { patchFor, PATCHES } from './patches.js?v=202612151311';
+import { lobbyAverage, rankLabel } from './ranks.js?v=202612151410';
+import { patchFor, PATCHES } from './patches.js?v=202612151410';
 
 export const EXPORT_VERSION = 1;
 
@@ -50,16 +50,23 @@ const tsToMs = (t) => (typeof t?.toMillis === 'function' ? t.toMillis() : typeof
  * @param {Array} [input.metaSnapshots]
  * @param {number|null} [input.sinceMs]
  * @param {number|null} [input.setNumber]  only games from this set
+ * @param {boolean} [input.showNames]  members' Discord names instead of P1..Pn (the members-only wiki)
  * @param {Array} [input.patches]  patches and B patches ({ name, set, from })
  * @param {(id: string) => string} [input.name]  id -> display name
  * @param {(board: object) => string} [input.guessComp]
  */
-export function buildExport({ players, matches, logs, metaSnapshots = [], sinceMs = null, setNumber = null, patches = PATCHES, name = (x) => x, guessComp = () => null }) {
+export function buildExport({ players, matches, logs, metaSnapshots = [], sinceMs = null, setNumber = null, patches = PATCHES, showNames = false, name = (x) => x, guessComp = () => null }) {
   // Stable aliases: order by first-seen, then uid.
   const ordered = [...players].sort(
     (a, b) => (tsToMs(a.createdAt) ?? 0) - (tsToMs(b.createdAt) ?? 0) || String(a.uid).localeCompare(String(b.uid)),
   );
-  const aliasByUid = new Map(ordered.map((p, i) => [p.uid, `P${i + 1}`]));
+  const taken = new Set();
+  const aliasByUid = new Map(ordered.map((p, i) => {
+    let label = (showNames && p.displayName) || `P${i + 1}`;
+    if (taken.has(label)) label += ` (P${i + 1})`; // two members with the same name stay apart
+    taken.add(label);
+    return [p.uid, label];
+  }));
   const uidByPuuid = new Map(ordered.filter((p) => p.riot?.puuid).map((p) => [p.riot.puuid, p.uid]));
   const logByKey = new Map(logs.map((l) => [`${l.matchId}_${l.uid}`, l]));
 
@@ -144,7 +151,7 @@ export function buildExport({ players, matches, logs, metaSnapshots = [], sinceM
     since: iso(sinceMs),
     about: {
       purpose: 'Group findings: compare what we think (log feel/notes), what happened (placements) and what the meta says (metaSnapshots). Do not rank players.',
-      players: 'Aliased P1..Pn, stable within this export. Never name players in findings.',
+      players: showNames ? 'Discord names of our own members.' : 'Aliased P1..Pn, stable within this export. Never name players in findings.',
       placement: '1-8, lower is better. top4 = placement <= 4.',
       'lobby.othersSharingCore': 'Other boards in the lobby running at least 2 of this board\'s core units (item holders first, then most expensive). Objective contest measure.',
       'lobby.ranksByPlacement': 'Rank + LP of each anonymous board, 1st to 8th, looked up when the game was imported (games older than 6 h at import have "?"). "self" = this player.',

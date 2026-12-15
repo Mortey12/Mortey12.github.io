@@ -1,23 +1,23 @@
-import { CONTESTED, ECON, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612151311';
+import { CONTESTED, ECON, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612151410';
 // Names come from Riot's Data Dragon when it loads, else from the cleaned-up id.
-import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js?v=202612151311';
-import { buildExport } from './export.js?v=202612151311';
-import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612151311';
-import { buildWiki } from './wiki.js?v=202612151311';
-import { pageId, splitFrontmatter } from './markdown.js?v=202612151311';
-import { createPatchesView } from './patches-view.js?v=202612151311';
-import { createWikiView } from './wiki-view.js?v=202612151311';
+import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js?v=202612151410';
+import { buildExport } from './export.js?v=202612151410';
+import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612151410';
+import { buildWiki } from './wiki.js?v=202612151410';
+import { pageId, splitFrontmatter } from './markdown.js?v=202612151410';
+import { createPatchesView } from './patches-view.js?v=202612151410';
+import { createWikiView } from './wiki-view.js?v=202612151410';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // Until the backend is deployed (config.js backendLive = false), the live site shows the demo.
-const { useEmulators, backendLive } = await import('./config.js?v=202612151311');
+const { useEmulators, backendLive } = await import('./config.js?v=202612151410');
 const backendReady = useEmulators || backendLive;
 const demo = params.has('demo') || !backendReady;
 
 const backend = demo
-  ? (await import('./backend-demo.js?v=202612151311')).createDemoBackend()
-  : (await import('./backend-firebase.js?v=202612151311')).createFirebaseBackend();
+  ? (await import('./backend-demo.js?v=202612151410')).createDemoBackend()
+  : (await import('./backend-firebase.js?v=202612151410')).createFirebaseBackend();
 
 let me = null; // signed-in player
 let games = [];
@@ -360,7 +360,7 @@ async function autoRefresh() {
 async function buildWikiPages() {
   await loadGameData();
   const [source, patches] = await Promise.all([backend.exportSource(null), patchesView.load()]);
-  const data = buildExport({ ...source, patches, setNumber: CURRENT_SET, name: prettyName, guessComp });
+  const data = buildExport({ ...source, patches, showNames: true, setNumber: CURRENT_SET, name: prettyName, guessComp });
   const pages = Object.entries(buildWiki([data], { noRatesFor: LEGEND_AUGMENTS, patches })).map(([path, md]) => ({
     id: pageId(path), path, md,
     title: /^# (.*)$/m.exec(md)?.[1] ?? path,

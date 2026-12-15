@@ -5,7 +5,7 @@
 // Games stay in Firestore; these pages are the summary layer the group reads,
 // links and writes its own notes under (see NOTES_MARKER).
 
-import { ECON, DECIDERS, CONTESTED, ITEMS_GOT } from './schema.js?v=202612151311';
+import { ECON, DECIDERS, CONTESTED, ITEMS_GOT } from './schema.js?v=202612151410';
 
 export const NOTES_MARKER = '<!-- Our notes: everything below this line is kept when the wiki is rebuilt -->';
 
@@ -46,6 +46,9 @@ function counts(values) {
 
 /** Most common spelling in a group, for page titles. */
 const display = (names) => counts(names)[0]?.[0] ?? 'Unknown';
+
+/** "Morri ×2, Kim": which of our players, most games first. */
+const who = (rows) => counts(rows.map((r) => r.player)).map(([name, n]) => (n > 1 ? `${name} ×${n}` : name)).join(', ') || null;
 
 function groupBy(rows, keyFn) {
   const m = new Map();
@@ -145,7 +148,7 @@ function frontmatter(fields) {
   return lines;
 }
 
-const header = (title) => [`# ${title}`, '', '> Built from Bot 8 Logbook exports. Everything above "Our notes" is rebuilt each time. Players are P1..Pn, never names.', ''];
+const header = (title) => [`# ${title}`, '', '> Built from Bot 8 Logbook exports. Everything above "Our notes" is rebuilt each time.', ''];
 const notesFooter = () => ['', '## Our notes', '', NOTES_MARKER, ''];
 
 function table(head, rows) {
@@ -201,11 +204,11 @@ export function buildWiki(exports, { noRatesFor = [], patchOf, patches: patchInf
       ...frontmatter({ type: 'comp', aliases, tags: ['tft/comp'], patches: compPatches }),
       ...header(title),
       '## By patch', '',
-      ...table(['Patch', 'Our games', 'Avg', 'Top 4', '1st', 'Players', 'Lobby boards', 'Lobby avg', 'Lobby top 4'],
+      ...table(['Patch', 'Our games', 'Avg', 'Top 4', '1st', 'Who', 'Lobby boards', 'Lobby avg', 'Lobby top 4'],
         compPatches.map((p) => {
           const o = stats(ours.filter((r) => r.patch === p));
           const l = stats(theirs.filter((r) => r.patch === p));
-          const players = new Set(ours.filter((r) => r.patch === p).map((r) => r.player)).size;
+          const players = who(ours.filter((r) => r.patch === p));
           return [`[[patches/${slug(p)}|${p}]]`, o.games, o.avg, o.top4, o.firsts, players, l.games, l.avg, l.top4];
         })),
     ];
@@ -243,6 +246,10 @@ export function buildWiki(exports, { noRatesFor = [], patchOf, patches: patchInf
 
     const augs = groupBy(ours, (r) => [...new Set(r.log?.augments ?? [])]);
     lines.push('## Augments (from our logs)', '', ...listWithAvg([...augs], (name) => link('augments', name), noRates));
+
+    lines.push('## Our games', '', ...table(['Player', 'Place', 'Patch', 'Date', 'Logged'],
+      [...all].sort((a, b) => String(b.date).localeCompare(String(a.date)))
+        .map((r) => [r.player, ordinal(r.placement), r.patch, String(r.date ?? '').slice(0, 10), r.exclude ? 'high roll, not counted' : r.log ? 'yes' : 'no'])));
 
     const quotes = ours.filter((r) => r.log && (r.log.note || r.log.opener))
       .sort((a, b) => String(b.date).localeCompare(String(a.date)));
@@ -301,10 +308,10 @@ export function buildWiki(exports, { noRatesFor = [], patchOf, patches: patchInf
     const info = patchInfo.find((x) => x.name === p);
     const ours = usable.filter((r) => r.patch === p);
     const theirs = usableLobby.filter((r) => r.patch === p);
-    const compRows = (rows, linkFn) => [...groupBy(rows, (r) => r.key)]
+    const compRows = (rows, linkFn, withWho = false) => [...groupBy(rows, (r) => r.key)]
       .map(([key, rs]) => ({ key, ...stats(rs) }))
       .sort((a, b) => b.top4 - a.top4 || a.avg - b.avg || b.games - a.games)
-      .map((s) => [linkFn(s.key), s.games, s.avg, s.top4, s.firsts]);
+      .map((s) => [linkFn(s.key), s.games, s.avg, s.top4, s.firsts, ...(withWho ? [who(rows.filter((r) => r.key === s.key))] : [])]);
     const known = new Set(memberByComp.keys());
     // Auto-named opponent comps are many and noisy: show those seen 2+ times, top 25.
     const lobbyTable = (rows, linkFn) => {
@@ -322,7 +329,7 @@ export function buildWiki(exports, { noRatesFor = [], patchOf, patches: patchInf
       `Our games: ${member.filter((r) => r.patch === p).length} (${ours.filter((r) => r.log).length} logged). Opponent boards: ${theirs.length}.`, '',
       ...(info?.notes || info?.url ? ['## What changed', '', ...(info.notes ? [info.notes, ''] : []), ...(info.url ? [`[Riot's full notes](${info.url})`, ''] : [])] : []),
       '## What we played', '',
-      ...table(['Comp', 'Games', 'Avg', 'Top 4', '1st'], compRows(ours, compLink)),
+      ...table(['Comp', 'Games', 'Avg', 'Top 4', '1st', 'Who'], compRows(ours, compLink, true)),
       '## What the lobby played', '',
       'Anonymous opponent boards, auto-named comps. High rolls left out.', '',
       ...lobbyTable(theirs, (key) => (known.has(key) ? compLink(key) : compTitle(key))),
