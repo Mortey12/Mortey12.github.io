@@ -19,11 +19,29 @@ function scoreName(score) {
   return `${NAMES[tier]} ${div}`;
 }
 
-/** Average of the ranked boards, e.g. "Master" or "Diamond II"; null when no ranks were stored. */
+const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+
+/** Score and LP -> "Diamond II", or "Master · 540 LP" from Master up, where the tier alone says little. */
+function averageLabel(score, lp) {
+  return score >= 28 && lp != null ? `${scoreName(score)} · ${Math.round(lp)} LP` : scoreName(score);
+}
+
+/**
+ * Average of the ranked boards, e.g. "Master · 540 LP" or "Diamond II"; null when no ranks were stored.
+ * Master, Grandmaster and Challenger share one LP ladder; anyone below Master counts as 0 LP on it.
+ */
 export function lobbyAverage(participants) {
-  const scores = (participants ?? []).map((p) => rankScore(p.rank)).filter((s) => s != null);
-  if (!scores.length) return null;
-  return { label: scoreName(scores.reduce((a, b) => a + b, 0) / scores.length), ranked: scores.length };
+  const ranked = (participants ?? []).map((p) => p.rank).filter((r) => rankScore(r) != null);
+  if (!ranked.length) return null;
+  const score = mean(ranked.map(rankScore));
+  const lp = mean(ranked.map((r) => (rankScore(r) >= 28 ? r.lp ?? 0 : 0)));
+  return { label: averageLabel(score, lp), score, lp, ranked: ranked.length };
+}
+
+/** Average lobby over several games ([{ score, lp }]), or null. Games without stored ranks are skipped. */
+export function averageOfLobbies(lobbies) {
+  const known = lobbies.filter((l) => l?.score != null);
+  return known.length ? averageLabel(mean(known.map((l) => l.score)), mean(known.map((l) => l.lp ?? 0))) : null;
 }
 
 /** "GM 812 LP", "D II 40 LP", "Unranked", or "?" when no rank was stored. */

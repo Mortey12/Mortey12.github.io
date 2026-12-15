@@ -1,25 +1,25 @@
-import { CONTESTED, ECON, STREAK, LATE_GAME, econAndStreak, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612152219';
+import { CONTESTED, ECON, STREAK, LATE_GAME, econAndStreak, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612152301';
 // Names come from Riot's Data Dragon when it loads, else from the cleaned-up id.
-import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js?v=202612152219';
-import * as compNames from './comp-name.js?v=202612152219';
-import { compOptions, createCompPicker, knownSpelling } from './comp-picker.js?v=202612152219';
-import { buildExport } from './export.js?v=202612152219';
-import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612152219';
-import { buildWiki, slug } from './wiki.js?v=202612152219';
-import { pageId, splitFrontmatter } from './markdown.js?v=202612152219';
-import { createPatchesView } from './patches-view.js?v=202612152219';
-import { createWikiView } from './wiki-view.js?v=202612152219';
+import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js?v=202612152301';
+import * as compNames from './comp-name.js?v=202612152301';
+import { compOptions, createCompPicker, knownSpelling } from './comp-picker.js?v=202612152301';
+import { buildExport } from './export.js?v=202612152301';
+import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612152301';
+import { buildWiki, slug } from './wiki.js?v=202612152301';
+import { pageId, splitFrontmatter } from './markdown.js?v=202612152301';
+import { createPatchesView } from './patches-view.js?v=202612152301';
+import { createWikiView } from './wiki-view.js?v=202612152301';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // Until the backend is deployed (config.js backendLive = false), the live site shows the demo.
-const { useEmulators, backendLive } = await import('./config.js?v=202612152219');
+const { useEmulators, backendLive } = await import('./config.js?v=202612152301');
 const backendReady = useEmulators || backendLive;
 const demo = params.has('demo') || !backendReady;
 
 const backend = demo
-  ? (await import('./backend-demo.js?v=202612152219')).createDemoBackend()
-  : (await import('./backend-firebase.js?v=202612152219')).createFirebaseBackend();
+  ? (await import('./backend-demo.js?v=202612152301')).createDemoBackend()
+  : (await import('./backend-firebase.js?v=202612152301')).createFirebaseBackend();
 
 let me = null; // signed-in player
 let games = [];
@@ -182,12 +182,13 @@ async function showGroup() {
   if (!rows.length) return $('group-table').replaceChildren(el('p', { class: 'muted' }, 'No Set ' + CURRENT_SET + ' games yet.'));
   const when = (iso) => new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   $('group-table').replaceChildren(el('div', { class: 'table-wrap' }, el('table', {},
-    el('thead', {}, el('tr', {}, ...['Player', 'Place', 'Comp', 'Patch', 'When', 'Feel', 'Note'].map((h) => el('th', {}, h)))),
+    el('thead', {}, el('tr', {}, ...['Player', 'Place', 'Comp', 'Patch', 'Lobby rank', 'When', 'Feel', 'Note'].map((h) => el('th', {}, h)))),
     el('tbody', {}, ...rows.map((g) => el('tr', { class: 'open-game', onclick: () => openGame(g) },
       el('td', {}, g.player),
       el('td', { class: g.placement === 1 ? 'first' : g.top4 ? 'good' : 'muted' }, String(g.placement)),
       el('td', {}, el('button', { type: 'button', class: 'link' }, g.comp)), // a button, so the keyboard works too
       el('td', {}, g.patch ?? '–'),
+      el('td', {}, g.lobby.averageRank ?? '–'),
       el('td', {}, when(g.date)),
       el('td', {}, g.log ? `${g.log.feel}/5` : el('span', { class: 'muted' }, 'not logged')),
       el('td', { class: 'note' }, g.log?.note ?? '')))))));

@@ -4,10 +4,10 @@
 //
 // Players are aliased (P1, P2, ...) so findings compare situations, never people.
 
-import { lobbyAverage, rankLabel } from './ranks.js?v=202612152219';
-import { econAndStreak } from './schema.js?v=202612152219';
-import { carryUnit } from './comp-name.js?v=202612152219';
-import { patchFor, PATCHES } from './patches.js?v=202612152219';
+import { lobbyAverage, rankLabel } from './ranks.js?v=202612152301';
+import { econAndStreak } from './schema.js?v=202612152301';
+import { carryUnit } from './comp-name.js?v=202612152301';
+import { patchFor, PATCHES } from './patches.js?v=202612152301';
 
 export const EXPORT_VERSION = 1;
 
@@ -82,6 +82,7 @@ export function buildExport({ players, matches, logs, metaSnapshots = [], sinceM
       const uid = uidByPuuid.get(board.puuid);
       const log = logByKey.get(`${match.matchId}_${uid}`) ?? null;
       const contest = lobbyContest(match, board);
+      const lobbyRank = lobbyAverage(match.participants);
       games.push({
         player: aliasByUid.get(uid),
         matchId: match.matchId,
@@ -107,7 +108,8 @@ export function buildExport({ players, matches, logs, metaSnapshots = [], sinceM
         traits: (board.traits ?? []).map((t) => ({ name: name(t.id), id: t.id, units: t.units, style: t.style, tier: t.tier })),
         rank: board.rank ? rankLabel(board.rank) : null,
         lobby: {
-          averageRank: lobbyAverage(match.participants)?.label ?? null,
+          averageRank: lobbyRank?.label ?? null,
+          average: lobbyRank && { score: lobbyRank.score, lp: lobbyRank.lp },
           ranksByPlacement: [...match.participants]
             .sort((x, y) => x.placement - y.placement)
             .map((p) => (p === board ? 'self' : rankLabel(p.rank))),

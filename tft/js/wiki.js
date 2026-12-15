@@ -5,9 +5,10 @@
 // Games stay in Firestore; these pages are the summary layer the group reads,
 // links and writes its own notes under (see NOTES_MARKER).
 
-import { ECON, STREAK, DECIDERS, CONTESTED, ITEMS_GOT } from './schema.js?v=202612152219';
-import { REFERENCE } from './reference.js?v=202612152219';
-import { namedAfterAugment } from './comp-name.js?v=202612152219';
+import { ECON, STREAK, DECIDERS, CONTESTED, ITEMS_GOT } from './schema.js?v=202612152301';
+import { REFERENCE } from './reference.js?v=202612152301';
+import { namedAfterAugment } from './comp-name.js?v=202612152301';
+import { averageOfLobbies } from './ranks.js?v=202612152301';
 
 export const NOTES_MARKER = '<!-- Our notes: everything below this line is kept when the wiki is rebuilt -->';
 
@@ -100,6 +101,8 @@ export function collectRows(exports, { patchOf = (g) => g.patch ?? g.clientPatch
         holders: (g.units ?? []).filter((u) => u.items?.length),
         carryItems: g.carryItems ?? carryOf(g.units)?.items ?? [],
         othersSharingCore: g.lobby?.othersSharingCore ?? null,
+        lobbyRank: g.lobby?.averageRank ?? null,
+        lobbyAvg: g.lobby?.average ?? null,
         log,
       });
       for (const b of g.lobby?.boards ?? []) {
@@ -227,12 +230,12 @@ export function buildWiki(exports, { noRatesFor = [], patchOf, patches: patchInf
       ...header(title),
       ...REFERENCE.traits.filter((t) => t.match.test(title)).flatMap((t) => [`[${t.label}](${t.url}) (Little Buddy Bot)`, '']),
       '## By patch', '',
-      ...table(['Patch', 'Our games', 'Avg', 'Top 4', '1st', 'Who', 'Lobby boards', 'Lobby avg', 'Lobby top 4'],
+      ...table(['Patch', 'Our games', 'Avg', 'Top 4', '1st', 'Who', 'Lobby rank', 'Lobby boards', 'Lobby avg', 'Lobby top 4'],
         compPatches.map((p) => {
           const o = stats(ours.filter((r) => r.patch === p));
           const l = stats(theirs.filter((r) => r.patch === p));
           const players = who(ours.filter((r) => r.patch === p));
-          return [`[[patches/${slug(p)}|${p}]]`, o.games, o.avg, o.top4, o.firsts, players, l.games, l.avg, l.top4];
+          return [`[[patches/${slug(p)}|${p}]]`, o.games, o.avg, o.top4, o.firsts, players, averageOfLobbies(ours.filter((r) => r.patch === p).map((r) => r.lobbyAvg)), l.games, l.avg, l.top4];
         })),
     ];
     if (highRolls) lines.push(`High-roll boards left out (3-star 4/5-cost, not labelled by the player): ${highRolls}`, '');
@@ -276,9 +279,9 @@ export function buildWiki(exports, { noRatesFor = [], patchOf, patches: patchInf
     const augs = groupBy(ours, (r) => [...new Set(r.log?.augments ?? [])]);
     lines.push('## Augments (from our logs)', '', ...listWithAvg([...augs], (name) => link('augments', name), noRates));
 
-    lines.push('## Our games', '', ...table(['Player', 'Place', 'Patch', 'Date', 'Logged'],
+    lines.push('## Our games', '', ...table(['Player', 'Place', 'Lobby rank', 'Patch', 'Date', 'Logged'],
       [...all].sort((a, b) => String(b.date).localeCompare(String(a.date)))
-        .map((r) => [r.player, gameLink(r, ordinal(r.placement)), r.patch, String(r.date ?? '').slice(0, 10), r.exclude ? 'high roll, not counted' : r.log ? 'yes' : 'no'])));
+        .map((r) => [r.player, gameLink(r, ordinal(r.placement)), r.lobbyRank, r.patch, String(r.date ?? '').slice(0, 10), r.exclude ? 'high roll, not counted' : r.log ? 'yes' : 'no'])));
 
     const quotes = ours.filter((r) => r.log && (r.log.note || r.log.opener))
       .sort((a, b) => String(b.date).localeCompare(String(a.date)));
