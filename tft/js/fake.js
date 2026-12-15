@@ -7,9 +7,9 @@ const UNITS = [
   'TFT19_Seraphine', 'TFT19_Sona', 'TFT19_Yasuo', 'TFT19_Alune', 'TFT19_Karthus', 'TFT19_Viego',
 ];
 const ITEMS = [
-  'TFT_Item_GuinsoosRageblade', 'TFT_Item_InfinityEdge', 'TFT_Item_JeweledGauntlet',
-  'TFT_Item_WarmogsArmor', 'TFT_Item_GargoyleStoneplate', 'TFT_Item_Bloodthirster',
-  'TFT_Item_SpearOfShojin', 'TFT_Item_BlueBuff', 'TFT_Item_TitansResolve',
+  'DA_GuinsoosRageblade', 'DA_InfinityEdge', 'DA_JeweledGauntlet',
+  'DA_WarmogsArmor', 'DA_GargoyleStoneplate', 'DA_Bloodthirster',
+  'DA_SpearOfShojin', 'DA_BlueBuff', 'DA_TitansResolve',
 ];
 const TRAITS = ['TFT19_KDA', 'TFT19_TrueDamage', 'TFT19_Heartsteel', 'TFT19_Pentakill', 'TFT19_Sentinel'];
 

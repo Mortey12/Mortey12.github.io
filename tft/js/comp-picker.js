@@ -1,5 +1,5 @@
 // Comp field with a list: shows known comps, filters while you type, "Add" at the bottom for a new name.
-import { normName } from './wiki.js?v=202612152301';
+import { normName } from './wiki.js?v=202612152309';
 
 /** Our comps first (most played), then comps seen 2+ times in our lobbies. -> [{ name, hint }] */
 export function compOptions(games) {

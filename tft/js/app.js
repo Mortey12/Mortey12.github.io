@@ -1,25 +1,25 @@
-import { CONTESTED, ECON, STREAK, LATE_GAME, econAndStreak, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612152301';
+import { CONTESTED, ECON, STREAK, LATE_GAME, econAndStreak, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612152309';
 // Names come from Riot's Data Dragon when it loads, else from the cleaned-up id.
-import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js?v=202612152301';
-import * as compNames from './comp-name.js?v=202612152301';
-import { compOptions, createCompPicker, knownSpelling } from './comp-picker.js?v=202612152301';
-import { buildExport } from './export.js?v=202612152301';
-import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612152301';
-import { buildWiki, slug } from './wiki.js?v=202612152301';
-import { pageId, splitFrontmatter } from './markdown.js?v=202612152301';
-import { createPatchesView } from './patches-view.js?v=202612152301';
-import { createWikiView } from './wiki-view.js?v=202612152301';
+import { displayName as prettyName, itemIcon, loadGameData, getAugmentNames } from './names.js?v=202612152309';
+import * as compNames from './comp-name.js?v=202612152309';
+import { compOptions, createCompPicker, knownSpelling } from './comp-picker.js?v=202612152309';
+import { buildExport } from './export.js?v=202612152309';
+import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612152309';
+import { buildWiki, slug } from './wiki.js?v=202612152309';
+import { pageId, splitFrontmatter } from './markdown.js?v=202612152309';
+import { createPatchesView } from './patches-view.js?v=202612152309';
+import { createWikiView } from './wiki-view.js?v=202612152309';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // Until the backend is deployed (config.js backendLive = false), the live site shows the demo.
-const { useEmulators, backendLive } = await import('./config.js?v=202612152301');
+const { useEmulators, backendLive } = await import('./config.js?v=202612152309');
 const backendReady = useEmulators || backendLive;
 const demo = params.has('demo') || !backendReady;
 
 const backend = demo
-  ? (await import('./backend-demo.js?v=202612152301')).createDemoBackend()
-  : (await import('./backend-firebase.js?v=202612152301')).createFirebaseBackend();
+  ? (await import('./backend-demo.js?v=202612152309')).createDemoBackend()
+  : (await import('./backend-firebase.js?v=202612152309')).createFirebaseBackend();
 
 let me = null; // signed-in player
 let games = [];
@@ -107,6 +107,19 @@ function renderUser() {
   if (linked) $('riot-label').textContent = `${me.riot.gameName}#${me.riot.tagLine} · ${me.riot.server ?? 'EUW'}`;
 }
 
+/** Item icons by display name; the name itself when there is no picture. */
+function itemIcons(items) {
+  if (!items.length) return null;
+  return el('span', { class: 'items' }, ...items.map((name) => {
+    const text = () => el('span', { class: 'item-name' }, name);
+    const src = itemIcon(name);
+    if (!src) return text();
+    const img = el('img', { src, alt: name, title: name, width: '20', height: '20', loading: 'lazy' });
+    img.addEventListener('error', () => img.replaceWith(text()));
+    return img;
+  }));
+}
+
 function renderGames() {
   const list = $('game-list');
   list.replaceChildren();
@@ -122,10 +135,10 @@ function renderGames() {
     const placeClass = place === 1 ? 'p1' : place <= 4 ? 'top4' : 'bot4';
     const queue = match.queueId === 1100 ? 'Ranked' : `Queue ${match.queueId}`;
     const units = [...board.units]
-      .sort((a, b) => b.rarity - a.rarity || b.star - a.star)
+      .sort((a, b) => b.items.length - a.items.length || b.rarity - a.rarity || b.star - a.star)
       .map((u) =>
-        el('span', { class: `unit r${u.rarity}`, title: u.items.map(prettyName).join(', ') || 'No items' },
-          prettyName(u.id), ' ', el('span', { class: 'star' }, '★'.repeat(u.star ?? 1))));
+        el('span', { class: `unit r${u.rarity}` },
+          prettyName(u.id), ' ', el('span', { class: 'star' }, '★'.repeat(u.star ?? 1)), itemIcons(u.items.map(prettyName))));
 
     list.append(
       el('li', { class: 'game' },
@@ -182,11 +195,12 @@ async function showGroup() {
   if (!rows.length) return $('group-table').replaceChildren(el('p', { class: 'muted' }, 'No Set ' + CURRENT_SET + ' games yet.'));
   const when = (iso) => new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   $('group-table').replaceChildren(el('div', { class: 'table-wrap' }, el('table', {},
-    el('thead', {}, el('tr', {}, ...['Player', 'Place', 'Comp', 'Patch', 'Lobby rank', 'When', 'Feel', 'Note'].map((h) => el('th', {}, h)))),
+    el('thead', {}, el('tr', {}, ...['Player', 'Place', 'Comp', 'Carry items', 'Patch', 'Lobby rank', 'When', 'Feel', 'Note'].map((h) => el('th', {}, h)))),
     el('tbody', {}, ...rows.map((g) => el('tr', { class: 'open-game', onclick: () => openGame(g) },
       el('td', {}, g.player),
       el('td', { class: g.placement === 1 ? 'first' : g.top4 ? 'good' : 'muted' }, String(g.placement)),
       el('td', {}, el('button', { type: 'button', class: 'link' }, g.comp)), // a button, so the keyboard works too
+      el('td', {}, itemIcons(g.carryItems) ?? '–'),
       el('td', {}, g.patch ?? '–'),
       el('td', {}, g.lobby.averageRank ?? '–'),
       el('td', {}, when(g.date)),
@@ -220,7 +234,8 @@ function openGame(g) {
   $('game-body').replaceChildren(
     el('ul', { class: 'board' }, ...units.map((u) => el('li', {},
       el('span', { class: `unit r${u.rarity}` }, u.name, ' ', el('span', { class: 'star' }, '★'.repeat(u.star ?? 1))),
-      el('span', { class: 'muted small' }, u.items.join(', '))))),
+      itemIcons(u.items),
+      u.items.some(itemIcon) ? el('span', { class: 'muted small' }, u.items.join(', ')) : null))),
     el('h3', {}, 'Traits'),
     el('p', { class: 'small' }, traits.map((t) => `${t.units} ${t.name}`).join(' · ') || '–'),
     el('h3', {}, 'Log'),

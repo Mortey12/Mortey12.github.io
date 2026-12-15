@@ -5,6 +5,7 @@
 
 const DDRAGON = 'https://ddragon.leagueoflegends.com';
 const names = new Map(); // id -> display name
+const itemIcons = new Map(); // item display name -> image URL
 let augmentNames = [];
 
 /**
@@ -25,6 +26,8 @@ export function prettyName(apiName) {
 }
 
 export const displayName = (id) => names.get(id) ?? prettyName(id);
+/** Data Dragon image for an item by its display name, or null. */
+export const itemIcon = (name) => itemIcons.get(name) ?? null;
 export const getAugmentNames = () => augmentNames;
 
 // Data Dragon descriptions may contain markup; names should not, but strip just in case.
@@ -53,6 +56,9 @@ export function loadGameData() {
           if (!name) continue;
           names.set(entry.id ?? key, name);
           names.set(key, name);
+          if (files[i] === 'tft-item' && entry.image?.full && !itemIcons.has(name)) {
+            itemIcons.set(name, `${DDRAGON}/cdn/${version}/img/tft-item/${encodeURIComponent(entry.image.full)}`);
+          }
           if (files[i] === 'tft-augments') augmentSet.add(name);
         }
         if (files[i] === 'tft-augments') augmentNames = [...augmentSet].sort();
