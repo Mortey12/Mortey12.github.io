@@ -10,7 +10,7 @@ import {
 import {
   getFunctions, connectFunctionsEmulator, httpsCallable,
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-functions.js';
-import { firebaseConfig, functionsRegion, discordAuthUrl, useEmulators } from './config.js?v=202612151410';
+import { firebaseConfig, functionsRegion, discordAuthUrl, useEmulators } from './config.js?v=202612151412';
 
 export function createFirebaseBackend() {
   const app = initializeApp(firebaseConfig);
@@ -83,6 +83,20 @@ export function createFirebaseBackend() {
     async listLogs(uid) {
       const q = query(collection(db, 'logs'), where('uid', '==', uid), limit(200));
       return new Map((await getDocs(q)).docs.map((d) => [d.get('matchId'), d.data()]));
+    },
+
+    /** Newest games and logs from everyone, for the Group table. Capped to keep reads low. */
+    async listGroup() {
+      const [players, matches, logs] = await Promise.all([
+        getDocs(collection(db, 'players')),
+        getDocs(query(collection(db, 'matches'), orderBy('gameDatetime', 'desc'), limit(150))),
+        getDocs(query(collection(db, 'logs'), orderBy('createdAt', 'desc'), limit(400))),
+      ]);
+      return {
+        players: players.docs.map((d) => ({ uid: d.id, ...d.data() })),
+        matches: matches.docs.map((d) => d.data()),
+        logs: logs.docs.map((d) => d.data()),
+      };
     },
 
     /** Everything the group-findings export needs. Members can read all of it (firestore.rules). */

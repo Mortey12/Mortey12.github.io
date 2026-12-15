@@ -1,27 +1,28 @@
-import { CONTESTED, ECON, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612151410';
+import { CONTESTED, ECON, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612151412';
 // Names come from Riot's Data Dragon when it loads, else from the cleaned-up id.
-import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js?v=202612151410';
-import { buildExport } from './export.js?v=202612151410';
-import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612151410';
-import { buildWiki } from './wiki.js?v=202612151410';
-import { pageId, splitFrontmatter } from './markdown.js?v=202612151410';
-import { createPatchesView } from './patches-view.js?v=202612151410';
-import { createWikiView } from './wiki-view.js?v=202612151410';
+import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js?v=202612151412';
+import { buildExport } from './export.js?v=202612151412';
+import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612151412';
+import { buildWiki } from './wiki.js?v=202612151412';
+import { pageId, splitFrontmatter } from './markdown.js?v=202612151412';
+import { createPatchesView } from './patches-view.js?v=202612151412';
+import { createWikiView } from './wiki-view.js?v=202612151412';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // Until the backend is deployed (config.js backendLive = false), the live site shows the demo.
-const { useEmulators, backendLive } = await import('./config.js?v=202612151410');
+const { useEmulators, backendLive } = await import('./config.js?v=202612151412');
 const backendReady = useEmulators || backendLive;
 const demo = params.has('demo') || !backendReady;
 
 const backend = demo
-  ? (await import('./backend-demo.js?v=202612151410')).createDemoBackend()
-  : (await import('./backend-firebase.js?v=202612151410')).createFirebaseBackend();
+  ? (await import('./backend-demo.js?v=202612151412')).createDemoBackend()
+  : (await import('./backend-firebase.js?v=202612151412')).createFirebaseBackend();
 
 let me = null; // signed-in player
 let games = [];
 let logs = new Map(); // matchId -> log
+let groupGames = null; // rows for the Group table, loaded when opened
 let editing = null; // { match, mine }
 let view = 'games'; // 'games' | 'wiki' | 'patches', from the URL hash
 
@@ -153,9 +154,50 @@ function lobbyLine(match, board) {
 
 async function loadGames() {
   if (!me?.riot?.puuid) return;
+  groupGames = null;
   [games, logs] = await Promise.all([backend.listGames(me.uid), backend.listLogs(me.uid)]);
   renderGames();
+  if (!$('group-games').hidden) await showGroup();
 }
+
+// ---------- group table: everyone's newest games in the current set ----------
+async function showGroup() {
+  if (!groupGames) {
+    $('group-table').replaceChildren(el('p', { class: 'muted' }, 'Loading…'));
+    const [source, patches] = await Promise.all([backend.listGroup(), patchesView.load(), loadGameData()]);
+    groupGames = buildExport({ ...source, patches, showNames: true, setNumber: CURRENT_SET, name: prettyName, guessComp }).games;
+    const picked = $('group-player').value;
+    const names = [...new Set(groupGames.map((g) => g.player))].sort((a, b) => a.localeCompare(b));
+    $('group-player').replaceChildren(el('option', { value: '' }, 'Everyone'), ...names.map((n) => el('option', { value: n }, n)));
+    $('group-player').value = names.includes(picked) ? picked : '';
+  }
+  const only = $('group-player').value;
+  const rows = groupGames.filter((g) => !only || g.player === only);
+  $('group-count').textContent = `${rows.length} ${rows.length === 1 ? 'game' : 'games'}, ${rows.filter((g) => g.log).length} logged`;
+  if (!rows.length) return $('group-table').replaceChildren(el('p', { class: 'muted' }, 'No Set ' + CURRENT_SET + ' games yet.'));
+  const when = (iso) => new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  $('group-table').replaceChildren(el('div', { class: 'table-wrap' }, el('table', {},
+    el('thead', {}, el('tr', {}, ...['Player', 'Place', 'Comp', 'Patch', 'When', 'Feel', 'Note'].map((h) => el('th', {}, h)))),
+    el('tbody', {}, ...rows.map((g) => el('tr', {},
+      el('td', {}, g.player),
+      el('td', { class: g.placement === 1 ? 'first' : g.top4 ? 'good' : 'muted' }, String(g.placement)),
+      el('td', { title: g.units.map((u) => u.name).join(', ') }, g.comp),
+      el('td', {}, g.patch ?? '–'),
+      el('td', {}, when(g.date)),
+      el('td', {}, g.log ? `${g.log.feel}/5` : el('span', { class: 'muted' }, 'not logged')),
+      el('td', { class: 'note' }, g.log?.note ?? '')))))));
+}
+
+function switchGames(group) {
+  $('group-games').hidden = !group;
+  $('my-games').hidden = group;
+  $('show-mine').setAttribute('aria-pressed', String(!group));
+  $('show-group').setAttribute('aria-pressed', String(group));
+  if (group) showGroup().catch((e) => banner(e.message));
+}
+$('show-mine').addEventListener('click', () => switchGames(false));
+$('show-group').addEventListener('click', () => { groupGames = null; switchGames(true); });
+$('group-player').addEventListener('change', () => showGroup());
 
 // ---------- log form ----------
 function buildChips(container, options, single) {

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Bot 8 Logbook</title>
-  <link rel="stylesheet" href="style.css?v=202612151410">
+  <link rel="stylesheet" href="style.css?v=202612151412">
 </head>
 <body>
   <header class="top">
@@ -51,6 +51,21 @@
     </section>
 
     <section id="games" hidden>
+      <div class="chips switch" role="group" aria-label="Whose games">
+        <button type="button" class="chip" id="show-mine" aria-pressed="true">My games</button>
+        <button type="button" class="chip" id="show-group" aria-pressed="false">Group</button>
+      </div>
+      <div id="group-games" hidden>
+        <div class="games-head">
+          <div>
+            <h2>Group games</h2>
+            <p id="group-count" class="muted small"></p>
+          </div>
+          <select id="group-player" aria-label="Player"></select>
+        </div>
+        <div id="group-table" class="wiki"></div>
+      </div>
+      <div id="my-games">
       <div class="games-head">
         <div>
           <h2>Your games</h2>
@@ -71,6 +86,7 @@
       </div>
       <ul id="game-list" class="games"></ul>
       <p id="no-games" class="muted" hidden>No games yet. Play one, then hit Refresh.</p>
+      </div>
     </section>
     <section id="patches" hidden>
       <div class="wiki-head">
@@ -199,6 +215,6 @@
     associated properties are trademarks or registered trademarks of Riot Games, Inc.
   </footer>
 
-  <script type="module" src="js/app.js?v=202612151410"></script>
+  <script type="module" src="js/app.js?v=202612151412"></script>
 </body>
 </html>

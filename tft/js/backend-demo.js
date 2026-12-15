@@ -1,5 +1,5 @@
 // Demo backend (?demo in the URL): fake data in memory, nothing leaves the browser.
-import { fakeMatches } from './fake.js?v=202612151410';
+import { fakeMatches } from './fake.js?v=202612151412';
 
 export function createDemoBackend() {
   const puuid = 'demo-puuid';
@@ -65,9 +65,12 @@ export function createDemoBackend() {
     async listLogs() {
       return new Map(logs);
     },
+    async listGroup() {
+      return this.exportSource(null);
+    },
     async exportSource(sinceMs) {
       return {
-        players: player?.riot ? [{ uid: player.uid, riot: { puuid } }] : [],
+        players: player?.riot ? [{ uid: player.uid, displayName: player.displayName, riot: { puuid } }] : [],
         matches: matches.filter((m) => !sinceMs || m.gameDatetime >= sinceMs),
         logs: [...logs.values()],
         metaSnapshots: [],
