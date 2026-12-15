@@ -1,24 +1,25 @@
-import { CONTESTED, ECON, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612151444';
+import { CONTESTED, ECON, STREAK, LATE_GAME, econAndStreak, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612151453';
 // Names come from Riot's Data Dragon when it loads, else from the cleaned-up id.
-import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js?v=202612151444';
-import * as compNames from './comp-name.js?v=202612151444';
-import { buildExport } from './export.js?v=202612151444';
-import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612151444';
-import { buildWiki, slug } from './wiki.js?v=202612151444';
-import { pageId, splitFrontmatter } from './markdown.js?v=202612151444';
-import { createPatchesView } from './patches-view.js?v=202612151444';
-import { createWikiView } from './wiki-view.js?v=202612151444';
+import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js?v=202612151453';
+import * as compNames from './comp-name.js?v=202612151453';
+import { compOptions, createCompPicker, knownSpelling } from './comp-picker.js?v=202612151453';
+import { buildExport } from './export.js?v=202612151453';
+import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612151453';
+import { buildWiki, slug } from './wiki.js?v=202612151453';
+import { pageId, splitFrontmatter } from './markdown.js?v=202612151453';
+import { createPatchesView } from './patches-view.js?v=202612151453';
+import { createWikiView } from './wiki-view.js?v=202612151453';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // Until the backend is deployed (config.js backendLive = false), the live site shows the demo.
-const { useEmulators, backendLive } = await import('./config.js?v=202612151444');
+const { useEmulators, backendLive } = await import('./config.js?v=202612151453');
 const backendReady = useEmulators || backendLive;
 const demo = params.has('demo') || !backendReady;
 
 const backend = demo
-  ? (await import('./backend-demo.js?v=202612151444')).createDemoBackend()
-  : (await import('./backend-firebase.js?v=202612151444')).createFirebaseBackend();
+  ? (await import('./backend-demo.js?v=202612151453')).createDemoBackend()
+  : (await import('./backend-firebase.js?v=202612151453')).createFirebaseBackend();
 
 let me = null; // signed-in player
 let games = [];
@@ -202,7 +203,10 @@ function openGame(g) {
     ['Feel', `${log.feel}/5`],
     ['Augments', log.augments.join(', ')],
     ['Contested', labelOf(CONTESTED, log.contested)],
+    ['Early game', labelOf(STREAK, log.streak)],
     ['Econ', labelOf(ECON, log.econ)],
+    ['Pivoted to', log.endComp],
+    ['Went for', log.chased && `${log.chased} 3★${log.chasedHit ? ', hit it' : ", didn't hit"}`],
     ['Got the items', labelOf(ITEMS_GOT, log.itemsGot)],
     ['Decided by', log.deciders.map((d) => labelOf(DECIDERS, d)).join(', ')],
     ['Opener', log.opener],
@@ -219,7 +223,7 @@ function openGame(g) {
     el('h3', {}, 'Log'),
     log ? el('dl', { class: 'facts' }, ...facts.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)]))
       : el('p', { class: 'muted small' }, 'Not logged yet.'),
-    ...(log?.notWhatIPlayed ? [el('p', { class: 'muted small' }, "The final board isn't what they played most of the game.")] : []),
+    ...(log?.notWhatIPlayed && !log.endComp && !log.chased ? [el('p', { class: 'muted small' }, "The final board isn't what they played most of the game.")] : []),
     el('h3', {}, `Lobby${g.lobby.averageRank ? ` · avg ${g.lobby.averageRank}` : ''}`),
     el('ol', { class: 'lobby-boards' }, ...[...g.lobby.boards, { placement: g.placement, comp: g.comp, member: g.player, rank: g.rank, self: true }]
       .sort((a, b) => a.placement - b.placement)
@@ -280,6 +284,8 @@ function setChips(name, values) {
 
 buildChips(chipBox('feel'), [1, 2, 3, 4, 5].map((n) => ({ id: String(n), label: String(n) })), true);
 buildChips(chipBox('contested'), CONTESTED, true);
+buildChips(chipBox('streak'), STREAK, true);
+buildChips(chipBox('lateGame'), LATE_GAME, true);
 buildChips(chipBox('econ'), ECON, true);
 buildChips(chipBox('itemsGot'), ITEMS_GOT, true);
 buildChips(chipBox('deciders'), DECIDERS, false);
@@ -331,13 +337,24 @@ function openLog(match, board) {
   f.aug1.value = augs[0] ?? '';
   f.aug2.value = augs[1] ?? '';
   f.aug3.value = augs[2] ?? '';
-  f.notWhatIPlayed.checked = !!log?.notWhatIPlayed;
+  // Old logs only had a checkbox for this: pick the choice that fits their board.
+  const bigUnits = [...new Map(board.units.filter((u) => u.rarity >= 4).map((u) => [prettyName(u.id), u])).entries()];
+  const gotThreeStar = bigUnits.some(([, u]) => u.star >= 3);
+  setChips('lateGame', log?.lateGame ?? (log?.notWhatIPlayed ? (gotThreeStar ? 'threeStar' : 'pivot') : null));
+  const chased = [...new Set([...bigUnits.sort((a, b) => b[1].star - a[1].star || b[1].items.length - a[1].items.length).map(([n]) => n), log?.chased].filter(Boolean))];
+  buildChips(chipBox('chased'), chased.map((n) => ({ id: n, label: n })), true);
+  setChips('chased', log?.chased);
+  f.endComp.value = log?.endComp ?? '';
+  showLateGame();
+  loadCompList();
   f.opener.value = log?.opener ?? '';
   f.note.value = log?.note ?? '';
   f.slammedEarly.checked = !!log?.slammedEarly;
   setChips('feel', log?.feel);
   setChips('contested', log?.contested);
-  setChips('econ', log?.econ);
+  const early = econAndStreak(log);
+  setChips('streak', early.streak);
+  setChips('econ', early.econ);
   setChips('itemsGot', log?.itemsGot);
   setChips('deciders', log?.deciders);
 
@@ -346,6 +363,42 @@ function openLog(match, board) {
   loadAugmentNames();
   $('log-dialog').showModal();
 }
+
+// Comps for the list: what we played and what our lobbies played, from the Group table's games.
+let compList = [];
+let compListLoaded = false;
+async function loadCompList() {
+  if (compListLoaded) return;
+  try {
+    if (!groupGames) await loadGroupGames();
+    compList = compOptions(groupGames);
+    compListLoaded = true;
+    compPicker.refresh();
+    endPicker.refresh();
+  } catch { /* the field still works as plain text */ }
+}
+const compPicker = createCompPicker($('log-form').comp, { options: () => compList, onChange: () => showNameSuggestion() });
+const endPicker = createCompPicker($('log-form').endComp, { options: () => compList });
+
+/** Shows the follow-up question for the picked late-game choice. */
+function showLateGame() {
+  const late = chipValues('lateGame')[0];
+  $('end-comp').hidden = late !== 'pivot';
+  $('chased').hidden = late !== 'threeStar' || !chipBox('chased').children.length;
+  $('comp-hint').textContent = late === 'pivot' ? 'what you played before the pivot' : 'what you played most of the game';
+}
+chipBox('lateGame').addEventListener('click', (e) => {
+  if (!e.target.closest('.chip')) return;
+  const f = $('log-form');
+  const guess = guessComp(editing.board);
+  if (chipValues('lateGame')[0] === 'pivot') {
+    // The suggested name comes from the final board, so it belongs in "ended on" now.
+    if (!f.endComp.value) f.endComp.value = guess;
+    if (f.comp.value === guess) f.comp.value = '';
+  } else if (!f.comp.value) f.comp.value = f.endComp.value || guess;
+  showLateGame();
+  showNameSuggestion();
+});
 
 // Some augments make it another comp (Double Trouble, hero augments). Ask if the name should say so.
 const keptNames = new Set(); // suggestions the player turned down in this form
@@ -373,19 +426,22 @@ function readForm() {
   const feel = Number(chipValues('feel')[0]);
   if (!feel) throw new Error('Pick how the game felt (1–5).');
   const clean = (s, n) => s.trim().slice(0, n);
+  const late = chipValues('lateGame')[0];
   const log = {
     matchId: editing.match.matchId,
     placement: editing.board.placement,
-    comp: clean(f.comp.value, LIMITS.comp),
+    comp: knownSpelling(compList, clean(f.comp.value, LIMITS.comp)),
     feel,
     augments: [f.aug1.value, f.aug2.value, f.aug3.value].map((a) => clean(a, LIMITS.augment)).filter(Boolean),
-    notWhatIPlayed: f.notWhatIPlayed.checked,
+    notWhatIPlayed: !!late,
     slammedEarly: f.slammedEarly.checked,
     deciders: chipValues('deciders'),
     opener: clean(f.opener.value, LIMITS.opener),
     note: clean(f.note.value, LIMITS.note),
   };
-  for (const key of ['contested', 'econ', 'itemsGot']) {
+  if (late === 'pivot' && f.endComp.value.trim()) log.endComp = knownSpelling(compList, clean(f.endComp.value, LIMITS.comp));
+  if (late === 'threeStar' && chipValues('chased')[0]) log.chased = clean(chipValues('chased')[0], LIMITS.comp);
+  for (const key of ['contested', 'streak', 'lateGame', 'econ', 'itemsGot']) {
     const v = chipValues(key)[0];
     if (v) log[key] = v;
   }
@@ -405,6 +461,9 @@ $('log-form').addEventListener('submit', async (e) => {
   await busy($('log-save'), async () => {
     const saved = await backend.saveLog(me.uid, log, editing.log);
     logs.set(log.matchId, saved);
+    for (const name of [log.comp, log.endComp]) {
+      if (name && knownSpelling(compList, name) === name && !compList.some((o) => o.name === name)) compList.unshift({ name, hint: 'just added' });
+    }
     $('log-dialog').close();
     renderGames();
     banner('Game logged.', true);

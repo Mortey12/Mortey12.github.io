@@ -12,9 +12,26 @@ export const ECON = [
   { id: 'reroll7', label: 'Reroll at 7' },
   { id: 'fast8', label: 'Fast 8' },
   { id: 'fast9', label: 'Fast 9' },
-  { id: 'winStreak', label: 'Win-streak' },
-  { id: 'loseStreak', label: 'Lose-streak' },
 ];
+
+// How the early game went. A way to get to a reroll, Fast 8 or Fast 9, so it is its own question.
+export const STREAK = [
+  { id: 'win', label: 'Win-streak' },
+  { id: 'lose', label: 'Lose-streak' },
+  { id: 'mixed', label: 'No streak' },
+];
+
+// Why the final board isn't what they played most of the game.
+export const LATE_GAME = [
+  { id: 'pivot', label: 'Late-game pivot' },
+  { id: 'threeStar', label: 'Went for a 3★ 4/5-cost' },
+];
+
+/** Logs from before Dec 15, 2026 had the streak as an econ path. -> { econ, streak } */
+export function econAndStreak(log) {
+  const old = { winStreak: 'win', loseStreak: 'lose' }[log?.econ];
+  return { econ: old ? null : log?.econ ?? null, streak: log?.streak ?? old ?? null };
+}
 
 export const ITEMS_GOT = [
   { id: 'yes', label: 'Yes' },

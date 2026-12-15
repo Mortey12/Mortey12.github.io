@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Bot 8 Logbook</title>
-  <link rel="stylesheet" href="style.css?v=202612151444">
+  <link rel="stylesheet" href="style.css?v=202612151453">
 </head>
 <body>
   <header class="top">
@@ -190,10 +190,21 @@
       </header>
       <p id="log-sub" class="muted small"></p>
 
-      <label>Comp played <span class="muted small">what you played most of the game</span>
+      <label>Comp played <span id="comp-hint" class="muted small">what you played most of the game</span>
         <input name="comp" maxlength="60" required>
       </label>
-      <label class="check"><input type="checkbox" name="notWhatIPlayed"> Final board isn't what I played (pivot or high roll)</label>
+
+      <fieldset>
+        <legend>Did you change it late? <span class="muted small">leave empty if not</span></legend>
+        <div class="chips" data-name="lateGame" data-single></div>
+      </fieldset>
+      <label id="end-comp" hidden>What did you end on? <span class="muted small">filled in from your final board</span>
+        <input name="endComp" maxlength="60">
+      </label>
+      <fieldset id="chased" hidden>
+        <legend>Which champion did you go for?</legend>
+        <div class="chips" data-name="chased" data-single></div>
+      </fieldset>
 
       <fieldset>
         <legend>How did it feel? <span class="muted small">1 = miserable, 5 = in control</span></legend>
@@ -213,6 +224,11 @@
       <fieldset>
         <legend>Contested?</legend>
         <div class="chips" data-name="contested" data-single></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Early game</legend>
+        <div class="chips" data-name="streak" data-single></div>
       </fieldset>
 
       <fieldset>
@@ -253,6 +269,6 @@
     associated properties are trademarks or registered trademarks of Riot Games, Inc.
   </footer>
 
-  <script type="module" src="js/app.js?v=202612151444"></script>
+  <script type="module" src="js/app.js?v=202612151453"></script>
 </body>
 </html>

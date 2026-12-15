@@ -5,9 +5,9 @@
 // Games stay in Firestore; these pages are the summary layer the group reads,
 // links and writes its own notes under (see NOTES_MARKER).
 
-import { ECON, DECIDERS, CONTESTED, ITEMS_GOT } from './schema.js?v=202612151444';
-import { REFERENCE } from './reference.js?v=202612151444';
-import { namedAfterAugment } from './comp-name.js?v=202612151444';
+import { ECON, STREAK, DECIDERS, CONTESTED, ITEMS_GOT } from './schema.js?v=202612151453';
+import { REFERENCE } from './reference.js?v=202612151453';
+import { namedAfterAugment } from './comp-name.js?v=202612151453';
 
 export const NOTES_MARKER = '<!-- Our notes: everything below this line is kept when the wiki is rebuilt -->';
 
@@ -251,6 +251,8 @@ export function buildWiki(exports, { noRatesFor = [], patchOf, patches: patchInf
       if (feel != null) lines.push(`- Feel: ${feel} / 5`);
       const econ = counts(logs.map((r) => r.log.econ));
       if (econ.length) lines.push(`- Econ: ${fmt(econ, ECON)}`);
+      const streak = counts(logs.map((r) => r.log.streak));
+      if (streak.length) lines.push(`- Early game: ${fmt(streak, STREAK)}`);
       const got = counts(logs.map((r) => r.log.itemsGot));
       if (got.length) lines.push(`- Got the items: ${fmt(got, ITEMS_GOT)}`);
       const said = counts(logs.map((r) => r.log.contested));
@@ -259,8 +261,12 @@ export function buildWiki(exports, { noRatesFor = [], patchOf, patches: patchInf
       if (slam) lines.push(`- Slammed early: ${slam}`);
       const dec = counts(logs.flatMap((r) => r.log.deciders ?? []));
       if (dec.length) lines.push(`- What decided it: ${fmt(dec, DECIDERS)}`);
-      const pivots = logs.filter((r) => r.log.notWhatIPlayed).length;
-      if (pivots) lines.push(`- Final board was not what they played: ${pivots}`);
+      const ended = counts(logs.map((r) => r.log.endComp));
+      if (ended.length) lines.push(`- Pivoted late to: ${ended.map(([c, n]) => `${c} ×${n}`).join(', ')}`);
+      const chases = [...groupBy(logs.filter((r) => r.log.chased), (r) => r.log.chased)];
+      if (chases.length) lines.push(`- Went for 3★: ${chases.map(([c, rs]) => `${c} ×${rs.length} (hit ${rs.filter((r) => r.log.chasedHit).length})`).join(', ')}`);
+      const other = logs.filter((r) => r.log.notWhatIPlayed && !r.log.endComp && !r.log.chased).length;
+      if (other) lines.push(`- Final board was not what they played: ${other}`);
       lines.push('');
     }
 

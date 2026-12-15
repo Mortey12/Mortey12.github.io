@@ -4,9 +4,10 @@
 //
 // Players are aliased (P1, P2, ...) so findings compare situations, never people.
 
-import { lobbyAverage, rankLabel } from './ranks.js?v=202612151444';
-import { carryUnit } from './comp-name.js?v=202612151444';
-import { patchFor, PATCHES } from './patches.js?v=202612151444';
+import { lobbyAverage, rankLabel } from './ranks.js?v=202612151453';
+import { econAndStreak } from './schema.js?v=202612151453';
+import { carryUnit } from './comp-name.js?v=202612151453';
+import { patchFor, PATCHES } from './patches.js?v=202612151453';
 
 export const EXPORT_VERSION = 1;
 
@@ -131,11 +132,15 @@ export function buildExport({ players, matches, logs, metaSnapshots = [], sinceM
           feel: log.feel ?? null,
           augments: log.augments ?? [],
           contested: log.contested ?? null,
-          econ: log.econ ?? null,
+          ...econAndStreak(log), // econ, streak
           itemsGot: log.itemsGot ?? null,
           slammedEarly: log.slammedEarly ?? null,
           deciders: log.deciders ?? [],
           notWhatIPlayed: log.notWhatIPlayed ?? false,
+          lateGame: log.lateGame ?? null,
+          endComp: log.endComp || null,
+          chased: log.chased || null,
+          chasedHit: log.chased ? (board.units ?? []).some((u) => name(u.id) === log.chased && (u.star ?? 0) >= 3) : null,
           opener: log.opener || null,
           note: log.note || null,
         },
@@ -162,10 +167,12 @@ export function buildExport({ players, matches, logs, metaSnapshots = [], sinceM
       'lobby.ranksByPlacement': 'Rank + LP of each anonymous board, 1st to 8th, looked up when the game was imported (games older than 6 h at import have "?"). "self" = this player.',
       highRoll: 'Board has a 3-star 4- or 5-cost: won by a high roll, not the comp. Treat apart when judging comps.',
       'lobby.boards': 'The other 7 boards: guessed comp, placement, level, rank, highRoll. Opponent data for lobby comp stats.',
-      'log.notWhatIPlayed': 'Player says the final board is not what they played (pivot / high roll): trust log.comp over the board.',
+      'log.notWhatIPlayed': 'Player says the final board is not what they played (late-game pivot, or went for a 3-star 4/5-cost): trust log.comp over the board.',
+      'log.lateGame': 'pivot (log.endComp = what they ended on) | threeStar (log.chased = the 4/5-cost they went for, log.chasedHit = got it to 3 stars).',
+      'log.streak': 'Early game: win | lose | mixed. A way to get to the econ path, not a path itself.',
       'log.contested': 'Player-reported contest: none | one | twoPlus.',
       'log.feel': '1 = miserable, 5 = in control.',
-      'log.econ': 'reroll5 | reroll6 | reroll7 | fast8 | fast9 | winStreak | loseStreak.',
+      'log.econ': 'reroll5 | reroll6 | reroll7 | fast8 | fast9.',
       'log.itemsGot': 'Got the items they wanted: yes | partly | no.',
       'log.augments': 'Written by the player. No augment data comes from the Riot API.',
       patch: 'TFT patch or B patch (19.1b) by game date (Riot sends no patch number since the new client).',
