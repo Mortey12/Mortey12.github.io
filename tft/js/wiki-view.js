@@ -1,6 +1,6 @@
 // Wiki tab: shows pages built by wiki.js (shared in Firestore) and one shared,
 // live-updating notes box per page that the whole group edits.
-import { render, splitFrontmatter, pageId } from './markdown.js?v=202612151412';
+import { render, splitFrontmatter, pageId } from './markdown.js?v=202612151428';
 
 const $ = (id) => document.getElementById(id);
 const toMs = (t) => (typeof t?.toMillis === 'function' ? t.toMillis() : typeof t === 'number' ? t : null);
@@ -106,10 +106,21 @@ export function createWikiView({ backend, getMe, banner, busy, build }) {
       html = html.replace(/<\/h2>/, `</h2>${also}`);
     }
     article.innerHTML = html;
+    if (id === 'index') showStrayNotes(article);
     document.title = `${page.title} · Bot 8 Logbook`;
     $('wiki-notes').hidden = false;
     watch(id);
     window.scrollTo(0, 0);
+  }
+
+  // Notes belong to a page name. When a comp gets a new name, its old notes would be hard to find.
+  async function showStrayNotes(article) {
+    const ids = await backend.notedPages().catch(() => []);
+    const paths = new Set(state?.paths ?? []);
+    const stray = ids.filter((id) => id !== 'index' && !paths.has(id));
+    if (!stray.length || currentId !== 'index') return;
+    const path = (id) => id.replace(/~/g, '/');
+    article.insertAdjacentHTML('beforeend', render(`## Notes on old page names\n\nCopy these to the page with the new name.\n\n${stray.map((id) => `- [[${path(id)}]]`).join('\n')}`));
   }
 
   function hide() {

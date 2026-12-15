@@ -1,23 +1,24 @@
-import { CONTESTED, ECON, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612151412';
+import { CONTESTED, ECON, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612151428';
 // Names come from Riot's Data Dragon when it loads, else from the cleaned-up id.
-import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js?v=202612151412';
-import { buildExport } from './export.js?v=202612151412';
-import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612151412';
-import { buildWiki } from './wiki.js?v=202612151412';
-import { pageId, splitFrontmatter } from './markdown.js?v=202612151412';
-import { createPatchesView } from './patches-view.js?v=202612151412';
-import { createWikiView } from './wiki-view.js?v=202612151412';
+import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js?v=202612151428';
+import * as compNames from './comp-name.js?v=202612151428';
+import { buildExport } from './export.js?v=202612151428';
+import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612151428';
+import { buildWiki } from './wiki.js?v=202612151428';
+import { pageId, splitFrontmatter } from './markdown.js?v=202612151428';
+import { createPatchesView } from './patches-view.js?v=202612151428';
+import { createWikiView } from './wiki-view.js?v=202612151428';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // Until the backend is deployed (config.js backendLive = false), the live site shows the demo.
-const { useEmulators, backendLive } = await import('./config.js?v=202612151412');
+const { useEmulators, backendLive } = await import('./config.js?v=202612151428');
 const backendReady = useEmulators || backendLive;
 const demo = params.has('demo') || !backendReady;
 
 const backend = demo
-  ? (await import('./backend-demo.js?v=202612151412')).createDemoBackend()
-  : (await import('./backend-firebase.js?v=202612151412')).createFirebaseBackend();
+  ? (await import('./backend-demo.js?v=202612151428')).createDemoBackend()
+  : (await import('./backend-firebase.js?v=202612151428')).createFirebaseBackend();
 
 let me = null; // signed-in player
 let games = [];
@@ -35,12 +36,9 @@ function timeAgo(ms) {
   return `${Math.round(h / 24)} days ago`;
 }
 
-/** Best guess at a comp name: strongest trait + main carry (unit holding the most items). */
-export function guessComp(p) {
-  const trait = [...(p.traits ?? [])].sort((a, b) => b.style - a.style || b.units - a.units)[0];
-  const carry = [...(p.units ?? [])].sort((a, b) => b.items.length - a.items.length || b.star - a.star)[0];
-  return [trait && prettyName(trait.id), carry && prettyName(carry.id)].filter(Boolean).join(' ') || 'Unknown comp';
-}
+// Comp names: rules in comp-name.js, shared with the Discord bot.
+const guessComp = (board) => compNames.guessComp(board, prettyName);
+const compName = (board, log) => compNames.compName(board, log, prettyName);
 
 function myBoard(match) {
   return match.participants.find((p) => p.puuid && p.puuid === me?.riot?.puuid);
@@ -130,7 +128,7 @@ function renderGames() {
       el('li', { class: 'game' },
         el('div', { class: `place ${placeClass}` }, String(place)),
         el('div', { class: 'game-main' },
-          el('div', { class: 'game-title' }, log?.comp || guessComp(board)),
+          el('div', { class: 'game-title' }, compName(board, log)),
           el('div', { class: 'game-meta' },
             `${queue} · Set ${match.setNumber ?? '?'} · level ${board.level} · ${timeAgo(match.gameDatetime)}`,
             log ? el('span', { class: 'logged' }, ' · ✓ logged') : null),
@@ -165,7 +163,7 @@ async function showGroup() {
   if (!groupGames) {
     $('group-table').replaceChildren(el('p', { class: 'muted' }, 'Loading…'));
     const [source, patches] = await Promise.all([backend.listGroup(), patchesView.load(), loadGameData()]);
-    groupGames = buildExport({ ...source, patches, showNames: true, setNumber: CURRENT_SET, name: prettyName, guessComp }).games;
+    groupGames = buildExport({ ...source, patches, showNames: true, setNumber: CURRENT_SET, name: prettyName, guessComp, compName }).games;
     const picked = $('group-player').value;
     const names = [...new Set(groupGames.map((g) => g.player))].sort((a, b) => a.localeCompare(b));
     $('group-player').replaceChildren(el('option', { value: '' }, 'Everyone'), ...names.map((n) => el('option', { value: n }, n)));
@@ -236,7 +234,7 @@ function openLog(match, board) {
   $('log-title').textContent = `Log game · ${board.placement}${['st', 'nd', 'rd'][board.placement - 1] ?? 'th'} place`;
   $('log-sub').textContent = `${new Date(match.gameDatetime).toLocaleString()} · ${match.matchId}`;
 
-  f.comp.value = log?.comp ?? guessComp(board);
+  f.comp.value = compName(board, log);
   const augs = log?.augments ?? []; // only what the player wrote; never from the API
   f.aug1.value = augs[0] ?? '';
   f.aug2.value = augs[1] ?? '';
@@ -251,9 +249,32 @@ function openLog(match, board) {
   setChips('itemsGot', log?.itemsGot);
   setChips('deciders', log?.deciders);
 
+  keptNames.clear();
+  showNameSuggestion();
   loadAugmentNames();
   $('log-dialog').showModal();
 }
+
+// Some augments make it another comp (Double Trouble, hero augments). Ask if the name should say so.
+const keptNames = new Set(); // suggestions the player turned down in this form
+function showNameSuggestion() {
+  const f = $('log-form');
+  const augments = [f.aug1.value, f.aug2.value, f.aug3.value];
+  const s = compNames.suggestCompName(editing.board, f.comp.value, augments.filter((a) => !keptNames.has(a)), prettyName);
+  const box = $('name-suggestion');
+  box.hidden = !s;
+  if (!s) return box.replaceChildren();
+  const comp = s.comp.slice(0, LIMITS.comp);
+  box.replaceChildren(
+    el('span', {}, `${s.augment} changes the comp. Rename it to "${comp}"?`),
+    el('button', { type: 'button', class: 'btn primary', onclick: () => { f.comp.value = comp; showNameSuggestion(); } }, 'Rename'),
+    el('button', {
+      type: 'button', class: 'btn',
+      onclick: () => { augments.filter((a) => a.trim()).forEach((a) => keptNames.add(a)); showNameSuggestion(); },
+    }, 'Keep name'),
+  );
+}
+for (const name of ['comp', 'aug1', 'aug2', 'aug3']) $('log-form')[name].addEventListener('input', showNameSuggestion);
 
 function readForm() {
   const f = $('log-form');
@@ -355,7 +376,7 @@ $('export').addEventListener('click', (e) => busy(e.currentTarget, async () => {
   const sinceMs = days ? Date.now() - days * 24 * 60 * 60 * 1000 : null;
   await loadGameData(); // official names when available
   const [source, patches] = await Promise.all([backend.exportSource(sinceMs), patchesView.load()]);
-  const data = buildExport({ ...source, patches, sinceMs, setNumber: CURRENT_SET, name: prettyName, guessComp });
+  const data = buildExport({ ...source, patches, sinceMs, setNumber: CURRENT_SET, name: prettyName, guessComp, compName });
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const a = el('a', { href: URL.createObjectURL(blob), download: `tft-export-${new Date().toISOString().slice(0, 10)}.json` });
   document.body.append(a);
@@ -402,7 +423,7 @@ async function autoRefresh() {
 async function buildWikiPages() {
   await loadGameData();
   const [source, patches] = await Promise.all([backend.exportSource(null), patchesView.load()]);
-  const data = buildExport({ ...source, patches, showNames: true, setNumber: CURRENT_SET, name: prettyName, guessComp });
+  const data = buildExport({ ...source, patches, showNames: true, setNumber: CURRENT_SET, name: prettyName, guessComp, compName });
   const pages = Object.entries(buildWiki([data], { noRatesFor: LEGEND_AUGMENTS, patches })).map(([path, md]) => ({
     id: pageId(path), path, md,
     title: /^# (.*)$/m.exec(md)?.[1] ?? path,

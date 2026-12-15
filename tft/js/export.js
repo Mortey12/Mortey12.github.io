@@ -4,8 +4,9 @@
 //
 // Players are aliased (P1, P2, ...) so findings compare situations, never people.
 
-import { lobbyAverage, rankLabel } from './ranks.js?v=202612151412';
-import { patchFor, PATCHES } from './patches.js?v=202612151412';
+import { lobbyAverage, rankLabel } from './ranks.js?v=202612151428';
+import { carryUnit } from './comp-name.js?v=202612151428';
+import { patchFor, PATCHES } from './patches.js?v=202612151428';
 
 export const EXPORT_VERSION = 1;
 
@@ -54,8 +55,9 @@ const tsToMs = (t) => (typeof t?.toMillis === 'function' ? t.toMillis() : typeof
  * @param {Array} [input.patches]  patches and B patches ({ name, set, from })
  * @param {(id: string) => string} [input.name]  id -> display name
  * @param {(board: object) => string} [input.guessComp]
+ * @param {(board: object, log: object|null) => string} [input.compName]  the player's own name, else the guess
  */
-export function buildExport({ players, matches, logs, metaSnapshots = [], sinceMs = null, setNumber = null, patches = PATCHES, showNames = false, name = (x) => x, guessComp = () => null }) {
+export function buildExport({ players, matches, logs, metaSnapshots = [], sinceMs = null, setNumber = null, patches = PATCHES, showNames = false, name = (x) => x, guessComp = () => null, compName = (board, log) => log?.comp || guessComp(board) }) {
   // Stable aliases: order by first-seen, then uid.
   const ordered = [...players].sort(
     (a, b) => (tsToMs(a.createdAt) ?? 0) - (tsToMs(b.createdAt) ?? 0) || String(a.uid).localeCompare(String(b.uid)),
@@ -94,7 +96,8 @@ export function buildExport({ players, matches, logs, metaSnapshots = [], sinceM
         goldLeft: board.goldLeft ?? null,
         lastRound: board.lastRound ?? null,
         compGuess: guessComp(board),
-        comp: log?.comp || guessComp(board),
+        comp: compName(board, log),
+        carryItems: (carryUnit(board)?.items ?? []).map(name),
         highRoll: isHighRoll(board),
         units: (board.units ?? []).map((u) => ({
           name: name(u.id), id: u.id, star: u.star ?? null, rarity: u.rarity ?? null, items: (u.items ?? []).map(name),

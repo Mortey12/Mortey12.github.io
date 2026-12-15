@@ -1,5 +1,5 @@
 // Demo backend (?demo in the URL): fake data in memory, nothing leaves the browser.
-import { fakeMatches } from './fake.js?v=202612151412';
+import { fakeMatches } from './fake.js?v=202612151428';
 
 export function createDemoBackend() {
   const puuid = 'demo-puuid';
@@ -87,6 +87,9 @@ export function createDemoBackend() {
       await wait(300);
       wiki.pages = new Map(pages.map((p) => [p.id, { ...p, builtAt: Date.now() }]));
       wiki.state = { builtAt: Date.now(), builtBy, games, paths: pages.map((p) => p.id) };
+    },
+    async notedPages() {
+      return [...wiki.notes].filter(([, n]) => n.text?.trim()).map(([id]) => id);
     },
     watchNote(id, cb) {
       const fn = () => cb(wiki.notes.get(id) ?? null);

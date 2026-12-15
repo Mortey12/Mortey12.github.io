@@ -5,11 +5,12 @@
 // Games stay in Firestore; these pages are the summary layer the group reads,
 // links and writes its own notes under (see NOTES_MARKER).
 
-import { ECON, DECIDERS, CONTESTED, ITEMS_GOT } from './schema.js?v=202612151412';
+import { ECON, DECIDERS, CONTESTED, ITEMS_GOT } from './schema.js?v=202612151428';
+import { namedAfterAugment } from './comp-name.js?v=202612151428';
 
 export const NOTES_MARKER = '<!-- Our notes: everything below this line is kept when the wiki is rebuilt -->';
 
-export const normName = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+export const normName = (s) => String(s ?? '').toLowerCase().replace(/k\/da/g, 'kda').replace(/[^a-z0-9]+/g, ' ').trim();
 export const slug = (s) => normName(s).replace(/ /g, '-') || 'unknown';
 
 const label = (list, id) => list.find((x) => x.id === id)?.label ?? id;
@@ -60,7 +61,7 @@ function groupBy(rows, keyFn) {
   return m;
 }
 
-/** Carry = unit holding the most items (same rule as stats.js carryUnit). */
+/** For old exports without carryItems: the unit holding the most items. */
 const carryOf = (units) => [...(units ?? [])].sort((a, b) => (b.items?.length ?? 0) - (a.items?.length ?? 0) || (b.star ?? 0) - (a.star ?? 0))[0];
 
 /**
@@ -93,7 +94,7 @@ export function collectRows(exports, { patchOf = (g) => g.patch ?? g.clientPatch
         exclude: Boolean(g.highRoll) && !loggedComp,
         highRoll: Boolean(g.highRoll),
         items: (g.units ?? []).flatMap((u) => u.items ?? []),
-        carryItems: carryOf(g.units)?.items ?? [],
+        carryItems: g.carryItems ?? carryOf(g.units)?.items ?? [],
         othersSharingCore: g.lobby?.othersSharingCore ?? null,
         log,
       });
@@ -121,6 +122,8 @@ function compKeys(member) {
   const votes = new Map();
   for (const r of member) {
     if (!r.compGuess || r.log?.notWhatIPlayed) continue;
+    // "Double Trouble Vayne" is its own comp: opponents' boards don't show the augment.
+    if (namedAfterAugment(r.comp)) continue;
     const g = normName(r.compGuess);
     if (!votes.has(g)) votes.set(g, []);
     votes.get(g).push(normName(r.comp));

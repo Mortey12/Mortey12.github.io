@@ -43,5 +43,5 @@ export const LIMITS = { comp: 60, augment: 60, augments: 3, opener: 200, note: 5
 export const LEGEND_AUGMENTS = [];
 
 // The set the wiki, export and bot look at. Older games stay stored but are left out.
-// On a new set: change this, CURRENT_SET in functions/lib/stats.js, the patches in patches.js and the header in index.html.
+// On a new set: change this, CURRENT_SET in functions/lib/stats.js, the names in comp-name.js (both copies), the patches in patches.js and the header in index.html.
 export const CURRENT_SET = 19;

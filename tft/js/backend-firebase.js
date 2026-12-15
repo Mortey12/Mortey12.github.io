@@ -10,7 +10,7 @@ import {
 import {
   getFunctions, connectFunctionsEmulator, httpsCallable,
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-functions.js';
-import { firebaseConfig, functionsRegion, discordAuthUrl, useEmulators } from './config.js?v=202612151412';
+import { firebaseConfig, functionsRegion, discordAuthUrl, useEmulators } from './config.js?v=202612151428';
 
 export function createFirebaseBackend() {
   const app = initializeApp(firebaseConfig);
@@ -142,6 +142,11 @@ export function createFirebaseBackend() {
         await b.commit();
       }
       await setDoc(doc(db, 'wikiMeta', 'state'), { builtAt: serverTimestamp(), builtBy, games, paths: [...ids] });
+    },
+    /** Ids of pages that have notes. */
+    async notedPages() {
+      const snap = await getDocs(collection(db, 'wikiNotes'));
+      return snap.docs.filter((d) => d.data().text?.trim()).map((d) => d.id);
     },
     /** Live note for a page: calls back with { text, version, updatedAt, updatedByName } or null. */
     watchNote(id, cb) {
