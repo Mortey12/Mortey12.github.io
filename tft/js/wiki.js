@@ -5,8 +5,9 @@
 // Games stay in Firestore; these pages are the summary layer the group reads,
 // links and writes its own notes under (see NOTES_MARKER).
 
-import { ECON, DECIDERS, CONTESTED, ITEMS_GOT } from './schema.js?v=202612151428';
-import { namedAfterAugment } from './comp-name.js?v=202612151428';
+import { ECON, DECIDERS, CONTESTED, ITEMS_GOT } from './schema.js?v=202612151434';
+import { REFERENCE } from './reference.js?v=202612151434';
+import { namedAfterAugment } from './comp-name.js?v=202612151434';
 
 export const NOTES_MARKER = '<!-- Our notes: everything below this line is kept when the wiki is rebuilt -->';
 
@@ -83,6 +84,7 @@ export function collectRows(exports, { patchOf = (g) => g.patch ?? g.clientPatch
       const log = g.log ?? null;
       const loggedComp = Boolean(log && g.comp && g.comp !== g.compGuess);
       member.push({
+        board: key,
         patch,
         date: g.date,
         player: g.player,
@@ -93,7 +95,9 @@ export function collectRows(exports, { patchOf = (g) => g.patch ?? g.clientPatch
         // Same rule as the bot: an unlabelled high roll says more about luck than the comp.
         exclude: Boolean(g.highRoll) && !loggedComp,
         highRoll: Boolean(g.highRoll),
-        items: (g.units ?? []).flatMap((u) => u.items ?? []),
+        matchId: g.matchId,
+        items: (g.units ?? []).flatMap(givenItems),
+        holders: (g.units ?? []).filter((u) => u.items?.length),
         carryItems: g.carryItems ?? carryOf(g.units)?.items ?? [],
         othersSharingCore: g.lobby?.othersSharingCore ?? null,
         log,
@@ -103,7 +107,7 @@ export function collectRows(exports, { patchOf = (g) => g.patch ?? g.clientPatch
         const lk = `${g.matchId}_${b.placement}`;
         if (seenLobby.has(lk)) continue;
         seenLobby.add(lk);
-        lobby.push({ patch, placement: b.placement, comp: b.comp || 'Unknown comp', exclude: Boolean(b.highRoll) });
+        lobby.push({ board: lk, patch, placement: b.placement, comp: b.comp || 'Unknown comp', exclude: Boolean(b.highRoll), holders: b.holders ?? [] });
       }
     }
   }
@@ -138,6 +142,21 @@ function compKeys(member) {
     return (isGuess && guessTo.get(n)) || n;
   };
 }
+
+/** Items a unit was given. The other two on Thief's Gloves are random, so they say nothing. */
+const givenItems = (u) => {
+  const items = u.items ?? [];
+  const gloves = items.filter((i) => /thief.?s\s*gloves/i.test(i));
+  return gloves.length ? gloves : items;
+};
+const starred = (u) => `${u.name}${u.star ? ' ' + '★'.repeat(u.star) : ''}`;
+
+/** One row per champion holding the item on each board. */
+const holding = (rows, item) => rows.flatMap((r) => (r.holders ?? [])
+  .filter((u) => givenItems(u).includes(item)).map((u) => ({ ...r, unit: u })));
+
+/** Link that opens the full board (app.js catches #wiki/game/...). */
+const gameLink = (r, text) => (r.matchId ? `[[game/${r.matchId}/${slug(r.player)}|${text}]]` : text);
 
 const link = (folder, name) => `[[${folder}/${slug(name)}|${name}]]`;
 
@@ -206,6 +225,7 @@ export function buildWiki(exports, { noRatesFor = [], patchOf, patches: patchInf
     const lines = [
       ...frontmatter({ type: 'comp', aliases, tags: ['tft/comp'], patches: compPatches }),
       ...header(title),
+      ...REFERENCE.traits.filter((t) => t.match.test(title)).flatMap((t) => [`[${t.label}](${t.url}) (Little Buddy Bot)`, '']),
       '## By patch', '',
       ...table(['Patch', 'Our games', 'Avg', 'Top 4', '1st', 'Who', 'Lobby boards', 'Lobby avg', 'Lobby top 4'],
         compPatches.map((p) => {
@@ -252,7 +272,7 @@ export function buildWiki(exports, { noRatesFor = [], patchOf, patches: patchInf
 
     lines.push('## Our games', '', ...table(['Player', 'Place', 'Patch', 'Date', 'Logged'],
       [...all].sort((a, b) => String(b.date).localeCompare(String(a.date)))
-        .map((r) => [r.player, ordinal(r.placement), r.patch, String(r.date ?? '').slice(0, 10), r.exclude ? 'high roll, not counted' : r.log ? 'yes' : 'no'])));
+        .map((r) => [r.player, gameLink(r, ordinal(r.placement)), r.patch, String(r.date ?? '').slice(0, 10), r.exclude ? 'high roll, not counted' : r.log ? 'yes' : 'no'])));
 
     const quotes = ours.filter((r) => r.log && (r.log.note || r.log.opener))
       .sort((a, b) => String(b.date).localeCompare(String(a.date)));
@@ -278,6 +298,13 @@ export function buildWiki(exports, { noRatesFor = [], patchOf, patches: patchInf
       '## On our boards', '',
       ...table(['Patch', 'Games', 'Avg', 'Top 4'],
         patches.filter((p) => rows.some((r) => r.patch === p)).map((p) => { const s = stats(rows.filter((r) => r.patch === p)); return [p, s.games, s.avg, s.top4]; })),
+      '## Which champion held it', '',
+      'Lobby = opponent boards in our games, without names. High rolls left out.', '',
+      ...championTable(holding(rows, item), holding(usableLobby, item)),
+      '## Games it was in', '', 'Click the place to see the whole board.', '',
+      ...table(['Place', 'Champion', 'With', 'Comp', 'Player', 'Patch', 'Date'],
+        holding(rows, item).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 40).map((r) => [
+          gameLink(r, ordinal(r.placement)), starred(r.unit), otherItems(r.unit, item), compLink(r.key), r.player, r.patch, String(r.date ?? '').slice(0, 10)])),
       '## On the carry of', '',
       ...listWithAvg([...carriers], (key) => compLink(key)),
       ...notesFooter(),
@@ -292,6 +319,7 @@ export function buildWiki(exports, { noRatesFor = [], patchOf, patches: patchInf
     const lines = [
       ...frontmatter({ type: 'augment', tags: ['tft/augment'] }),
       ...header(aug),
+      ...(REFERENCE.augments[normName(aug)] ? [`[What it can give: loot table](${REFERENCE.augments[normName(aug)]}) (Little Buddy Bot)`, ''] : []),
       hide ? '_Legend augment: no placements shown (Riot policy)._' : 'From our logs only. No augment data comes from the Riot API.', '',
       '## Picked', '',
       ...table(hide ? ['Patch', 'Times'] : ['Patch', 'Times', 'Avg', 'Top 4'],
@@ -356,9 +384,33 @@ export function buildWiki(exports, { noRatesFor = [], patchOf, patches: patchInf
     '## Comps', '', ...listing('comps', of('comps')), '',
     '## Items', '', ...listing('items', of('items')), '',
     '## Augments', '', ...listing('augments', of('augments')), '',
+    '## Odds and loot tables', '', 'On Little Buddy Bot, a fan site. Check the patch shown there.', '',
+    ...REFERENCE.general.map((r) => `- [${r.label}](${r.url})`), '',
   ].join('\n');
 
   return pages;
+}
+
+/** The holder's other items, so a build can be read off the row. */
+function otherItems(u, item) {
+  const rest = [...givenItems(u)];
+  rest.splice(rest.indexOf(item), 1);
+  return rest.join(', ') || null;
+}
+
+/** Champion rows for an item: our games next to the lobby's, most used first. */
+function championTable(ours, lobby) {
+  // Two copies of a champion with the item on one board count once.
+  const perBoard = (rows) => [...new Map(rows.map((r) => [r.board, r])).values()];
+  const by = groupBy([...ours.map((r) => ({ ...r, mine: true })), ...lobby], (r) => r.unit.name);
+  const list = [...by].map(([name, rows]) => {
+    const mine = perBoard(rows.filter((r) => r.mine));
+    return { name, mine, o: stats(mine), l: stats(perBoard(rows.filter((r) => !r.mine))) };
+  }).sort((a, b) => b.o.games - a.o.games || b.l.games - a.l.games || a.name.localeCompare(b.name));
+  // Champions only the lobby used: 2+ boards, so one odd board doesn't fill the table.
+  const shown = list.filter((c) => c.o.games || c.l.games >= 2).slice(0, 20);
+  return table(['Champion', 'Our games', 'Avg', 'Top 4', 'Who', 'Lobby boards', 'Lobby avg', 'Lobby top 4'],
+    shown.map((c) => [c.name, c.o.games, c.o.avg, c.o.top4, who(c.mine), c.l.games, c.l.avg, c.l.top4]));
 }
 
 /** "- [[x]] ×3 (avg 3.3)", most used first. Names in `hideRates` (or '*') get no avg. */

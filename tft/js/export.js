@@ -4,9 +4,9 @@
 //
 // Players are aliased (P1, P2, ...) so findings compare situations, never people.
 
-import { lobbyAverage, rankLabel } from './ranks.js?v=202612151428';
-import { carryUnit } from './comp-name.js?v=202612151428';
-import { patchFor, PATCHES } from './patches.js?v=202612151428';
+import { lobbyAverage, rankLabel } from './ranks.js?v=202612151434';
+import { carryUnit } from './comp-name.js?v=202612151434';
+import { patchFor, PATCHES } from './patches.js?v=202612151434';
 
 export const EXPORT_VERSION = 1;
 
@@ -119,6 +119,8 @@ export function buildExport({ players, matches, logs, metaSnapshots = [], sinceM
               level: p.level ?? null,
               rank: rankLabel(p.rank),
               highRoll: isHighRoll(p),
+              // Who held which items, for the item pages. Units without items are left out.
+              holders: (p.units ?? []).filter((u) => u.items?.length).map((u) => ({ name: name(u.id), star: u.star ?? null, items: u.items.map(name) })),
               member: membersHere.includes(p) ? aliasByUid.get(uidByPuuid.get(p.puuid)) : null,
             })),
           othersSharingCore: contest.othersSharingCore,
