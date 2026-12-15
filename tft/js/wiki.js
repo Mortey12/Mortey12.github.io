@@ -5,7 +5,7 @@
 // Games stay in Firestore; these pages are the summary layer the group reads,
 // links and writes its own notes under (see NOTES_MARKER).
 
-import { ECON, DECIDERS, CONTESTED, ITEMS_GOT } from './schema.js?v=202612151252';
+import { ECON, DECIDERS, CONTESTED, ITEMS_GOT } from './schema.js?v=202612151305';
 
 export const NOTES_MARKER = '<!-- Our notes: everything below this line is kept when the wiki is rebuilt -->';
 
@@ -64,7 +64,7 @@ const carryOf = (units) => [...(units ?? [])].sort((a, b) => (b.items?.length ??
  * (the anonymous other boards). Duplicate games across overlapping exports
  * are dropped.
  */
-export function collectRows(exports, { patchOf = (g) => g.clientPatch ?? 'unknown' } = {}) {
+export function collectRows(exports, { patchOf = (g) => g.patch ?? g.clientPatch ?? 'unknown' } = {}) {
   const member = [];
   const lobby = [];
   const seenGame = new Set();

@@ -1,22 +1,22 @@
-import { CONTESTED, ECON, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS } from './schema.js?v=202612151252';
+import { CONTESTED, ECON, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612151305';
 // Names come from Riot's Data Dragon when it loads, else from the cleaned-up id.
-import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js?v=202612151252';
-import { buildExport } from './export.js?v=202612151252';
-import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612151252';
-import { buildWiki } from './wiki.js?v=202612151252';
-import { pageId, splitFrontmatter } from './markdown.js?v=202612151252';
-import { createWikiView } from './wiki-view.js?v=202612151252';
+import { displayName as prettyName, loadGameData, getAugmentNames } from './names.js?v=202612151305';
+import { buildExport } from './export.js?v=202612151305';
+import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612151305';
+import { buildWiki } from './wiki.js?v=202612151305';
+import { pageId, splitFrontmatter } from './markdown.js?v=202612151305';
+import { createWikiView } from './wiki-view.js?v=202612151305';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // Until the backend is deployed (config.js backendLive = false), the live site shows the demo.
-const { useEmulators, backendLive } = await import('./config.js?v=202612151252');
+const { useEmulators, backendLive } = await import('./config.js?v=202612151305');
 const backendReady = useEmulators || backendLive;
 const demo = params.has('demo') || !backendReady;
 
 const backend = demo
-  ? (await import('./backend-demo.js?v=202612151252')).createDemoBackend()
-  : (await import('./backend-firebase.js?v=202612151252')).createFirebaseBackend();
+  ? (await import('./backend-demo.js?v=202612151305')).createDemoBackend()
+  : (await import('./backend-firebase.js?v=202612151305')).createFirebaseBackend();
 
 let me = null; // signed-in player
 let games = [];
@@ -312,7 +312,7 @@ $('export').addEventListener('click', (e) => busy(e.currentTarget, async () => {
   const sinceMs = days ? Date.now() - days * 24 * 60 * 60 * 1000 : null;
   await loadGameData(); // official names when available
   const source = await backend.exportSource(sinceMs);
-  const data = buildExport({ ...source, sinceMs, name: prettyName, guessComp });
+  const data = buildExport({ ...source, sinceMs, setNumber: CURRENT_SET, name: prettyName, guessComp });
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const a = el('a', { href: URL.createObjectURL(blob), download: `tft-export-${new Date().toISOString().slice(0, 10)}.json` });
   document.body.append(a);
@@ -359,7 +359,7 @@ async function autoRefresh() {
 async function buildWikiPages() {
   await loadGameData();
   const source = await backend.exportSource(null);
-  const data = buildExport({ ...source, name: prettyName, guessComp });
+  const data = buildExport({ ...source, setNumber: CURRENT_SET, name: prettyName, guessComp });
   const pages = Object.entries(buildWiki([data], { noRatesFor: LEGEND_AUGMENTS })).map(([path, md]) => ({
     id: pageId(path), path, md,
     title: /^# (.*)$/m.exec(md)?.[1] ?? path,

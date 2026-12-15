@@ -18,7 +18,7 @@ export function prettyName(apiName) {
     .replace(/^DA_(\d+_)?/i, '')
     .replace(/^TFT\d*_(Item_|Augment_)?/i, '')
     .replace(/^Set\d+_?/i, '')
-    .replace(/([A-Za-z])\d+$/, '$1')
+    .replace(/([A-Za-z])\d+(?=_|$)/, '$1')
     .replace(/_/g, ' ')
     .replace(/([a-z])([A-Z])/g, '$1 $2')
     .trim();
