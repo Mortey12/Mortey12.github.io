@@ -1,8 +1,8 @@
 // Patches tab: what changed and when. Admins add or edit a patch here, so a B patch
 // can split the wiki the same hour it drops, without a new version of the site.
-import { render } from './markdown.js?v=202612171623';
-import { mergePatches, cleanPatch, patchFor } from './patches.js?v=202612171623';
-import { CURRENT_SET } from './schema.js?v=202612171623';
+import { render } from './markdown.js?v=202612171628';
+import { mergePatches, cleanPatch, patchFor } from './patches.js?v=202612171628';
+import { CURRENT_SET } from './schema.js?v=202612171628';
 
 const $ = (id) => document.getElementById(id);
 

@@ -216,3 +216,6 @@ td.good { color: var(--good); font-weight: 600; }
 .move-log[hidden] { display: none; }
 .move-log label { flex: 1 1 220px; min-width: 0; margin: 0; }
 .move-log select { width: 100%; }
+
+/* Newest game: logged before Riot has sent it. */
+.game.waiting { border-style: dashed; }

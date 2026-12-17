@@ -1,11 +1,13 @@
 // Demo backend (?demo in the URL): fake data in memory, nothing leaves the browser.
-import { fakeMatches } from './fake.js?v=202612171623';
+import { PENDING } from './draft.js?v=202612171628';
+import { fakeMatches } from './fake.js?v=202612171628';
 
 export function createDemoBackend() {
   const puuid = 'demo-puuid';
   let player = null;
   let notify = () => {};
   const logs = new Map();
+  let draft = null;
   const patches = new Map();
   const wiki = { state: null, pages: new Map(), notes: new Map(), watchers: new Map() };
   // The newest fake game is held back so the auto-refresh on open has something to "find".
@@ -58,6 +60,14 @@ export function createDemoBackend() {
     async refresh() {
       await wait(400);
       player = { ...player, riot: { ...player.riot, lastImportAt: Date.now() } };
+      if (!pendingGame && draft) {
+        // Riot "sends" the game the draft is about.
+        const [m] = fakeMatches(puuid, 1, Date.now());
+        const mine = m.participants.find((p) => p.puuid === puuid);
+        const other = m.participants.find((p) => p.placement === draft.log.placement);
+        [mine.placement, other.placement] = [other.placement, mine.placement];
+        pendingGame = { ...m, matchId: `EUW1_DEMO${m.gameDatetime}` };
+      }
       if (!pendingGame) return { imported: 0 };
       matches.unshift(pendingGame);
       pendingGame = null;
@@ -121,8 +131,19 @@ export function createDemoBackend() {
       logs.set(log.matchId, data);
       return data;
     },
+    async getDraft() {
+      return draft;
+    },
+    async saveDraft(uid, log, { after, createdAt }) {
+      draft = { after, log: { ...log, uid, createdAt: createdAt ?? Date.now(), updatedAt: Date.now() } };
+      return draft;
+    },
+    async deleteDraft() {
+      draft = null;
+    },
     async moveLog(uid, fromMatchId, log) {
-      logs.delete(fromMatchId);
+      if (fromMatchId === PENDING) draft = null;
+      else logs.delete(fromMatchId);
       return this.saveLog(uid, log);
     },
   };

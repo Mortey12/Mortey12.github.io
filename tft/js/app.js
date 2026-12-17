@@ -1,30 +1,32 @@
-import { CONTESTED, ECON, STREAK, LATE_GAME, econAndStreak, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612171623';
+import { CONTESTED, ECON, STREAK, LATE_GAME, econAndStreak, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612171628';
 // Names come from Riot's Data Dragon when it loads, else from the cleaned-up id.
-import { displayName as prettyName, itemIcon, loadGameData, getAugmentNames } from './names.js?v=202612171623';
-import * as compNames from './comp-name.js?v=202612171623';
-import { compOptions, createCompPicker, knownSpelling } from './comp-picker.js?v=202612171623';
-import { buildExport } from './export.js?v=202612171623';
-import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612171623';
-import { buildWiki, slug } from './wiki.js?v=202612171623';
-import { pageId, splitFrontmatter } from './markdown.js?v=202612171623';
-import { createPatchesView } from './patches-view.js?v=202612171623';
-import { createWikiView } from './wiki-view.js?v=202612171623';
+import { displayName as prettyName, itemIcon, loadGameData, getAugmentNames } from './names.js?v=202612171628';
+import * as compNames from './comp-name.js?v=202612171628';
+import { compOptions, createCompPicker, knownSpelling } from './comp-picker.js?v=202612171628';
+import { buildExport } from './export.js?v=202612171628';
+import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612171628';
+import { buildWiki, slug } from './wiki.js?v=202612171628';
+import { pageId, splitFrontmatter } from './markdown.js?v=202612171628';
+import { PENDING, gameForDraft, logForGame } from './draft.js?v=202612171628';
+import { createPatchesView } from './patches-view.js?v=202612171628';
+import { createWikiView } from './wiki-view.js?v=202612171628';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // Until the backend is deployed (config.js backendLive = false), the live site shows the demo.
-const { useEmulators, backendLive } = await import('./config.js?v=202612171623');
+const { useEmulators, backendLive } = await import('./config.js?v=202612171628');
 const backendReady = useEmulators || backendLive;
 const demo = params.has('demo') || !backendReady;
 
 const backend = demo
-  ? (await import('./backend-demo.js?v=202612171623')).createDemoBackend()
-  : (await import('./backend-firebase.js?v=202612171623')).createFirebaseBackend();
+  ? (await import('./backend-demo.js?v=202612171628')).createDemoBackend()
+  : (await import('./backend-firebase.js?v=202612171628')).createFirebaseBackend();
 
 let me = null; // signed-in player
 let games = [];
 let logs = new Map(); // matchId -> log
 let groupGames = null; // rows for the Group table, loaded when opened
+let draft = null; // { log, after }: a log that waits for its game
 let editing = null; // { match, mine }
 let view = 'games'; // 'games' | 'wiki' | 'patches', from the URL hash
 
@@ -129,6 +131,7 @@ function renderGames() {
   const loggedCount = mine.filter((g) => logs.has(g.match.matchId)).length;
   $('log-progress').textContent = mine.length ? `${loggedCount} of ${mine.length} games logged` : '';
 
+  list.append(newestCard());
   for (const { match, board } of mine) {
     const log = logs.get(match.matchId);
     const place = board.placement;
@@ -165,10 +168,52 @@ function lobbyLine(match, board) {
     el('strong', {}, `Lobby avg ${avg.label}`), ...boards.flatMap((s) => [' · ', s]));
 }
 
+/** Riot sends a game only when the whole lobby is done. This card lets you log it before that. */
+function newestCard() {
+  const log = draft?.log;
+  return el('li', { class: 'game waiting' },
+    el('div', { class: 'place' }, log ? String(log.placement) : '?'),
+    el('div', { class: 'game-main' },
+      el('div', { class: 'game-title' }, log ? log.comp || 'Newest game' : 'Just finished a game?'),
+      el('div', { class: 'game-meta' },
+        log ? 'Waiting for Riot to send the game' : 'Log it now, the rest is filled in when Riot sends the game.',
+        log ? el('span', { class: 'logged' }, ' · ✓ logged') : null,
+        log ? ' · ' : null,
+        log ? el('button', { type: 'button', class: 'link small', onclick: removeDraft }, 'Remove') : null)),
+    el('button', { class: 'btn', onclick: openDraft }, log ? 'Edit log' : 'Log game'));
+}
+
+function openDraft() {
+  openLog({ matchId: PENDING }, { placement: draft?.log.placement ?? null, units: [], traits: [] });
+}
+
+function removeDraft(e) {
+  if (!confirm('Remove the log for your newest game?')) return;
+  busy(e.currentTarget, async () => {
+    await backend.deleteDraft(me.uid);
+    draft = null;
+    renderGames();
+  });
+}
+
+/** Puts the waiting log on its game, once that is here. */
+async function attachDraft() {
+  if (!draft || $('log-dialog').open) return; // not while someone is writing in it
+  const free = games.map((m) => ({ match: m, board: myBoard(m) })).filter((g) => g.board && !logs.has(g.match.matchId));
+  const game = gameForDraft(draft, free);
+  if (!game) return;
+  await loadGameData(); // official names for the comp
+  const log = logForGame(draft.log, game, guessComp(game.board).slice(0, LIMITS.comp));
+  logs.set(game.match.matchId, await backend.moveLog(me.uid, PENDING, log));
+  draft = null;
+}
+
 async function loadGames() {
   if (!me?.riot?.puuid) return;
   groupGames = null;
-  [games, logs] = await Promise.all([backend.listGames(me.uid), backend.listLogs(me.uid)]);
+  loadedImport = lastImportMs();
+  [games, logs, draft] = await Promise.all([backend.listGames(me.uid), backend.listLogs(me.uid), backend.getDraft(me.uid)]);
+  await attachDraft().catch((e) => banner(`Could not put your log on the new game: ${e.message}`));
   renderGames();
   if (!$('group-games').hidden) await showGroup();
 }
@@ -299,6 +344,7 @@ function setChips(name, values) {
   chipBox(name).querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(set.has(c.dataset.value))));
 }
 
+buildChips(chipBox('placement'), [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ id: String(n), label: String(n) })), true);
 buildChips(chipBox('feel'), [1, 2, 3, 4, 5].map((n) => ({ id: String(n), label: String(n) })), true);
 buildChips(chipBox('contested'), CONTESTED, true);
 buildChips(chipBox('streak'), STREAK, true);
@@ -341,15 +387,20 @@ $('report-form').addEventListener('submit', async (e) => {
 });
 
 function openLog(match, board) {
-  const log = logs.get(match.matchId);
-  editing = { match, board, log };
+  const pending = match.matchId === PENDING;
+  const log = pending ? draft?.log : logs.get(match.matchId);
+  editing = { match, board, log, pending };
   const f = $('log-form');
   f.reset();
   $('log-error').hidden = true;
-  $('log-title').textContent = `Log game · ${ordinal(board.placement)} place`;
-  $('log-sub').textContent = `${new Date(match.gameDatetime).toLocaleString()} · ${match.matchId}`;
+  $('log-title').textContent = pending ? 'Log your newest game' : `Log game · ${ordinal(board.placement)} place`;
+  $('log-sub').textContent = pending ? 'Your board, lobby and items are added when Riot sends the game.'
+    : `${new Date(match.gameDatetime).toLocaleString()} · ${match.matchId}`;
+  $('log-place').hidden = !pending;
+  setChips('placement', log?.placement);
 
-  f.comp.value = compName(board, log);
+  f.comp.required = !pending;
+  f.comp.value = pending ? log?.comp ?? '' : compName(board, log);
   const augs = log?.augments ?? []; // only what the player wrote; never from the API
   f.aug1.value = augs[0] ?? '';
   f.aug2.value = augs[1] ?? '';
@@ -408,12 +459,13 @@ function showLateGame() {
   const late = chipValues('lateGame')[0];
   $('end-comp').hidden = late !== 'pivot';
   $('chased').hidden = late !== 'threeStar' || !chipBox('chased').children.length;
-  $('comp-hint').textContent = late === 'pivot' ? 'what you played before the pivot' : 'what you played most of the game';
+  $('comp-hint').textContent = late === 'pivot' ? 'what you played before the pivot'
+    : editing.pending ? 'leave empty to use your final board' : 'what you played most of the game';
 }
 chipBox('lateGame').addEventListener('click', (e) => {
   if (!e.target.closest('.chip')) return;
   const f = $('log-form');
-  const guess = guessComp(editing.board);
+  const guess = editing.pending ? '' : guessComp(editing.board); // no board yet
   if (chipValues('lateGame')[0] === 'pivot') {
     // The suggested name comes from the final board, so it belongs in "ended on" now.
     if (!f.endComp.value) f.endComp.value = guess;
@@ -428,7 +480,7 @@ const keptNames = new Set(); // suggestions the player turned down in this form
 function showNameSuggestion() {
   const f = $('log-form');
   const augments = [f.aug1.value, f.aug2.value, f.aug3.value];
-  const s = compNames.suggestCompName(editing.board, f.comp.value, augments.filter((a) => !keptNames.has(a)), prettyName);
+  const s = !editing.pending && compNames.suggestCompName(editing.board, f.comp.value, augments.filter((a) => !keptNames.has(a)), prettyName);
   const box = $('name-suggestion');
   box.hidden = !s;
   if (!s) return box.replaceChildren();
@@ -450,9 +502,12 @@ function readForm() {
   if (!feel) throw new Error('Pick how the game felt (1–5).');
   const clean = (s, n) => s.trim().slice(0, n);
   const late = chipValues('lateGame')[0];
+  const placement = editing.pending ? Number(chipValues('placement')[0]) : editing.board.placement;
+  if (!placement) throw new Error('Pick the place you got.');
+  if (editing.pending && late === 'pivot' && !f.comp.value.trim()) throw new Error('Write the comp you played before the pivot.');
   const log = {
     matchId: editing.match.matchId,
-    placement: editing.board.placement,
+    placement,
     comp: knownSpelling(compList, clean(f.comp.value, LIMITS.comp)),
     feel,
     augments: [f.aug1.value, f.aug2.value, f.aug3.value].map((a) => clean(a, LIMITS.augment)).filter(Boolean),
@@ -487,14 +542,18 @@ $('log-form').addEventListener('submit', async (e) => {
   const log = checkedForm();
   if (!log) return;
   await busy($('log-save'), async () => {
-    const saved = await backend.saveLog(me.uid, log, editing.log);
-    logs.set(log.matchId, saved);
+    if (editing.pending) {
+      draft = await backend.saveDraft(me.uid, log, {
+        after: draft?.after ?? games[0]?.gameDatetime ?? 0, // games are newest first
+        createdAt: draft?.log.createdAt,
+      });
+    } else logs.set(log.matchId, await backend.saveLog(me.uid, log, editing.log));
     for (const name of [log.comp, log.endComp]) {
       if (name && knownSpelling(compList, name) === name && !compList.some((o) => o.name === name)) compList.unshift({ name, hint: 'just added' });
     }
     $('log-dialog').close();
     renderGames();
-    banner('Game logged.', true);
+    banner(editing.pending ? 'Saved. It goes on your game when Riot sends it.' : 'Game logged.', true);
   });
 });
 
@@ -504,18 +563,17 @@ $('log-move-btn').addEventListener('click', async (e) => {
   const form = match && checkedForm();
   if (!form) return;
   const board = myBoard(match);
-  const log = { ...form, matchId: match.matchId, placement: board.placement };
-  // A name that came from the old final board is wrong for the new one.
-  const oldGuess = guessComp(from.board);
-  for (const key of ['comp', 'endComp']) if (log[key] === oldGuess) log[key] = guessComp(board).slice(0, LIMITS.comp);
+  const short = (b) => guessComp(b).slice(0, LIMITS.comp);
+  const log = logForGame(form, { match, board }, short(board), from.pending ? null : short(from.board));
   await busy(e.currentTarget, async () => {
     const saved = await backend.moveLog(me.uid, from.match.matchId, log);
-    logs.delete(from.match.matchId);
+    if (from.pending) draft = null;
+    else logs.delete(from.match.matchId);
     logs.set(match.matchId, saved);
     groupGames = null;
     $('log-dialog').close();
     renderGames();
-    banner(`Log moved to your ${ordinal(board.placement)} place game. The ${ordinal(from.board.placement)} place game is not logged now.`, true);
+    banner(`Log moved to your ${ordinal(board.placement)} place game.${from.pending ? '' : ` The ${ordinal(from.board.placement)} place game is not logged now.`}`, true);
     if (!$('group-games').hidden) await showGroup();
   });
 });
@@ -558,6 +616,7 @@ $('change-riot').addEventListener('click', (e) => {
     await backend.unlinkRiot();
     games = [];
     logs = new Map();
+    draft = null;
     $('riot-id').value = '';
     banner(`Unlinked ${current}. Link your live account below.`, true);
   });
@@ -601,10 +660,13 @@ $('refresh').addEventListener('click', (e) => busy(e.currentTarget, async () => 
 // When the site opens, fetch new games if the last import is over 5 minutes old,
 // so a game you just finished is ready to log. The 15-minute job covers the rest.
 const AUTO_REFRESH_AFTER_MS = 5 * 60 * 1000;
-async function autoRefresh() {
+let loadedImport = 0; // the import our game list is from
+function lastImportMs() {
   const last = me?.riot?.lastImportAt;
-  const lastMs = typeof last?.toMillis === 'function' ? last.toMillis() : Number(last ?? 0);
-  if (Date.now() - lastMs < AUTO_REFRESH_AFTER_MS) return;
+  return typeof last?.toMillis === 'function' ? last.toMillis() : Number(last ?? 0);
+}
+async function autoRefresh(afterMs = AUTO_REFRESH_AFTER_MS) {
+  if (Date.now() - lastImportMs() < afterMs) return;
   const btn = $('refresh');
   btn.disabled = true;
   btn.textContent = 'Checking…';
@@ -621,6 +683,18 @@ async function autoRefresh() {
     btn.textContent = 'Refresh';
   }
 }
+
+// While a log waits for its game, keep looking for the game as long as the page is open.
+const DRAFT_REFRESH_AFTER_MS = 2 * 60 * 1000;
+setInterval(async () => {
+  if (!draft || document.hidden || !me?.riot?.puuid || $('log-dialog').open) return;
+  try {
+    if (lastImportMs() !== loadedImport) await loadGames(); // the 15-minute job was here
+    if (draft) await autoRefresh(DRAFT_REFRESH_AFTER_MS);
+  } catch {
+    // Quiet on purpose: it tries again in a minute.
+  }
+}, 60 * 1000);
 
 // ---------- wiki ----------
 /** Builds every wiki page from everyone's games and logs, in this browser. */

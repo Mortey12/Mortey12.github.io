@@ -5,12 +5,13 @@ import {
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js';
 import {
   getFirestore, connectFirestoreEmulator, doc, onSnapshot, collection, query, where, orderBy,
-  limit, getDocs, getDoc, setDoc, serverTimestamp, writeBatch,
+  limit, getDocs, getDoc, setDoc, deleteDoc, serverTimestamp, writeBatch,
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
 import {
   getFunctions, connectFunctionsEmulator, httpsCallable,
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-functions.js';
-import { firebaseConfig, functionsRegion, discordAuthUrl, useEmulators } from './config.js?v=202612171623';
+import { firebaseConfig, functionsRegion, discordAuthUrl, useEmulators } from './config.js?v=202612171628';
+import { PENDING } from './draft.js?v=202612171628';
 
 export function createFirebaseBackend() {
   const app = initializeApp(firebaseConfig);
@@ -184,12 +185,23 @@ export function createFirebaseBackend() {
       return (await getDoc(ref)).data(); // with the real createdAt, which the next edit must send back
     },
 
-    /** Puts the log on another game and removes it from the old one, both or neither. */
+    /** The log that waits for its game: { log, after } or null. */
+    async getDraft(uid) {
+      return (await getDoc(doc(db, 'drafts', uid))).data() ?? null;
+    },
+    async saveDraft(uid, log, { after, createdAt }) {
+      const ref = doc(db, 'drafts', uid);
+      await setDoc(ref, { after, log: { ...log, uid, createdAt: createdAt ?? serverTimestamp(), updatedAt: serverTimestamp() } });
+      return (await getDoc(ref)).data();
+    },
+    deleteDraft: (uid) => deleteDoc(doc(db, 'drafts', uid)),
+
+    /** Puts the log on another game and removes it from the old one (or the draft), both or neither. */
     async moveLog(uid, fromMatchId, log) {
       const ref = doc(db, 'logs', `${log.matchId}_${uid}`);
       const batch = writeBatch(db);
       batch.set(ref, { ...log, uid, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
-      batch.delete(doc(db, 'logs', `${fromMatchId}_${uid}`));
+      batch.delete(fromMatchId === PENDING ? doc(db, 'drafts', uid) : doc(db, 'logs', `${fromMatchId}_${uid}`));
       await batch.commit();
       return (await getDoc(ref)).data();
     },
