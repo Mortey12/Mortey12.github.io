@@ -10,7 +10,7 @@ import {
 import {
   getFunctions, connectFunctionsEmulator, httpsCallable,
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-functions.js';
-import { firebaseConfig, functionsRegion, discordAuthUrl, useEmulators } from './config.js?v=202612170119';
+import { firebaseConfig, functionsRegion, discordAuthUrl, useEmulators } from './config.js?v=202612171623';
 
 export function createFirebaseBackend() {
   const app = initializeApp(firebaseConfig);
@@ -179,8 +179,19 @@ export function createFirebaseBackend() {
         createdAt: existing ? existing.createdAt : serverTimestamp(),
         updatedAt: serverTimestamp(),
       };
-      await setDoc(doc(db, 'logs', `${log.matchId}_${uid}`), data);
-      return data;
+      const ref = doc(db, 'logs', `${log.matchId}_${uid}`);
+      await setDoc(ref, data);
+      return (await getDoc(ref)).data(); // with the real createdAt, which the next edit must send back
+    },
+
+    /** Puts the log on another game and removes it from the old one, both or neither. */
+    async moveLog(uid, fromMatchId, log) {
+      const ref = doc(db, 'logs', `${log.matchId}_${uid}`);
+      const batch = writeBatch(db);
+      batch.set(ref, { ...log, uid, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      batch.delete(doc(db, 'logs', `${fromMatchId}_${uid}`));
+      await batch.commit();
+      return (await getDoc(ref)).data();
     },
   };
 }

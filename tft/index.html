@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Bot 8 Logbook</title>
-  <link rel="stylesheet" href="style.css?v=202612170119">
+  <link rel="stylesheet" href="style.css?v=202612171623">
 </head>
 <body>
   <header class="top">
@@ -263,6 +263,13 @@
         <textarea name="note" maxlength="500" rows="2"></textarea>
       </label>
 
+      <div id="log-move" class="move-log" hidden>
+        <label>Wrong game? Move this log to
+          <select id="log-move-to"></select>
+        </label>
+        <button type="button" class="btn" id="log-move-btn">Move</button>
+      </div>
+
       <p id="log-error" class="error" hidden></p>
       <div class="row end">
         <button type="button" class="btn" id="log-cancel">Cancel</button>
@@ -277,6 +284,6 @@
     associated properties are trademarks or registered trademarks of Riot Games, Inc.
   </footer>
 
-  <script type="module" src="js/app.js?v=202612170119"></script>
+  <script type="module" src="js/app.js?v=202612171623"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 // Demo backend (?demo in the URL): fake data in memory, nothing leaves the browser.
-import { fakeMatches } from './fake.js?v=202612170119';
+import { fakeMatches } from './fake.js?v=202612171623';
 
 export function createDemoBackend() {
   const puuid = 'demo-puuid';
@@ -120,6 +120,10 @@ export function createDemoBackend() {
       const data = { ...log, uid, createdAt: existing?.createdAt ?? Date.now(), updatedAt: Date.now() };
       logs.set(log.matchId, data);
       return data;
+    },
+    async moveLog(uid, fromMatchId, log) {
+      logs.delete(fromMatchId);
+      return this.saveLog(uid, log);
     },
   };
 }

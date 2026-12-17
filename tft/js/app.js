@@ -1,25 +1,25 @@
-import { CONTESTED, ECON, STREAK, LATE_GAME, econAndStreak, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612170119';
+import { CONTESTED, ECON, STREAK, LATE_GAME, econAndStreak, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612171623';
 // Names come from Riot's Data Dragon when it loads, else from the cleaned-up id.
-import { displayName as prettyName, itemIcon, loadGameData, getAugmentNames } from './names.js?v=202612170119';
-import * as compNames from './comp-name.js?v=202612170119';
-import { compOptions, createCompPicker, knownSpelling } from './comp-picker.js?v=202612170119';
-import { buildExport } from './export.js?v=202612170119';
-import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612170119';
-import { buildWiki, slug } from './wiki.js?v=202612170119';
-import { pageId, splitFrontmatter } from './markdown.js?v=202612170119';
-import { createPatchesView } from './patches-view.js?v=202612170119';
-import { createWikiView } from './wiki-view.js?v=202612170119';
+import { displayName as prettyName, itemIcon, loadGameData, getAugmentNames } from './names.js?v=202612171623';
+import * as compNames from './comp-name.js?v=202612171623';
+import { compOptions, createCompPicker, knownSpelling } from './comp-picker.js?v=202612171623';
+import { buildExport } from './export.js?v=202612171623';
+import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612171623';
+import { buildWiki, slug } from './wiki.js?v=202612171623';
+import { pageId, splitFrontmatter } from './markdown.js?v=202612171623';
+import { createPatchesView } from './patches-view.js?v=202612171623';
+import { createWikiView } from './wiki-view.js?v=202612171623';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // Until the backend is deployed (config.js backendLive = false), the live site shows the demo.
-const { useEmulators, backendLive } = await import('./config.js?v=202612170119');
+const { useEmulators, backendLive } = await import('./config.js?v=202612171623');
 const backendReady = useEmulators || backendLive;
 const demo = params.has('demo') || !backendReady;
 
 const backend = demo
-  ? (await import('./backend-demo.js?v=202612170119')).createDemoBackend()
-  : (await import('./backend-firebase.js?v=202612170119')).createFirebaseBackend();
+  ? (await import('./backend-demo.js?v=202612171623')).createDemoBackend()
+  : (await import('./backend-firebase.js?v=202612171623')).createFirebaseBackend();
 
 let me = null; // signed-in player
 let games = [];
@@ -159,9 +159,8 @@ function renderGames() {
 function lobbyLine(match, board) {
   const avg = lobbyAverage(match.participants);
   if (!avg) return null;
-  const ord = (n) => `${n}${['st', 'nd', 'rd'][n - 1] ?? 'th'}`;
   const boards = lobbyByPlacement(match.participants, board).map((b) =>
-    el('span', b.me ? { class: 'lobby-me' } : {}, `${ord(b.placement)} ${b.me ? 'you' : b.label}`));
+    el('span', b.me ? { class: 'lobby-me' } : {}, `${ordinal(b.placement)} ${b.me ? 'you' : b.label}`));
   return el('div', { class: 'lobby', title: 'Ranks when the game was imported' },
     el('strong', {}, `Lobby avg ${avg.label}`), ...boards.flatMap((s) => [' · ', s]));
 }
@@ -347,7 +346,7 @@ function openLog(match, board) {
   const f = $('log-form');
   f.reset();
   $('log-error').hidden = true;
-  $('log-title').textContent = `Log game · ${board.placement}${['st', 'nd', 'rd'][board.placement - 1] ?? 'th'} place`;
+  $('log-title').textContent = `Log game · ${ordinal(board.placement)} place`;
   $('log-sub').textContent = `${new Date(match.gameDatetime).toLocaleString()} · ${match.matchId}`;
 
   f.comp.value = compName(board, log);
@@ -375,6 +374,12 @@ function openLog(match, board) {
   setChips('econ', early.econ);
   setChips('itemsGot', log?.itemsGot);
   setChips('deciders', log?.deciders);
+
+  // A saved log can go to another of my games that has none yet.
+  const free = log ? games.map((m) => ({ match: m, board: myBoard(m) })).filter((g) => g.board && !logs.has(g.match.matchId)) : [];
+  $('log-move').hidden = !free.length;
+  $('log-move-to').replaceChildren(...free.map((g) =>
+    el('option', { value: g.match.matchId }, `${ordinal(g.board.placement)} · ${compName(g.board)} · ${timeAgo(g.match.gameDatetime)}`)));
 
   keptNames.clear();
   showNameSuggestion();
@@ -466,16 +471,21 @@ function readForm() {
   return log;
 }
 
-$('log-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  let log;
+/** The form as a log, or null with the reason shown in the form. */
+function checkedForm() {
   try {
-    log = readForm();
+    return readForm();
   } catch (err) {
     $('log-error').textContent = err.message;
     $('log-error').hidden = false;
-    return;
+    return null;
   }
+}
+
+$('log-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const log = checkedForm();
+  if (!log) return;
   await busy($('log-save'), async () => {
     const saved = await backend.saveLog(me.uid, log, editing.log);
     logs.set(log.matchId, saved);
@@ -487,6 +497,29 @@ $('log-form').addEventListener('submit', async (e) => {
     banner('Game logged.', true);
   });
 });
+
+$('log-move-btn').addEventListener('click', async (e) => {
+  const from = editing;
+  const match = games.find((m) => m.matchId === $('log-move-to').value);
+  const form = match && checkedForm();
+  if (!form) return;
+  const board = myBoard(match);
+  const log = { ...form, matchId: match.matchId, placement: board.placement };
+  // A name that came from the old final board is wrong for the new one.
+  const oldGuess = guessComp(from.board);
+  for (const key of ['comp', 'endComp']) if (log[key] === oldGuess) log[key] = guessComp(board).slice(0, LIMITS.comp);
+  await busy(e.currentTarget, async () => {
+    const saved = await backend.moveLog(me.uid, from.match.matchId, log);
+    logs.delete(from.match.matchId);
+    logs.set(match.matchId, saved);
+    groupGames = null;
+    $('log-dialog').close();
+    renderGames();
+    banner(`Log moved to your ${ordinal(board.placement)} place game. The ${ordinal(from.board.placement)} place game is not logged now.`, true);
+    if (!$('group-games').hidden) await showGroup();
+  });
+});
+
 const closeLog = () => $('log-dialog').close();
 $('log-close').addEventListener('click', closeLog);
 $('log-cancel').addEventListener('click', closeLog);
