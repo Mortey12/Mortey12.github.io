@@ -1,25 +1,25 @@
-import { CONTESTED, ECON, STREAK, LATE_GAME, econAndStreak, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612161828';
+import { CONTESTED, ECON, STREAK, LATE_GAME, econAndStreak, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612170119';
 // Names come from Riot's Data Dragon when it loads, else from the cleaned-up id.
-import { displayName as prettyName, itemIcon, loadGameData, getAugmentNames } from './names.js?v=202612161828';
-import * as compNames from './comp-name.js?v=202612161828';
-import { compOptions, createCompPicker, knownSpelling } from './comp-picker.js?v=202612161828';
-import { buildExport } from './export.js?v=202612161828';
-import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612161828';
-import { buildWiki, slug } from './wiki.js?v=202612161828';
-import { pageId, splitFrontmatter } from './markdown.js?v=202612161828';
-import { createPatchesView } from './patches-view.js?v=202612161828';
-import { createWikiView } from './wiki-view.js?v=202612161828';
+import { displayName as prettyName, itemIcon, loadGameData, getAugmentNames } from './names.js?v=202612170119';
+import * as compNames from './comp-name.js?v=202612170119';
+import { compOptions, createCompPicker, knownSpelling } from './comp-picker.js?v=202612170119';
+import { buildExport } from './export.js?v=202612170119';
+import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612170119';
+import { buildWiki, slug } from './wiki.js?v=202612170119';
+import { pageId, splitFrontmatter } from './markdown.js?v=202612170119';
+import { createPatchesView } from './patches-view.js?v=202612170119';
+import { createWikiView } from './wiki-view.js?v=202612170119';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // Until the backend is deployed (config.js backendLive = false), the live site shows the demo.
-const { useEmulators, backendLive } = await import('./config.js?v=202612161828');
+const { useEmulators, backendLive } = await import('./config.js?v=202612170119');
 const backendReady = useEmulators || backendLive;
 const demo = params.has('demo') || !backendReady;
 
 const backend = demo
-  ? (await import('./backend-demo.js?v=202612161828')).createDemoBackend()
-  : (await import('./backend-firebase.js?v=202612161828')).createFirebaseBackend();
+  ? (await import('./backend-demo.js?v=202612170119')).createDemoBackend()
+  : (await import('./backend-firebase.js?v=202612170119')).createFirebaseBackend();
 
 let me = null; // signed-in player
 let games = [];

@@ -28,11 +28,11 @@ export const PATCHES = [
       '- Kayle damage per sword 42/63 to 45/68 AP',
       '- Yone: more strikes on the main target (50% to 60%), small strikes 42/63, main target 200/300',
       '',
-      'A bug-fix update followed on December 7, with no planned balance changes.',
+      'A bug-fix update (19.1c) followed on December 7, with no planned balance changes.',
     ].join('\n'),
   },
   {
-    name: '19.1c', set: 19, from: '2026-12-08T18:00:00Z', approx: true, url: NOTES_19_1,
+    name: '19.1d', set: 19, from: '2026-12-08T18:00:00Z', approx: true, url: NOTES_19_1,
     notes: [
       '**Traits**',
       '- Illbeats: (3) slightly up, (4) bonuses 65% to 50%',
