@@ -1,26 +1,26 @@
-import { CONTESTED, ECON, STREAK, LATE_GAME, econAndStreak, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612171628';
+import { CONTESTED, ECON, STREAK, LATE_GAME, econAndStreak, ITEMS_GOT, DECIDERS, LIMITS, LEGEND_AUGMENTS, CURRENT_SET } from './schema.js?v=202612171632';
 // Names come from Riot's Data Dragon when it loads, else from the cleaned-up id.
-import { displayName as prettyName, itemIcon, loadGameData, getAugmentNames } from './names.js?v=202612171628';
-import * as compNames from './comp-name.js?v=202612171628';
-import { compOptions, createCompPicker, knownSpelling } from './comp-picker.js?v=202612171628';
-import { buildExport } from './export.js?v=202612171628';
-import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612171628';
-import { buildWiki, slug } from './wiki.js?v=202612171628';
-import { pageId, splitFrontmatter } from './markdown.js?v=202612171628';
-import { PENDING, gameForDraft, logForGame } from './draft.js?v=202612171628';
-import { createPatchesView } from './patches-view.js?v=202612171628';
-import { createWikiView } from './wiki-view.js?v=202612171628';
+import { displayName as prettyName, itemIcon, loadGameData, getAugmentNames } from './names.js?v=202612171632';
+import * as compNames from './comp-name.js?v=202612171632';
+import { compOptions, createCompPicker, knownSpelling } from './comp-picker.js?v=202612171632';
+import { buildExport } from './export.js?v=202612171632';
+import { lobbyAverage, lobbyByPlacement } from './ranks.js?v=202612171632';
+import { buildWiki, slug } from './wiki.js?v=202612171632';
+import { pageId, splitFrontmatter } from './markdown.js?v=202612171632';
+import { PENDING, gameForDraft, logForGame } from './draft.js?v=202612171632';
+import { createPatchesView } from './patches-view.js?v=202612171632';
+import { createWikiView } from './wiki-view.js?v=202612171632';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // Until the backend is deployed (config.js backendLive = false), the live site shows the demo.
-const { useEmulators, backendLive } = await import('./config.js?v=202612171628');
+const { useEmulators, backendLive } = await import('./config.js?v=202612171632');
 const backendReady = useEmulators || backendLive;
 const demo = params.has('demo') || !backendReady;
 
 const backend = demo
-  ? (await import('./backend-demo.js?v=202612171628')).createDemoBackend()
-  : (await import('./backend-firebase.js?v=202612171628')).createFirebaseBackend();
+  ? (await import('./backend-demo.js?v=202612171632')).createDemoBackend()
+  : (await import('./backend-firebase.js?v=202612171632')).createFirebaseBackend();
 
 let me = null; // signed-in player
 let games = [];
@@ -172,7 +172,7 @@ function lobbyLine(match, board) {
 function newestCard() {
   const log = draft?.log;
   return el('li', { class: 'game waiting' },
-    el('div', { class: 'place' }, log ? String(log.placement) : '?'),
+    el('div', { class: 'place' }, '?'),
     el('div', { class: 'game-main' },
       el('div', { class: 'game-title' }, log ? log.comp || 'Newest game' : 'Just finished a game?'),
       el('div', { class: 'game-meta' },
@@ -184,7 +184,7 @@ function newestCard() {
 }
 
 function openDraft() {
-  openLog({ matchId: PENDING }, { placement: draft?.log.placement ?? null, units: [], traits: [] });
+  openLog({ matchId: PENDING }, { units: [], traits: [] });
 }
 
 function removeDraft(e) {
@@ -344,7 +344,6 @@ function setChips(name, values) {
   chipBox(name).querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(set.has(c.dataset.value))));
 }
 
-buildChips(chipBox('placement'), [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ id: String(n), label: String(n) })), true);
 buildChips(chipBox('feel'), [1, 2, 3, 4, 5].map((n) => ({ id: String(n), label: String(n) })), true);
 buildChips(chipBox('contested'), CONTESTED, true);
 buildChips(chipBox('streak'), STREAK, true);
@@ -396,8 +395,6 @@ function openLog(match, board) {
   $('log-title').textContent = pending ? 'Log your newest game' : `Log game · ${ordinal(board.placement)} place`;
   $('log-sub').textContent = pending ? 'Your board, lobby and items are added when Riot sends the game.'
     : `${new Date(match.gameDatetime).toLocaleString()} · ${match.matchId}`;
-  $('log-place').hidden = !pending;
-  setChips('placement', log?.placement);
 
   f.comp.required = !pending;
   f.comp.value = pending ? log?.comp ?? '' : compName(board, log);
@@ -502,12 +499,10 @@ function readForm() {
   if (!feel) throw new Error('Pick how the game felt (1–5).');
   const clean = (s, n) => s.trim().slice(0, n);
   const late = chipValues('lateGame')[0];
-  const placement = editing.pending ? Number(chipValues('placement')[0]) : editing.board.placement;
-  if (!placement) throw new Error('Pick the place you got.');
   if (editing.pending && late === 'pivot' && !f.comp.value.trim()) throw new Error('Write the comp you played before the pivot.');
   const log = {
     matchId: editing.match.matchId,
-    placement,
+    ...(editing.pending ? {} : { placement: editing.board.placement }),
     comp: knownSpelling(compList, clean(f.comp.value, LIMITS.comp)),
     feel,
     augments: [f.aug1.value, f.aug2.value, f.aug3.value].map((a) => clean(a, LIMITS.augment)).filter(Boolean),

@@ -1,6 +1,6 @@
 // Demo backend (?demo in the URL): fake data in memory, nothing leaves the browser.
-import { PENDING } from './draft.js?v=202612171628';
-import { fakeMatches } from './fake.js?v=202612171628';
+import { PENDING } from './draft.js?v=202612171632';
+import { fakeMatches } from './fake.js?v=202612171632';
 
 export function createDemoBackend() {
   const puuid = 'demo-puuid';
@@ -63,9 +63,6 @@ export function createDemoBackend() {
       if (!pendingGame && draft) {
         // Riot "sends" the game the draft is about.
         const [m] = fakeMatches(puuid, 1, Date.now());
-        const mine = m.participants.find((p) => p.puuid === puuid);
-        const other = m.participants.find((p) => p.placement === draft.log.placement);
-        [mine.placement, other.placement] = [other.placement, mine.placement];
         pendingGame = { ...m, matchId: `EUW1_DEMO${m.gameDatetime}` };
       }
       if (!pendingGame) return { imported: 0 };

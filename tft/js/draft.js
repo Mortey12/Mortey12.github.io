@@ -8,16 +8,15 @@ const toMs = (t) => (typeof t?.toMillis === 'function' ? t.toMillis() : Number(t
 
 /**
  * The game a draft belongs to, or null. `games` = [{ match, board }] without a log.
- * It ended after the newest game we knew of (`after`), started before the draft was written,
- * and has the place the player gave. Several fit: the last one, so the one just played.
+ * It ended after the newest game we knew of (`after`) and started before the draft was written.
+ * Several fit: the one that ended closest to when the draft was written.
  */
 export function gameForDraft(draft, games) {
   const written = toMs(draft.log.createdAt);
   return games
-    .filter(({ match, board }) => match.gameDatetime > draft.after
-      && match.gameDatetime - (match.gameLength ?? 0) * 1000 < written
-      && board.placement === draft.log.placement)
-    .sort((a, b) => b.match.gameDatetime - a.match.gameDatetime)[0] ?? null;
+    .filter(({ match }) => match.gameDatetime > draft.after
+      && match.gameDatetime - (match.gameLength ?? 0) * 1000 < written)
+    .sort((a, b) => Math.abs(a.match.gameDatetime - written) - Math.abs(b.match.gameDatetime - written))[0] ?? null;
 }
 
 /** The log for another game: its id and place, and names that came from the old board guessed again. */

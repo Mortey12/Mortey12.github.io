@@ -10,8 +10,8 @@ import {
 import {
   getFunctions, connectFunctionsEmulator, httpsCallable,
 } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-functions.js';
-import { firebaseConfig, functionsRegion, discordAuthUrl, useEmulators } from './config.js?v=202612171628';
-import { PENDING } from './draft.js?v=202612171628';
+import { firebaseConfig, functionsRegion, discordAuthUrl, useEmulators } from './config.js?v=202612171632';
+import { PENDING } from './draft.js?v=202612171632';
 
 export function createFirebaseBackend() {
   const app = initializeApp(firebaseConfig);
